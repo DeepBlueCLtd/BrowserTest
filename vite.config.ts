@@ -3,7 +3,9 @@ import dts from 'vite-plugin-dts';
 import { resolve } from 'path';
 import { readFileSync } from 'fs';
 
-const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8')) as { version: string };
+const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8')) as {
+  version: string;
+};
 
 export default defineConfig(({ command, mode }) => {
   // Only enable dts plugin for library builds (not Storybook)
@@ -13,11 +15,26 @@ export default defineConfig(({ command, mode }) => {
   // Generate build date at build time in DD/Mon/YYYY format
   const now = new Date();
   const day = now.getDate();
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
   const buildDate = `${day}/${months[now.getMonth()]}/${now.getFullYear()}`;
 
-  // Read ENCRYPT_STORAGE from environment (default: false)
-  const encryptStorage = process.env.ENCRYPT_STORAGE === 'true';
+  // Stored records are obfuscated in every build unless ENCRYPT_STORAGE=false is
+  // set explicitly (plain-storage development and E2E). A plain default let PR
+  // previews and the v0.2.0 release store names and answers readable in DevTools.
+  const encryptStorage = process.env.ENCRYPT_STORAGE !== 'false';
 
   return {
     define: {

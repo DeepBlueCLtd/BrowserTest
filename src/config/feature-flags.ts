@@ -14,13 +14,16 @@ declare const __ENCRYPT_STORAGE__: boolean;
  * When true: StudentRecord values are XOR-encoded with base64 before storage.
  * When false: Data stored as plain JSON objects (readable in DevTools).
  *
- * IMPORTANT: Changing this flag requires data migration.
+ * Turning the flag off requires data migration.
  * Use `window.SonarQuiz.migrateObfuscation()` (exported from src/index.ts) to convert existing data.
  *
- * Set via environment variable at build time:
- *   ENCRYPT_STORAGE=true npm run build
+ * Every Vite build obfuscates unless built with `ENCRYPT_STORAGE=false`
+ * (`npm run build:dita:plain`). The `false` fallback below applies only where
+ * the Vite define is absent, which is the Vitest lanes; they opt in by mocking
+ * this module.
  *
- * @default false - Development mode (readable data)
+ * When an obfuscating build opens the database it also obfuscates any plain
+ * records an earlier build left (`plain-record-sweep.ts`).
  */
 export const ENCRYPT_STORAGE: boolean =
   typeof __ENCRYPT_STORAGE__ !== 'undefined' ? __ENCRYPT_STORAGE__ : false;

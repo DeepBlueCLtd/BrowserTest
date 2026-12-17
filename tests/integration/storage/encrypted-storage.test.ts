@@ -141,14 +141,20 @@ describe('encrypted storage integration', () => {
       }
     });
 
-    // T019: format mismatch throws StorageFormatError when ENCRYPT_STORAGE=true but data is plain
-    it('throws StorageFormatError when ENCRYPT_STORAGE=true but data is plain', async () => {
-      // First, save plain data with encryption disabled
-      const student = createTestStudent({ serviceId: 'PLAIN1' });
+    // T019 (revised): plaintext records left by a plain build are obfuscated when an
+    // obfuscating build opens the database, each with its own release's key, so they
+    // stop being readable in DevTools and the instructor views see them again.
+    it('obfuscates leftover plain records on init when ENCRYPT_STORAGE=true', async () => {
+      const student = createTestStudent({ serviceId: 'PLAIN1', name: 'Left Over' });
+      const other = createTestStudent({
+        release: 'Other Release 2024',
+        serviceId: 'PLAIN2',
+        name: 'Other Release',
+      });
       await adapter.saveStudent(student);
+      await adapter.saveStudent(other);
       adapter.close();
 
-      // Now try to read with encryption enabled
       vi.doMock('../../../src/config/feature-flags.js', () => ({
         ENCRYPT_STORAGE: true,
       }));
@@ -161,9 +167,22 @@ describe('encrypted storage integration', () => {
       await encAdapter.init();
 
       try {
-        await expect(encAdapter.getStudent(student.release, student.serviceId)).rejects.toThrow(
-          /Unobfuscated data found/,
-        );
+        for (const record of [student, other]) {
+          const raw = await getRawValue(
+            TEST_DB_NAME,
+            'students',
+            `qd/${record.release}/u${record.serviceId}`,
+          );
+          expect(isObfuscated(raw)).toBe(true);
+          expect(String(raw)).not.toContain(record.name);
+        }
+
+        const retrieved = await encAdapter.getStudent(student.release, student.serviceId);
+        expect(retrieved?.name).toBe('Left Over');
+        expect(retrieved?.pages).toEqual(student.pages);
+
+        const otherRelease = await encAdapter.getStudentsByRelease('Other Release 2024');
+        expect(otherRelease.map((s) => s.name)).toEqual(['Other Release']);
       } finally {
         encAdapter.close();
       }

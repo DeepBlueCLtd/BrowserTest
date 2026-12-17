@@ -31,6 +31,26 @@ import {
 import { createBackup } from './backup-repository.js';
 import { saveAuditEvent as persistAuditEvent } from './audit-log-repository.js';
 import { STORE_BACKUPS, STORE_AUDIT_LOG } from './idb-connection.js';
+import { obfuscatePlainRecords } from './plain-record-sweep.js';
+import { info as logInfo, warn as logWarn } from '../../utils/logger.js';
+
+/**
+ * Obfuscate records a plain build left behind. A failure is logged, not
+ * thrown: the student can still log in, and the old migration dialog remains
+ * the fallback for their own record.
+ *
+ * @param db - Open database
+ */
+async function sweepPlainRecords(db: IDBDatabase): Promise<void> {
+  try {
+    const rewritten = await obfuscatePlainRecords(db);
+    if (rewritten > 0) {
+      logInfo(`Obfuscated ${rewritten} plain student record(s) left by an earlier build`);
+    }
+  } catch (err) {
+    logWarn('Could not obfuscate plain student records', err);
+  }
+}
 
 /**
  * IndexedDB implementation of StorageAdapter
@@ -73,7 +93,10 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
     }
 
     this.initPromise = openDatabase(this.dbName)
-      .then((db) => {
+      .then(async (db) => {
+        if (isEncryptionEnabled()) {
+          await sweepPlainRecords(db);
+        }
         this.db = db;
       })
       .finally(() => {
