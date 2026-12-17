@@ -193,6 +193,35 @@ What it buys: a student opening DevTools → Application → IndexedDB sees `OBF
 instead of names and answers. What it does not buy: confidentiality against anyone who reads
 this page.
 
+### 6a. Stored answers
+
+Code: `src/services/storage/stored-answer-encoding.ts`, `src/services/storage/plain-record-sweep.ts`.
+
+Whole-record obfuscation is a build flag, and builds without it (the v0.2.0 release, PR
+previews, a bare `npm run build`) stored every answer beside its `success` flag in plain text, so
+a trainee could read other trainees' correct answers in DevTools. So, in every build:
+
+- Each quiz `answer` is stored as `qs1:` plus a letter substitution of its characters, the scheme
+  the publish uses for the answer key. `encodeForStore` encodes, and every read path
+  (`decodeStoredValue`, the instructor scan, the plain `getStudentsByRelease`) decodes, so the
+  instructor views and the CSV export see the answers as given. Values outside the answer
+  alphabet (`0-9 - + .`) cannot be correct answers and are stored as typed.
+- The key is fixed in the bundle, not `#qd-answer-key`: the page key can change on a republish,
+  and a substitution decoded with the wrong key yields other digits rather than an error, so
+  stored answers would turn silently wrong in the instructor views.
+- Records written before the encoding are read as they are (a value without the prefix is
+  plain) and are encoded the next time that student saves. They are not converted in bulk: the
+  system was not yet in use on the target network when this was added.
+
+Still readable in plain builds, by design: names, service IDs, scores, and each answer's
+`success`, `attempts` and timestamps. They show who got a question right, not the answer.
+
+The sessionStorage cache `qd/state` holds the logged-in student's own answers and right/wrong
+flags in plain JSON. That is not a leak: the quiz already shows "✓ Correct" or "✗ Incorrect" beside
+each answer, the cache never holds the correct answer to a question the student got wrong, and it
+is per tab and removed on logout and on the 10-minute timeout. It was left readable by decision
+(December 2026).
+
 ## 7. Data isolation, sessions, erase
 
 - **Keys**: `qd/{release}/u{serviceId}` (`getStorageKey` in
