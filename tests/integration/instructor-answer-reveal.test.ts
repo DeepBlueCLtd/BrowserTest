@@ -7,7 +7,7 @@
  * re-injected into the DOM.
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   revealInstructorAnswers,
   hideInstructorAnswers,
@@ -154,9 +154,11 @@ describe('revealInstructorAnswers', () => {
 
     revealInstructorAnswers(table, metadata);
 
-    // Allow the async overlay render to settle.
-    await new Promise((r) => setTimeout(r, 0));
-    expect(table.querySelectorAll('.qd-student-answers').length).toBeGreaterThan(0);
+    // The overlay renders after an IndexedDB read; wait for it rather than for one
+    // macrotask, which fake-indexeddb does not always finish within under load.
+    await vi.waitFor(() => {
+      expect(table.querySelectorAll('.qd-student-answers').length).toBeGreaterThan(0);
+    });
 
     hideInstructorAnswers(table);
     expect(table.querySelectorAll('.qd-student-answers').length).toBe(0);

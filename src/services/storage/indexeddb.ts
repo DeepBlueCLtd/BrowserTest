@@ -31,6 +31,7 @@ import {
 import { createBackup } from './backup-repository.js';
 import { saveAuditEvent as persistAuditEvent } from './audit-log-repository.js';
 import { STORE_BACKUPS, STORE_AUDIT_LOG } from './idb-connection.js';
+import { decodeRecordAnswers } from './stored-answer-encoding.js';
 
 /**
  * IndexedDB implementation of StorageAdapter
@@ -166,7 +167,7 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
       (store) => store.index('by-release').getAll(release) as IDBRequest<StudentRecord[]>,
       'getStudentsByRelease',
     );
-    return all || [];
+    return (all || []).map(decodeRecordAnswers);
   }
 
   /**

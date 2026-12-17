@@ -224,6 +224,33 @@ describe('encrypted storage integration', () => {
       expect((rawValue as StudentRecord).name).toBe('Plain Jane');
     });
 
+    it('stores answers encoded and returns them decoded to every reader', async () => {
+      const student = createTestStudent({
+        serviceId: 'ENC1',
+        pages: {
+          'page-1': {
+            state: 'incomplete' as const,
+            answers: [{ answer: '3', success: true, timestamp: new Date().toISOString() }],
+          },
+        },
+      });
+      await adapter.saveStudent(student);
+
+      const raw = (await getRawValue(
+        TEST_DB_NAME,
+        'students',
+        `qd/${student.release}/u${student.serviceId}`,
+      )) as StudentRecord;
+      const storedAnswer = raw.pages['page-1']?.answers[0];
+      expect(storedAnswer?.answer).toMatch(/^qs1:[A-Z]+$/);
+      expect(storedAnswer?.success).toBe(true);
+
+      const own = await adapter.getStudent(student.release, student.serviceId);
+      expect(own?.pages['page-1']?.answers[0]?.answer).toBe('3');
+      const all = await adapter.getStudentsByRelease(student.release);
+      expect(all[0]?.pages['page-1']?.answers[0]?.answer).toBe('3');
+    });
+
     // T027: getStudent returns plain object
     it('getStudent returns plain object when encryption disabled', async () => {
       const original = createTestStudent({ name: 'Bob Plain' });

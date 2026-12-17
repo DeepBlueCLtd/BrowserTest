@@ -10,6 +10,7 @@ import type { StudentRecord, ReleaseId } from '../../types/contracts.js';
 import { StorageError, StorageFormatError } from './adapter-utils.js';
 import { ENCRYPT_STORAGE } from '../../config/feature-flags.js';
 import { encode, decode, isObfuscated, deriveKey } from './obfuscation.js';
+import { encodeRecordAnswers, decodeRecordAnswers } from './stored-answer-encoding.js';
 
 /**
  * Whether the codec is currently operating in encrypted mode.
@@ -19,13 +20,15 @@ export function isEncryptionEnabled(): boolean {
 }
 
 /**
- * Encode a record for storage, obfuscating it when encryption is enabled.
+ * Encode a record for storage: its answers always (`stored-answer-encoding.ts`),
+ * the whole record too when encryption is enabled.
  *
  * @param record - Student record to encode
  * @returns The value to persist (obfuscated string or the plain record)
  */
 export function encodeForStore(record: StudentRecord): unknown {
-  return ENCRYPT_STORAGE ? encode(record, deriveKey(record.release)) : record;
+  const stored = encodeRecordAnswers(record);
+  return ENCRYPT_STORAGE ? encode(stored, deriveKey(record.release)) : stored;
 }
 
 /**
@@ -68,7 +71,7 @@ export function decodeStoredValue(
   if (ENCRYPT_STORAGE && storedIsObfuscated) {
     const obfKey = deriveKey(release);
     try {
-      return decode<StudentRecord>(rawValue, obfKey);
+      return decodeRecordAnswers(decode<StudentRecord>(rawValue, obfKey));
     } catch (error) {
       throw new StorageError(
         'Failed to decode obfuscated data - data may be corrupted or tampered',
@@ -78,7 +81,7 @@ export function decodeStoredValue(
     }
   }
 
-  return rawValue as StudentRecord;
+  return decodeRecordAnswers(rawValue as StudentRecord);
 }
 
 /**
@@ -96,7 +99,7 @@ export function tryDecodeCursorValue(rawValue: unknown, release: ReleaseId): Stu
     return null;
   }
   try {
-    return decode<StudentRecord>(rawValue, deriveKey(release));
+    return decodeRecordAnswers(decode<StudentRecord>(rawValue, deriveKey(release)));
   } catch {
     return null;
   }
