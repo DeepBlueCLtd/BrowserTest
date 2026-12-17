@@ -3886,8 +3886,30 @@ const loginStyles = i$4`
       max-width: 560px;
     }
 
-    .title {
+    /*
+     * Messages share the title row: the space left of the title is otherwise
+     * empty, so a hint, error or lockout notice needs no row of its own and
+     * the header does not resize as they come and go (SRD 013 UX-11). An
+     * earlier reserved row under the form left an empty band on every page.
+     */
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      /* Tall enough for a message, so one appearing does not move the form */
+      min-height: 22px;
       margin: 0 0 8px 0;
+    }
+
+    .message-slot {
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: left;
+    }
+
+    .title {
+      flex: 0 0 auto;
+      margin: 0;
       font-size: 15px;
       font-weight: 600;
       color: #333;
@@ -3965,15 +3987,6 @@ const loginStyles = i$4`
       background: #5a6268;
     }
 
-    /*
-     * Reserve the message row so typing does not make the header grow and
-     * shrink (SRD 013 UX-11)
-     */
-    .message-slot {
-      width: 100%;
-      min-height: 22px;
-    }
-
     input[aria-invalid='true'] {
       border-color: #d32f2f;
     }
@@ -3984,7 +3997,6 @@ const loginStyles = i$4`
       box-sizing: border-box;
       color: #555;
       font-size: 11px;
-      margin-top: 3px;
       padding: 4px 8px;
       background: #f1f3f4;
       border-radius: 3px;
@@ -4007,7 +4019,6 @@ const loginStyles = i$4`
       box-sizing: border-box;
       color: #d32f2f;
       font-size: 11px;
-      margin-top: 3px;
       padding: 4px 8px;
       background: #ffebee;
       border-radius: 3px;
@@ -5117,9 +5128,10 @@ let QdLockoutBanner = class extends i$1 {
 QdLockoutBanner.styles = i$4`
     .lockout-message {
       width: 100%;
+      /* Padding inside the 100% width, so the banner stays in the title row */
+      box-sizing: border-box;
       color: #f57c00;
       font-size: 11px;
-      margin-top: 3px;
       padding: 4px 8px;
       background: #fff3e0;
       border-radius: 3px;
@@ -6064,10 +6076,22 @@ let QdLogin = class extends i$1 {
   render() {
     return x`
       <div class="login-container">
-        <div class="title">
-          ${this.title}
-          <qd-build-info></qd-build-info>
-          <qd-help-trigger panelType="login" @qd:help-open=${this.handleHelpOpen}></qd-help-trigger>
+        <div class="header-row">
+          <div class="message-slot">
+            ${this.errorMessage ? x`<div class="error-message" role="alert">${this.errorMessage}</div>` : this.validationHint ? x`<div class="hint-message" role="status">${this.validationHint}</div>` : ""}
+            <qd-lockout-banner
+              .untilMs=${this.lockoutUntil}
+              @qd:lockout-expired=${this.handleLockoutExpired}
+            ></qd-lockout-banner>
+          </div>
+          <div class="title">
+            ${this.title}
+            <qd-build-info></qd-build-info>
+            <qd-help-trigger
+              panelType="login"
+              @qd:help-open=${this.handleHelpOpen}
+            ></qd-help-trigger>
+          </div>
         </div>
 
         ${this.sessionNotice ? x`<div class="notice-message" role="status">${this.sessionNotice}</div>` : ""}
@@ -6123,13 +6147,6 @@ let QdLogin = class extends i$1 {
             ${this.submitLabel}
           </button>
           <qd-instructor-login ?disabled=${this.isSubmitting}></qd-instructor-login>
-          <div class="message-slot">
-            ${this.errorMessage ? x`<div class="error-message" role="alert">${this.errorMessage}</div>` : this.validationHint ? x`<div class="hint-message" role="status">${this.validationHint}</div>` : ""}
-          </div>
-          <qd-lockout-banner
-            .untilMs=${this.lockoutUntil}
-            @qd:lockout-expired=${this.handleLockoutExpired}
-          ></qd-lockout-banner>
         </form>
       </div>
       <qd-help-popup
