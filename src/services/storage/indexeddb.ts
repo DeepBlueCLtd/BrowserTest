@@ -22,16 +22,10 @@ import type {
 import { getStorageKey, StorageNotInitializedError, StorageError } from './adapter-utils.js';
 import { openDatabase, STORE_STUDENTS } from './idb-connection.js';
 import { promisifyRequest, runTransaction } from './idb-helpers.js';
-import {
-  encodeForStore,
-  decodeStoredValue,
-  tryDecodeCursorValue,
-  isEncryptionEnabled,
-} from './idb-codec.js';
+import { encodeForStore, decodeStoredValue, decodeCursorValue } from './idb-codec.js';
 import { createBackup } from './backup-repository.js';
 import { saveAuditEvent as persistAuditEvent } from './audit-log-repository.js';
 import { STORE_BACKUPS, STORE_AUDIT_LOG } from './idb-connection.js';
-import { decodeRecordAnswers } from './stored-answer-encoding.js';
 
 /**
  * IndexedDB implementation of StorageAdapter
@@ -147,33 +141,14 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
   /**
    * Get all students for a specific release.
    *
-   * Uses the by-release index in plain mode; performs a full decode scan when
-   * encryption is enabled (the index cannot see into obfuscated values).
+   * Scans the whole store and keeps the records of `release`, in both modes.
+   * There is no index to use: an obfuscated value has no `release` field to
+   * index, so the store has none (DB v4).
    *
    * @param release - Release identifier
    * @returns Array of student records (empty if none found)
    */
   async getStudentsByRelease(release: ReleaseId): Promise<StudentRecord[]> {
-    const db = this.ensureInitialized();
-
-    if (isEncryptionEnabled()) {
-      return this.getStudentsByReleaseEncrypted(release);
-    }
-
-    const all = await runTransaction<StudentRecord[]>(
-      db,
-      STORE_STUDENTS,
-      'readonly',
-      (store) => store.index('by-release').getAll(release) as IDBRequest<StudentRecord[]>,
-      'getStudentsByRelease',
-    );
-    return (all || []).map(decodeRecordAnswers);
-  }
-
-  /**
-   * Full-scan decode of all students for a release (encryption enabled).
-   */
-  private getStudentsByReleaseEncrypted(release: ReleaseId): Promise<StudentRecord[]> {
     const db = this.ensureInitialized();
 
     return new Promise<StudentRecord[]>((resolve, reject) => {
@@ -185,7 +160,7 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
       request.onsuccess = () => {
         const cursor = request.result;
         if (cursor) {
-          const record = tryDecodeCursorValue(cursor.value, release);
+          const record = decodeCursorValue(cursor.value, release);
           if (record && record.release === release) {
             results.push(record);
           }

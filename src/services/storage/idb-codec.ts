@@ -104,3 +104,25 @@ export function tryDecodeCursorValue(rawValue: unknown, release: ReleaseId): Stu
     return null;
   }
 }
+
+/**
+ * Decode a value found during a full-store cursor scan, in either mode.
+ *
+ * Returns null for values in the other format or that fail to decode, so the
+ * caller can skip them without aborting the scan. The caller still filters
+ * by release: an obfuscated record of another release decodes to garbage and
+ * is dropped here, but a plain one decodes fine.
+ *
+ * @param rawValue - Cursor value
+ * @param release - Release ID for key derivation
+ * @returns The decoded record, or null if it should be skipped
+ */
+export function decodeCursorValue(rawValue: unknown, release: ReleaseId): StudentRecord | null {
+  if (ENCRYPT_STORAGE) {
+    return tryDecodeCursorValue(rawValue, release);
+  }
+  if (rawValue === null || typeof rawValue !== 'object' || isObfuscated(rawValue)) {
+    return null;
+  }
+  return decodeRecordAnswers(rawValue as StudentRecord);
+}

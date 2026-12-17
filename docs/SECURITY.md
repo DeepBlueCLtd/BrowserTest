@@ -226,7 +226,7 @@ is per tab and removed on logout and on the 10-minute timeout. It was left reada
 
 - **Keys**: `qd/{release}/u{serviceId}` (`getStorageKey` in
   `src/services/storage/adapter-utils.ts`). Stores: `students`, `backups`, `auditLog`
-  (`src/services/storage/idb-connection.ts`, `DB_VERSION = 3`). The database name comes from
+  (`src/services/storage/idb-connection.ts`, `DB_VERSION = 4`). The database name comes from
   `#qd-db-name` and is required. Isolation between releases is by key prefix inside one
   database, not by browser origin; any script that can open the database sees all releases.
 - **Session**: `SESSION_TIMEOUT_MS = 10 * 60 * 1000` (`src/types/contracts.ts`; 30 minutes
