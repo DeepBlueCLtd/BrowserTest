@@ -16965,13 +16965,13 @@ self::image[empty(parent::imagemap)] or oxy:current-selected-element()[self::ima
                                         </ditaParameter>
                                         <ditaParameter>
                                             <field name="name">
-                                                <String>qd-db-name</String>
+                                                <String>qd-answer-key</String>
                                             </field>
                                             <field name="description">
-                                                <String>Name used for IndexedDb in-browser data store.</String>
+                                                <String>Key for encoding quiz answers in the published HTML: 13 different capital letters A-Z. Empty uses the built-in default. Set a different key per publication.</String>
                                             </field>
                                             <field name="value">
-                                                <String>BrowserTestDB</String>
+                                                <String>KXMQBRTLHZWDP</String>
                                             </field>
                                             <field name="defaultValue">
                                                 <null/>
@@ -16988,13 +16988,13 @@ self::image[empty(parent::imagemap)] or oxy:current-selected-element()[self::ima
                                         </ditaParameter>
                                         <ditaParameter>
                                             <field name="name">
-                                                <String>qd-answer-key</String>
+                                                <String>qd-db-name</String>
                                             </field>
                                             <field name="description">
-                                                <String>Key for encoding quiz answers in the published HTML: 13 different capital letters A-Z. Empty uses the built-in default. Set a different key per publication.</String>
+                                                <String>Name used for IndexedDb in-browser data store.</String>
                                             </field>
                                             <field name="value">
-                                                <String>KXMQBRTLHZWDP</String>
+                                                <String>BrowserTestDB</String>
                                             </field>
                                             <field name="defaultValue">
                                                 <null/>
