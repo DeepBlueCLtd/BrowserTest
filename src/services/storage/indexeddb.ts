@@ -31,26 +31,7 @@ import {
 import { createBackup } from './backup-repository.js';
 import { saveAuditEvent as persistAuditEvent } from './audit-log-repository.js';
 import { STORE_BACKUPS, STORE_AUDIT_LOG } from './idb-connection.js';
-import { obfuscatePlainRecords } from './plain-record-sweep.js';
-import { info as logInfo, warn as logWarn } from '../../utils/logger.js';
-
-/**
- * Obfuscate records a plain build left behind. A failure is logged, not
- * thrown: the student can still log in, and the old migration dialog remains
- * the fallback for their own record.
- *
- * @param db - Open database
- */
-async function sweepPlainRecords(db: IDBDatabase): Promise<void> {
-  try {
-    const rewritten = await obfuscatePlainRecords(db);
-    if (rewritten > 0) {
-      logInfo(`Obfuscated ${rewritten} plain student record(s) left by an earlier build`);
-    }
-  } catch (err) {
-    logWarn('Could not obfuscate plain student records', err);
-  }
-}
+import { decodeRecordAnswers } from './stored-answer-encoding.js';
 
 /**
  * IndexedDB implementation of StorageAdapter
@@ -93,10 +74,7 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
     }
 
     this.initPromise = openDatabase(this.dbName)
-      .then(async (db) => {
-        if (isEncryptionEnabled()) {
-          await sweepPlainRecords(db);
-        }
+      .then((db) => {
         this.db = db;
       })
       .finally(() => {
@@ -189,7 +167,7 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
       (store) => store.index('by-release').getAll(release) as IDBRequest<StudentRecord[]>,
       'getStudentsByRelease',
     );
-    return all || [];
+    return (all || []).map(decodeRecordAnswers);
   }
 
   /**

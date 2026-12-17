@@ -175,31 +175,52 @@ Spec: `specs/009-encrypt-stored-data/spec.md`. Code: `src/services/storage/obfus
   **public text on every page** and from nothing else. Anyone with the page and the bundle can
   decode every record in one line of JavaScript.
 - Switch: `ENCRYPT_STORAGE` is a **build-time** constant injected by Vite
-  (`vite.config.ts` `define: { __ENCRYPT_STORAGE__ }`). Every Vite build obfuscates unless it is
-  run with `ENCRYPT_STORAGE=false`, which only `npm run build:dita:plain` does (development and
-  the plain-storage E2E job). Until December 2026 the default was plain, so the v0.2.0 release
-  asset, the PR previews and any bare `npm run build` stored names and answers readable in
-  DevTools. The source fallback in `src/config/feature-flags.ts` is still `false`; it applies
-  only where the Vite define is absent (the Vitest lanes, which mock the module to opt in).
-- Leftover plain records: when an obfuscating build opens the database, it rewrites every plain
-  `students` value in obfuscated form before anything reads it (`plain-record-sweep.ts`), each
-  with its own release's key (taken from the record, else its storage key), so other
-  publications sharing the database stay decodable. Before this, such records were only touched
-  when that same student logged in again, and the instructor views skipped them, so they stayed
-  readable indefinitely. `migrateObfuscation` likewise keys each record by its own release.
+  (`vite.config.ts` `define: { __ENCRYPT_STORAGE__ }` from the `ENCRYPT_STORAGE=true` env var;
+  `npm run build:encrypted`). The source default is `false`, but since SRD 013 (SEC-08) the
+  builds that ship are obfuscated: `npm run build:dita` (the bundle copied into the Oxygen
+  template) and the `release.yml` asset. `npm run build:dita:plain` is for development and the
+  plain-storage E2E job. It cannot be changed per deployment without rebuilding.
 - Scope: only values in the `students` object store go through `encodeForStore` /
   `decodeStoredValue`. `auditLog` entries (service ID, timestamps) are always stored plain.
   The `backups` store would also be plain, but `StorageService.backup()` has no callers, so it
   is empty in practice. sessionStorage (session, R/A/G cache including per-page answers,
   instructor flag) is never obfuscated.
-- Format mismatch is fatal by design (FR-009): reading an obfuscated record from a plain build
-  throws `StorageFormatError` (a plain record under an obfuscating build is normally swept first,
-  and throws only if the sweep failed); the login flow surfaces this as `needs-migration`
+- Format mismatch is fatal by design (FR-009): reading a plain record with the flag on, or
+  vice versa, throws `StorageFormatError`; the login flow surfaces this as `needs-migration`
   and offers `qd-migration-dialog`, which runs `migrateObfuscation` in place.
 
 What it buys: a student opening DevTools → Application → IndexedDB sees `OBF:...` strings
 instead of names and answers. What it does not buy: confidentiality against anyone who reads
 this page.
+
+### 6a. Stored answers
+
+Code: `src/services/storage/stored-answer-encoding.ts`, `src/services/storage/plain-record-sweep.ts`.
+
+Whole-record obfuscation is a build flag, and builds without it (the v0.2.0 release, PR
+previews, a bare `npm run build`) stored every answer beside its `success` flag in plain text, so
+a trainee could read other trainees' correct answers in DevTools. So, in every build:
+
+- Each quiz `answer` is stored as `qs1:` plus a letter substitution of its characters, the scheme
+  the publish uses for the answer key. `encodeForStore` encodes, and every read path
+  (`decodeStoredValue`, the instructor scan, the plain `getStudentsByRelease`) decodes, so the
+  instructor views and the CSV export see the answers as given. Values outside the answer
+  alphabet (`0-9 - + .`) cannot be correct answers and are stored as typed.
+- The key is fixed in the bundle, not `#qd-answer-key`: the page key can change on a republish,
+  and a substitution decoded with the wrong key yields other digits rather than an error, so
+  stored answers would turn silently wrong in the instructor views.
+- Records written before the encoding are read as they are (a value without the prefix is
+  plain) and are encoded the next time that student saves. They are not converted in bulk: the
+  system was not yet in use on the target network when this was added.
+
+Still readable in plain builds, by design: names, service IDs, scores, and each answer's
+`success`, `attempts` and timestamps. They show who got a question right, not the answer.
+
+The sessionStorage cache `qd/state` holds the logged-in student's own answers and right/wrong
+flags in plain JSON. That is not a leak: the quiz already shows "✓ Correct" or "✗ Incorrect" beside
+each answer, the cache never holds the correct answer to a question the student got wrong, and it
+is per tab and removed on logout and on the 10-minute timeout. It was left readable by decision
+(December 2026).
 
 ## 7. Data isolation, sessions, erase
 

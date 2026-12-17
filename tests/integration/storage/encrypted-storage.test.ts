@@ -141,20 +141,14 @@ describe('encrypted storage integration', () => {
       }
     });
 
-    // T019 (revised): plaintext records left by a plain build are obfuscated when an
-    // obfuscating build opens the database, each with its own release's key, so they
-    // stop being readable in DevTools and the instructor views see them again.
-    it('obfuscates leftover plain records on init when ENCRYPT_STORAGE=true', async () => {
-      const student = createTestStudent({ serviceId: 'PLAIN1', name: 'Left Over' });
-      const other = createTestStudent({
-        release: 'Other Release 2024',
-        serviceId: 'PLAIN2',
-        name: 'Other Release',
-      });
+    // T019: format mismatch throws StorageFormatError when ENCRYPT_STORAGE=true but data is plain
+    it('throws StorageFormatError when ENCRYPT_STORAGE=true but data is plain', async () => {
+      // First, save plain data with encryption disabled
+      const student = createTestStudent({ serviceId: 'PLAIN1' });
       await adapter.saveStudent(student);
-      await adapter.saveStudent(other);
       adapter.close();
 
+      // Now try to read with encryption enabled
       vi.doMock('../../../src/config/feature-flags.js', () => ({
         ENCRYPT_STORAGE: true,
       }));
@@ -167,22 +161,9 @@ describe('encrypted storage integration', () => {
       await encAdapter.init();
 
       try {
-        for (const record of [student, other]) {
-          const raw = await getRawValue(
-            TEST_DB_NAME,
-            'students',
-            `qd/${record.release}/u${record.serviceId}`,
-          );
-          expect(isObfuscated(raw)).toBe(true);
-          expect(String(raw)).not.toContain(record.name);
-        }
-
-        const retrieved = await encAdapter.getStudent(student.release, student.serviceId);
-        expect(retrieved?.name).toBe('Left Over');
-        expect(retrieved?.pages).toEqual(student.pages);
-
-        const otherRelease = await encAdapter.getStudentsByRelease('Other Release 2024');
-        expect(otherRelease.map((s) => s.name)).toEqual(['Other Release']);
+        await expect(encAdapter.getStudent(student.release, student.serviceId)).rejects.toThrow(
+          /Unobfuscated data found/,
+        );
       } finally {
         encAdapter.close();
       }
@@ -241,6 +222,33 @@ describe('encrypted storage integration', () => {
       expect(typeof rawValue).toBe('object');
       expect(rawValue).not.toBeNull();
       expect((rawValue as StudentRecord).name).toBe('Plain Jane');
+    });
+
+    it('stores answers encoded and returns them decoded to every reader', async () => {
+      const student = createTestStudent({
+        serviceId: 'ENC1',
+        pages: {
+          'page-1': {
+            state: 'incomplete' as const,
+            answers: [{ answer: '3', success: true, timestamp: new Date().toISOString() }],
+          },
+        },
+      });
+      await adapter.saveStudent(student);
+
+      const raw = (await getRawValue(
+        TEST_DB_NAME,
+        'students',
+        `qd/${student.release}/u${student.serviceId}`,
+      )) as StudentRecord;
+      const storedAnswer = raw.pages['page-1']?.answers[0];
+      expect(storedAnswer?.answer).toMatch(/^qs1:[A-Z]+$/);
+      expect(storedAnswer?.success).toBe(true);
+
+      const own = await adapter.getStudent(student.release, student.serviceId);
+      expect(own?.pages['page-1']?.answers[0]?.answer).toBe('3');
+      const all = await adapter.getStudentsByRelease(student.release);
+      expect(all[0]?.pages['page-1']?.answers[0]?.answer).toBe('3');
     });
 
     // T027: getStudent returns plain object

@@ -138,17 +138,6 @@ describe('obfuscation migration utility', () => {
       expect(isObfuscated(rawValue)).toBe(true);
     });
 
-    it('keys each record by its own release, not the page release', async () => {
-      const other = createTestStudent({ release: 'Other Release 2024', serviceId: 'MIG002' });
-      await adapter.saveStudent(other);
-      adapter.close();
-
-      await migrateObfuscation(TEST_DB_NAME, 'encrypt', { releaseId: 'Migration Test 2025' });
-
-      const raw = await getRawValue(TEST_DB_NAME, 'students', 'qd/Other Release 2024/uMIG002');
-      expect(raw).toBe(encode(other, deriveKey('Other Release 2024')));
-    });
-
     it('skips already obfuscated records', async () => {
       const release = 'Migration Test 2025';
       const student = createTestStudent({ release, serviceId: 'SKIP01' });

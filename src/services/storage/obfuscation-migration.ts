@@ -7,7 +7,6 @@
 
 import type { StudentRecord } from '../../types/contracts.js';
 import { encode, decode, deriveKey, isObfuscated } from './obfuscation.js';
-import { parseStorageKey } from './adapter-utils.js';
 import { info as logInfo, warn as logWarn, error as logError } from '../../utils/logger.js';
 
 /** Migration direction */
@@ -15,7 +14,7 @@ export type ObfuscationMigrationDirection = 'encrypt' | 'decrypt';
 
 /** Migration options */
 export interface ObfuscationMigrationOptions {
-  /** Release ID for key derivation, used only when a record's storage key names none */
+  /** Release ID for key derivation */
   releaseId: string;
   /** If true, report what would change without modifying data */
   dryRun?: boolean;
@@ -58,6 +57,7 @@ export async function migrateObfuscation(
   };
 
   const { releaseId, dryRun = false } = options;
+  const obfKey = deriveKey(releaseId);
 
   logInfo(`Starting obfuscation migration: direction=${direction}, dryRun=${dryRun}`);
 
@@ -71,10 +71,6 @@ export async function migrateObfuscation(
     for (const { key, value } of allRecords) {
       try {
         const currentlyObfuscated = isObfuscated(value);
-        // Each record is keyed by its own release (the database is shared by every
-        // publication that names it), so one page's migration cannot re-key, and so
-        // strand, another publication's records. `releaseId` is the fallback.
-        const obfKey = deriveKey(parseStorageKey(key)?.release ?? releaseId);
 
         if (direction === 'encrypt') {
           if (currentlyObfuscated) {

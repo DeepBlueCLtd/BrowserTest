@@ -14,7 +14,7 @@
     "build:encrypted": "ENCRYPT_STORAGE=true npm run build",
     "build:dita": "npm run build:encrypted && npm run copy-to-dita",
     "build:dita:encrypted": "npm run build:dita",
-    "build:dita:plain": "ENCRYPT_STORAGE=false npm run build && npm run copy-to-dita",
+    "build:dita:plain": "npm run build && npm run copy-to-dita",
     "copy-to-dita": "cp dist/sonar-quiz.iife.* dita/template/resources/ && cp dist/sonar-quiz.iife.* dita-demo/oxygen-webhelp/template/resources/",
     "protect-dita-demo": "node scripts/protect-demo-output.js dita-demo",
     "update-dita-demo": "rm -rf dita-demo && mkdir -p dita-demo && cp -r dita/out/oxygen/* dita-demo/ && rm -rf dita-demo/oxygen-webhelp/app/search/index",
