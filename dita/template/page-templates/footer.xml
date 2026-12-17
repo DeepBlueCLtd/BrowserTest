@@ -1,3 +1,5 @@
-<div>
-  <footer class="navbar navbar-default wh_footer_protection" xmlns="http://www.w3.org/1999/xhtml" xmlns:whc="http://www.oxygenxml.com/webhelp/components"/> 
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Protection bar at the foot of every page; filled by xslt/inc/customFooter.xsl. -->
+<div xmlns="http://www.w3.org/1999/xhtml" xmlns:whc="http://www.oxygenxml.com/webhelp/components">
+    <footer class="navbar navbar-default wh_footer_protection"/>
 </div>

@@ -72,7 +72,9 @@ export async function submitStudentLogin(form: Locator, pin?: string): Promise<v
     // Existing account, rejected PIN: the form reports it and stays put. Tests
     // that deliberately fail a login rely on this returning promptly.
     onSuccess(
-      loginForm
+      // Messages sit in the title row beside the form, not inside it
+      form
+        .locator('.message-slot')
         .locator('.error-message, .lockout-message')
         .first()
         .waitFor({ state: 'visible', timeout: SETTLE_MS }),

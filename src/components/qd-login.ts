@@ -176,10 +176,26 @@ export class QdLogin extends LitElement {
   render() {
     return html`
       <div class="login-container">
-        <div class="title">
-          ${this.title}
-          <qd-build-info></qd-build-info>
-          <qd-help-trigger panelType="login" @qd:help-open=${this.handleHelpOpen}></qd-help-trigger>
+        <div class="header-row">
+          <div class="message-slot">
+            ${this.errorMessage
+              ? html`<div class="error-message" role="alert">${this.errorMessage}</div>`
+              : this.validationHint
+                ? html`<div class="hint-message" role="status">${this.validationHint}</div>`
+                : ''}
+            <qd-lockout-banner
+              .untilMs=${this.lockoutUntil}
+              @qd:lockout-expired=${this.handleLockoutExpired}
+            ></qd-lockout-banner>
+          </div>
+          <div class="title">
+            ${this.title}
+            <qd-build-info></qd-build-info>
+            <qd-help-trigger
+              panelType="login"
+              @qd:help-open=${this.handleHelpOpen}
+            ></qd-help-trigger>
+          </div>
         </div>
 
         ${this.sessionNotice
@@ -237,17 +253,6 @@ export class QdLogin extends LitElement {
             ${this.submitLabel}
           </button>
           <qd-instructor-login ?disabled=${this.isSubmitting}></qd-instructor-login>
-          <div class="message-slot">
-            ${this.errorMessage
-              ? html`<div class="error-message" role="alert">${this.errorMessage}</div>`
-              : this.validationHint
-                ? html`<div class="hint-message" role="status">${this.validationHint}</div>`
-                : ''}
-          </div>
-          <qd-lockout-banner
-            .untilMs=${this.lockoutUntil}
-            @qd:lockout-expired=${this.handleLockoutExpired}
-          ></qd-lockout-banner>
         </form>
       </div>
       <qd-help-popup

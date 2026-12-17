@@ -77,6 +77,20 @@ describe('QdLogin Component', () => {
       expect(instructorLogin).not.toBeNull();
     });
 
+    it('shows messages beside the title, not in a reserved row under the form', () => {
+      // A reserved row under the inputs left an empty band in the header on
+      // every page. The title row has room to its left, so messages go there
+      // and the header still does not resize as they come and go (UX-11).
+      const root = element.shadowRoot!;
+      const header = root.querySelector('.header-row');
+      expect(header?.querySelector('.message-slot')).not.toBeNull();
+      expect(header?.querySelector('qd-lockout-banner')).not.toBeNull();
+      expect(header?.querySelector('.title')).not.toBeNull();
+      const form = root.querySelector('.login-form');
+      expect(form?.querySelector('.message-slot')).toBeNull();
+      expect(form?.querySelector('qd-lockout-banner')).toBeNull();
+    });
+
     it('should allow custom title property', async () => {
       element.title = 'Custom Quiz System';
       await element.updateComplete;

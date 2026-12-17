@@ -23,8 +23,10 @@ cp dist/sonar-quiz.iife.js dist/sonar-quiz.iife.js.map dita/template/resources/
 rm -f "$OUT"
 (cd dita && zip -qr "../${OUT}" template generate-password-hash.html README.md -x 'template/.*')
 
-# The zip must carry the script, or the template does nothing
-unzip -l "$OUT" | grep -q 'template/resources/sonar-quiz.iife.js' || {
+# The zip must carry the script, or the template does nothing.
+# Not `grep -q`: it exits at the first match, unzip then dies of SIGPIPE, and
+# under pipefail that fails the check although the file is there.
+unzip -l "$OUT" | grep 'template/resources/sonar-quiz.iife.js' >/dev/null || {
   echo "❌ ${OUT} is missing template/resources/sonar-quiz.iife.js" >&2
   exit 1
 }

@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<div>
-    <header class="navbar navbar-default wh_header_protection" xmlns="http://www.w3.org/1999/xhtml" xmlns:whc="http://www.oxygenxml.com/webhelp/components"/>
-    <header class="navbar navbar-default wh_header c-nav-bar" xmlns="http://www.w3.org/1999/xhtml" xmlns:whc="http://www.oxygenxml.com/webhelp/components">
-        <div class="container-fluid c-full-width">
-            <div class="wh_header_flex_container navbar-nav navbar-expand-md navbar-dark c-no-wrap">
+<!-- Stock Oxygen 28.1 header plus the protection bar and c-* hook classes; see dita/template/README.md. -->
+<div xmlns="http://www.w3.org/1999/xhtml" xmlns:whc="http://www.oxygenxml.com/webhelp/components">
+    <header class="navbar navbar-default wh_header_protection"/>
+
+    <header class="navbar navbar-default wh_header c-nav-bar">
+        <div class="container-fluid navbar-expand-md c-full-width">
+            <div class="wh_header_flex_container navbar-nav navbar-dark c-no-wrap">
                 <div class="wh_logo_and_publication_title_container">
                     <div class="wh_logo_and_publication_title">
                         <whc:include_html href="${webhelp.fragment.before.logo_and_title}"/>
@@ -12,17 +14,18 @@
                         <whc:include_html href="${webhelp.fragment.after.logo_and_title}"/>
                     </div>
 
-                    <button type="button" data-target="#wh_top_menu_and_indexterms_link" id="wh_menu_mobile_button" data-toggle="collapse" class="navbar-toggler collapsed wh_toggle_button" aria-expanded="false" aria-label="${i18n(toggle.menu)}" aria-controls="wh_top_menu_and_indexterms_link">
-                        <span class="navbar-toggler-icon"/>
+                    <button type="button" data-bs-target="#wh_top_menu_and_indexterms_link" id="wh_menu_mobile_button"
+                        data-bs-toggle="collapse" class="navbar-toggler collapsed wh_toggle_button"
+                        aria-expanded="false" aria-label="${i18n(toggle.menu)}"
+                        aria-controls="wh_top_menu_and_indexterms_link">
+                        <span class="navbar-toggler-icon"></span>
                     </button>
                 </div>
 
                 <!-- Full-text search removed (SRD 013 ANS-01): its result snippets showed quiz answers -->
+
                 <div class="wh_top_menu_and_indexterms_link collapse navbar-collapse" id="wh_top_menu_and_indexterms_link">
                     <whc:include_html href="${webhelp.fragment.before.top_menu}"/>
-                    
-                    
-                    
                     <whc:webhelp_top_menu/>
                     <whc:webhelp_indexterms_link/>
                     <whc:include_html href="${webhelp.fragment.after.top_menu}"/>

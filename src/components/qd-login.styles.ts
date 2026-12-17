@@ -30,8 +30,30 @@ export const loginStyles = css`
       max-width: 560px;
     }
 
-    .title {
+    /*
+     * Messages share the title row: the space left of the title is otherwise
+     * empty, so a hint, error or lockout notice needs no row of its own and
+     * the header does not resize as they come and go (SRD 013 UX-11). An
+     * earlier reserved row under the form left an empty band on every page.
+     */
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      /* Tall enough for a message, so one appearing does not move the form */
+      min-height: 22px;
       margin: 0 0 8px 0;
+    }
+
+    .message-slot {
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: left;
+    }
+
+    .title {
+      flex: 0 0 auto;
+      margin: 0;
       font-size: 15px;
       font-weight: 600;
       color: #333;
@@ -109,15 +131,6 @@ export const loginStyles = css`
       background: #5a6268;
     }
 
-    /*
-     * Reserve the message row so typing does not make the header grow and
-     * shrink (SRD 013 UX-11)
-     */
-    .message-slot {
-      width: 100%;
-      min-height: 22px;
-    }
-
     input[aria-invalid='true'] {
       border-color: #d32f2f;
     }
@@ -128,7 +141,6 @@ export const loginStyles = css`
       box-sizing: border-box;
       color: #555;
       font-size: 11px;
-      margin-top: 3px;
       padding: 4px 8px;
       background: #f1f3f4;
       border-radius: 3px;
@@ -151,7 +163,6 @@ export const loginStyles = css`
       box-sizing: border-box;
       color: #d32f2f;
       font-size: 11px;
-      margin-top: 3px;
       padding: 4px 8px;
       background: #ffebee;
       border-radius: 3px;
