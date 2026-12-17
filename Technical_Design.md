@@ -30,11 +30,11 @@
 - **Byte budget:** IIFE ≤ 100 KB min+gzip, enforced by `npm run size-check` in CI. Raised from 40 KB by SRD 013 (NFR-01) because content runs from local disk; the ceiling remains to catch an accidentally bundled dependency. The ESM build is **not budgeted**; it is for integrators who tree‑shake.
 - **Assets:** No external CSS or fonts.
 - **Release artifacts:** `release.yml` runs on a `v*` tag and attaches the built bundle to a GitHub Release (see `docs/RELEASE.md`). There is no CHANGELOG file; release notes are generated from commits.
-- **Version stamp:** `VERSION` is injected from `package.json` at build time (`__APP_VERSION__`), alongside `BUILD_DATE`, and shown by `<qd-build-info>`.
+- **Version stamp:** `VERSION` is injected from `package.json` at build time (`__APP_VERSION__`), alongside `BUILD_ID` (a fingerprint of the source, not a date, so builds are reproducible), and both are shown by `<qd-build-info>`.
 
 ## 5. Build Strategy
 - **Tooling:** Vite (library mode) + Rollup; TypeScript 5; `vite-plugin-dts` for typings.
-- **Build‑time defines:** `__BUILD_DATE__`, `__APP_VERSION__`, `__ENCRYPT_STORAGE__` (from the `ENCRYPT_STORAGE` env var).
+- **Build‑time defines:** `__BUILD_ID__`, `__APP_VERSION__`, `__ENCRYPT_STORAGE__` (from the `ENCRYPT_STORAGE` env var).
 - **CI (`.github/workflows/ci.yml`):** lint + format; unit and integration tests with coverage thresholds (a ratchet, raised as tests are added); test‑gap ratchet (`scripts/check-test-gaps.js --max-gaps N`); build + bundle size; Playwright E2E in default and encrypted modes; Storybook build.
 
 ## 6. Integration with DITA / Oxygen
@@ -107,7 +107,7 @@ See `docs/SECURITY.md` for the full description and known limitations. In brief:
 
 ## 16. Diagnostics
 - **Debug logging:** Off by default. Enable at runtime with `window.SonarQuiz.setDebugMode(true)` (`src/utils/logger.ts`). No `data-qd-debug` attribute is read.
-- **Build info:** `<qd-build-info>` shows `VERSION` and `BUILD_DATE`.
+- **Build info:** `<qd-build-info>` shows `VERSION` and `BUILD_ID`.
 
 ## 17. Feature Flags
 - **Build‑time only:** `ENCRYPT_STORAGE` (`src/config/feature-flags.ts`). There are no runtime flags; the `data-qd-*` mechanism in the original design was not implemented.
@@ -127,7 +127,7 @@ See `docs/SECURITY.md` for the full description and known limitations. In brief:
   - Instructor: `qd:instructor-show-answers`, `qd:instructor-hide-answers`, `qd:data-cleared`
   - Component‑local (bubble from the element): `qd:pin-created`, `qd:pin-verified`, `qd:pin-reset`, `qd:lockout-expired`, `qd:help-open`, `qd:modal-close`, `qd:confirm`, `qd:cancel`, `qd:password-submit`, `qd:migration-complete`, `qd:migration-cancel`
   - Declared but never dispatched: `qd:session-expired`, `qd:storage-error`.
-- **Public API (`window.SonarQuiz`, the IIFE namespace of `src/index.ts`):** `bootstrap(config)`, `cleanup()`, `isInitialized()`, `injectComponents()`, the enhancer functions, parsers, `migrateObfuscation()`, `setDebugMode()`, `VERSION`, `BUILD_DATE`, and the contract types. There is no `init()`; `bootstrap()` is guarded and is a no‑op if already initialised.
+- **Public API (`window.SonarQuiz`, the IIFE namespace of `src/index.ts`):** `bootstrap(config)`, `cleanup()`, `isInitialized()`, `injectComponents()`, the enhancer functions, parsers, `migrateObfuscation()`, `setDebugMode()`, `VERSION`, `BUILD_ID`, and the contract types. There is no `init()`; `bootstrap()` is guarded and is a no‑op if already initialised.
 - **Add‑ons:** New UI islands can be added as Lit elements without touching the upgrade logic.
 
 ## 20. Risks and Mitigations

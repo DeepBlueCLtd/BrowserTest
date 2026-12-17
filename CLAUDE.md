@@ -125,7 +125,7 @@ npm run analyze:e2e-gaps # E2E feature coverage report (docs/test-coverage-repor
 
 # Building
 npm run build           # Production build (IIFE + ESM)
-npm run build:dita      # Build (storage obfuscated) + copy bundle to DITA directories
+npm run build:dita      # Build (storage obfuscated) + copy bundle to DITA directories; commit dita/template/resources/sonar-quiz.iife.js (CI: check:template-script)
 npm run build:dita:plain # Same, with plain storage (development and plain-mode E2E)
 npm run update-dita-demo # Sync dita/out/oxygen → dita-demo/ (for PR previews)
 npm run lint            # TypeScript + ESLint checks

@@ -1,27 +1,29 @@
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 import { resolve } from 'path';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
+import { createHash } from 'crypto';
 
-const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8')) as { version: string };
+const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8')) as {
+  version: string;
+};
 
 export default defineConfig(({ command, mode }) => {
   // Only enable dts plugin for library builds (not Storybook)
   // Storybook sets mode to 'production' but doesn't define build.lib
   const isLibraryBuild = command === 'build' && !process.env.STORYBOOK;
 
-  // Generate build date at build time in DD/Mon/YYYY format
-  const now = new Date();
-  const day = now.getDate();
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const buildDate = `${day}/${months[now.getMonth()]}/${now.getFullYear()}`;
-
   // Read ENCRYPT_STORAGE from environment (default: false)
   const encryptStorage = process.env.ENCRYPT_STORAGE === 'true';
 
+  // The build id shown in the info tooltip is a fingerprint of the inputs, not
+  // a date: the same source always builds the same bytes, so CI can check the
+  // committed template script against a fresh build (check:template-script).
+  const buildId = sourceFingerprint(encryptStorage);
+
   return {
     define: {
-      __BUILD_DATE__: JSON.stringify(buildDate),
+      __BUILD_ID__: JSON.stringify(buildId),
       __APP_VERSION__: JSON.stringify(pkg.version),
       __ENCRYPT_STORAGE__: JSON.stringify(encryptStorage),
     },
@@ -77,3 +79,25 @@ export default defineConfig(({ command, mode }) => {
     },
   };
 });
+
+/**
+ * First 8 hex digits of a SHA-256 over everything that decides the bundle's
+ * bytes: src/, the build config and package-lock.json (which carries the
+ * version and the locked dependencies, so an edit to package.json's scripts
+ * does not count), plus the storage flag. Line endings are normalised so a
+ * Windows checkout gets the same id.
+ */
+function sourceFingerprint(encryptStorage: boolean): string {
+  const files = (dir: string): string[] =>
+    readdirSync(resolve(__dirname, dir), { withFileTypes: true })
+      .flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : [`${dir}/${e.name}`]))
+      .sort();
+  const hash = createHash('sha256');
+  for (const file of [...files('src'), 'package-lock.json', 'vite.config.ts', 'tsconfig.json']) {
+    hash.update(`${file}\0`);
+    hash.update(readFileSync(resolve(__dirname, file), 'utf-8').replace(/\r\n/g, '\n'));
+    hash.update('\0');
+  }
+  hash.update(`encrypt=${encryptStorage}`);
+  return hash.digest('hex').slice(0, 8);
+}

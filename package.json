@@ -39,6 +39,7 @@
     "size-check": "node scripts/check-bundle-size.js",
     "check:answer-leak": "node scripts/check-answer-leak.js",
     "package:template": "bash scripts/package-template.sh",
+    "check:template-script": "node scripts/check-template-script.js",
     "walkthrough:capture": "node scripts/capture-walkthrough.mjs",
     "test:coverage": "vitest run --coverage",
     "test:coverage:unit": "vitest run --coverage",
