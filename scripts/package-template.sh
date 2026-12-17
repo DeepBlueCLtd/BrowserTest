@@ -6,7 +6,7 @@
 #
 # Builds the obfuscated-storage bundle, copies it into dita/template/resources,
 # and writes dist/oxygen-template-<version>.zip containing:
-#   template/                      the publishing template (point Oxygen at template/f13ldMan-CSA.opt)
+#   template/                      the publishing template (point Oxygen at template/browsertest-quiz.opt)
 #   generate-password-hash.html    makes the qd-instructor-hash value
 #   README.md                      the author instructions (dita/README.md)
 #

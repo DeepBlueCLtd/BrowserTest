@@ -450,7 +450,7 @@ Before committing any code changes, ALL of the following MUST pass:
 - **Phase 3**: A11y checks pass, event emission verified
 - **Phase 4**: Session switch tests, expiry unit tests
 - **Phase 5**: E2E file:// saves/reloads, CSV validation
-- **Phase 6**: Perf/a11y green, <40KB budget met
+- **Phase 6**: Perf/a11y green, bundle budget met (40KB at the time; now ≤100KB, SRD 013 NFR-01)
 
 ### E2E Testing Configuration
 E2E tests run via Playwright against Storybook stories at `http://localhost:6006`.
@@ -491,10 +491,10 @@ Custom events use `qd:` namespace:
 
 ## Debug Mode
 
-Enable via `data-qd-debug` attribute on quiz/analysis tables:
-- Console logs for state transitions
-- On-page diagnostics (keys, page states)
-- Production mode: silent, only validation banners
+Debug logging is off by default. Switch it on at runtime with `setDebugMode(true)`
+(`src/utils/logger.ts`, exported on `window.SonarQuiz`), for example from the DevTools
+console: `SonarQuiz.setDebugMode(true)`. It adds console logs only; there is no on-page
+diagnostic display, and no `data-qd-debug` attribute is read (see Constitution VII).
 
 ## Key Documentation
 

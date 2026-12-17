@@ -1,7 +1,12 @@
 <!--
 Sync Impact Report
 ==================
-Version Change: 0.0.0 → 1.0.0
+Version Change: 1.0.0 → 1.0.1 (2026-12-17)
+Modified Principles: V (bundle 40KB → 100KB) and VI (session 30 → 10 minutes), recording
+  values already decided by SRD 013 (NFR-01, SEC-09) and in force in the code
+Templates Requiring Updates: None
+
+Previous: 0.0.0 → 1.0.0
 Modified Principles: (New establishment)
 Added Sections: All core principles and governance established
 Removed Sections: None (initial creation)
@@ -30,10 +35,10 @@ TDD is MANDATORY for all feature implementation. Tests MUST be written first, re
 Development follows the 8-phase delivery plan with explicit exit criteria for each phase. No phase begins until the previous phase's exit gate is satisfied. Each phase delivers independently testable value: Phase 0 establishes frozen contracts, Phase 1-2 deliver core functionality without persistence, Phase 3-5 add instructor features and storage, Phase 6-8 ensure production readiness. This ensures incremental, verifiable progress.
 
 ### V. Performance Constraints
-The entire runtime MUST fit within a 40KB min+gzip IIFE bundle. Components use Shadow DOM for isolation without global CSS pollution. Session operations complete within 200ms on reference hardware. This constraint ensures the system runs smoothly on older, resource-constrained training machines typical in the deployment environment.
+The entire runtime MUST fit within a 100KB min+gzip IIFE bundle (raised from 40KB by SRD 013 NFR-01). Components use Shadow DOM for isolation without global CSS pollution. Session operations complete within 200ms on reference hardware. This constraint ensures the system runs smoothly on older, resource-constrained training machines typical in the deployment environment.
 
 ### VI. Data Isolation & Privacy
-All user data is stored locally with composite keys `qd/{release}/u{serviceId}`. No data leaves the browser. Session storage expires after 30 minutes of inactivity. Instructors can completely erase all data between cohorts. This ensures student privacy and clean separation between training sessions.
+All user data is stored locally with composite keys `qd/{release}/u{serviceId}`. No data leaves the browser. Session storage expires after 10 minutes of inactivity (SRD 013 SEC-09: students share one machine). Instructors can completely erase all data between cohorts. This ensures student privacy and clean separation between training sessions.
 
 ### VII. Zero Configuration Deployment
 The system requires exactly one script tag in the DITA template—no configuration, no setup, no dependencies. Auto-initialization on DOMContentLoaded handles all detection and enhancement. Authors use standard DITA table patterns with optional `data-qd-*` attributes. This minimizes integration complexity and maintenance burden.
@@ -75,4 +80,4 @@ The constitution uses semantic versioning:
 - MINOR: Adding principles or substantial new requirements
 - PATCH: Clarifications, examples, or non-breaking refinements
 
-**Version**: 1.0.0 | **Ratified**: 2025-11-11 | **Last Amended**: 2025-11-11
+**Version**: 1.0.1 | **Ratified**: 2025-11-11 | **Last Amended**: 2026-12-17

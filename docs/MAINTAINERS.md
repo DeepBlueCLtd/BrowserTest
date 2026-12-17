@@ -22,7 +22,7 @@ The demo pages load `dist/sonar-quiz.iife.js` and provide the hidden config span
 | Path | What lives there | Notes |
 |---|---|---|
 | `src/index.ts` | Public exports and auto-init | Everything exported here is `window.SonarQuiz.*` |
-| `src/init/` | `bootstrap.ts` (startup sequence), `component-injector.ts`, `event-coordinator.ts`, `session-coordinator.ts` (30-min expiry), `global-styles.ts` | Read `bootstrap.ts` first |
+| `src/init/` | `bootstrap.ts` (startup sequence), `component-injector.ts`, `event-coordinator.ts`, `session-coordinator.ts` (10-min expiry), `global-styles.ts` | Read `bootstrap.ts` first |
 | `src/enhancers/` | Table upgrades (`quiz-table.ts`, `analysis-table.ts`), persistence tails, instructor overlays, `home-badges.ts` | `quiz-table-columns.ts` is where answers are stripped from the DOM |
 | `src/components/` | 22 Lit elements, all `qd-*` | `qd-instructor/` holds the instructor toolbar and its sub-panels |
 | `src/services/` | Parsers, state calculation, scores, session, `storage-service.ts` | `auth/` = instructor password + student PIN + rate limiter |

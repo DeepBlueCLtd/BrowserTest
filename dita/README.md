@@ -21,7 +21,7 @@ There are two audiences:
    - `generate-password-hash.html`: makes the instructor password value
    - `README.md`: this page
 3. In Oxygen, open the transformation scenario and point its publishing template at
-   `template/f13ldMan-CSA.opt` from the unzipped folder.
+   `template/browsertest-quiz.opt` from the unzipped folder.
 
 Use a new zip whenever a new release is announced. Do not mix files from different releases.
 
@@ -37,6 +37,12 @@ The project file `dita/DITA_project_CSA.xpr` already lists them.
 | `qd-answer-key` | Key that hides quiz answers in the published pages: 13 **different** capital letters, for example `KXMQBRTLHZWDP`. Use a different key for each publication. Leave empty to use a built-in key. |
 | `qd-question-total` | Leave empty. The template counts the quiz questions itself. Enter a number only if students see the wrong total. |
 | `qd-status-container`, `qd-title-selector` | Leave empty. |
+
+**Change the two public defaults before every real publication.** The project file ships
+`qd-answer-key` = `KXMQBRTLHZWDP` and `qd-instructor-hash` = the hash of the password `pwd`.
+Both are in this public repository, so anyone can decode the answers or open instructor mode
+on a publication that keeps them. Pick a new key, and make a new hash with
+`generate-password-hash.html`.
 
 Optional banner parameters: `webhelp.show.protection` (`yes` to show it), `webhelp.protection.text`
 (for example "COMMERCIAL IN CONFIDENCE") and `webhelp.protection.background.color`.
@@ -107,6 +113,32 @@ gitignored in `template/resources/`; the packaging step copies it in.
 - `page-templates/header.xml` and `wt_search.html` no longer render search.
 - These were tested with the xslt3 processor against DITA quiz topics and a map, not inside
   Oxygen. The first Oxygen publish is the real check.
+
+### Publishing from a clone of this repository
+
+The project file opens from any clone: it finds the template at `../template/` relative to
+itself, so nothing in it names one person's checkout.
+
+1. Build the quiz script into the template. `sonar-quiz.iife.js` is gitignored, so a fresh
+   clone has no script and the published pages have no quizzes:
+
+   ```bash
+   npm ci
+   npm run build:dita
+   ```
+
+2. In Oxygen: **Project → Open Project…** and choose `dita/dita/DITA_project_CSA.xpr`.
+3. Open `index.ditamap` from the Project view.
+4. Run the **BrowserTest Quiz WebHelp Responsive** scenario (template `browsertest-quiz.opt`).
+   If Oxygen offers a scenario from another project, it is not this one.
+5. The output goes to `dita/out/oxygen/`. Check no answer leaked:
+
+   ```bash
+   npm run check:answer-leak -- dita/out/oxygen
+   ```
+
+For a real publication, first change `qd-answer-key` and `qd-instructor-hash` (see
+"Set the scenario parameters" above): the values in the project file are public defaults.
 
 ### Updating the demo output
 

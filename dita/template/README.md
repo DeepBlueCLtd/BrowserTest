@@ -1,6 +1,6 @@
 # Publishing template (Oxygen 2026 base)
 
-`f13ldMan-CSA.opt` is an Oxygen WebHelp Responsive template, inherited from
+`browsertest-quiz.opt` is an Oxygen WebHelp Responsive template, inherited from
 Fi3ldMan and rebuilt on the Oxygen 28.1 (2026) base the same way Fi3ldMan's was
 (DeepBlueCLtd/Fi3ldMan PRs #169, #177 and #207).
 
