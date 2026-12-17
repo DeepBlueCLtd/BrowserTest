@@ -81,7 +81,9 @@ jobs:
 
   e2e:
     name: E2E Tests (${{ matrix.mode }})
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, which the pinned Playwright
+    # (1.56) cannot install Chromium on. Unpin when Playwright is upgraded.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
