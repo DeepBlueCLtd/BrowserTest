@@ -4,6 +4,9 @@
     <description></description>
     <webhelp>
         <preview-image file="oxygen-tiles.png"/>
+        <!-- Copies of the Oxygen 28.1 stock layouts. wt_terms.html is unchanged;
+             the others drop the search input (and wt_search.html its results),
+             each marked "TEMPLATE DELTA". See README.md before an upgrade. -->
         <html-page-layout-files>
             <page-layout-file page="search" file="page-templates/wt_search.html"/>
             <page-layout-file page="topic" file="page-templates/wt_topic.html"/>
@@ -11,9 +14,13 @@
             <page-layout-file page="index-terms" file="page-templates/wt_terms.html"/>
         </html-page-layout-files>
         <html-fragments>
-            <fragment 
-                file="page-templates-fragments/libraries/topic-page-libraries.xml" 
-                placeholder="webhelp.fragment.welcome"/>
+            <!-- Our scripts only; Oxygen emits its own. See the fragment's header. -->
+            <fragment
+                file="page-templates-fragments/page-head.xml"
+                placeholder="webhelp.fragment.head.topic.page"/>
+            <fragment
+                file="page-templates-fragments/page-head.xml"
+                placeholder="webhelp.fragment.head.main.page"/>
         </html-fragments>
         <parameters>
             <parameter name="webhelp.show.protection" value="yes"/>
@@ -29,6 +36,8 @@
             <parameter name="webhelp.show.publication.toc" value="no"/>
             <!-- Search is removed (SRD 013 ANS-01); its autocomplete script throws without the search box -->
             <parameter name="webhelp.enable.search.autocomplete" value="no"/>
+            <!-- Dark mode is new in Oxygen 2026. Off: f13ldman.css uses hard-coded colours -->
+            <parameter name="webhelp.enable.dark.mode" value="no"/>
         </parameters>
         <xslt>
             <extension 
@@ -42,9 +51,13 @@
                 id="com.oxygenxml.webhelp.xsl.createSearchPage"/>
         </xslt>
         <resources>
+            <!-- oxygen-theme.css (new in 2026) defines the wh-* variables oxygen.css
+                 reads, so it comes first. Both are stock: put overrides in
+                 f13ldman.css, which loads last so they win. -->
+            <css file="oxygen-theme.css"/>
             <css file="oxygen.css"/>
-            <css file="f13ldman.css"/>
             <css file="notes.css"/>
+            <css file="f13ldman.css"/>
             <fileset>
                 <include name="resources/**/*"/>
                 <exclude name="resources/**/*.svn"/>

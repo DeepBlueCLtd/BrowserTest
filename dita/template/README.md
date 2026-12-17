@@ -1,0 +1,40 @@
+# Publishing template (Oxygen 2026 base)
+
+`f13ldMan-CSA.opt` is an Oxygen WebHelp Responsive template, inherited from
+Fi3ldMan and rebuilt on the Oxygen 28.1 (2026) base the same way Fi3ldMan's was
+(DeepBlueCLtd/Fi3ldMan PRs #169, #177 and #207).
+
+## Why it was rebuilt
+
+Oxygen 28 renamed and re-split its own bundles (`app/commons.css` and
+`app/commons.js` became `bootstrap.css`, `main.css`, `jquery.js`, `main.js` and
+others) and moved CSS out of `<whc:page_libraries>` into a new `<whc:page_css>`.
+The old template overrode `<whc:page_libraries>` with a hard-coded list naming
+the 25.x files, so every page 404'd on Oxygen's base CSS and scripts and the
+layout fell apart, though the HTML itself was correct.
+
+## What is ours and what is stock
+
+| File | Status |
+|---|---|
+| `page-templates/wt_*.html` | Stock 28.1. `wt_terms.html` unchanged; the others drop the search input, and `wt_search.html` its results, each marked `TEMPLATE DELTA` (SRD 013 ANS-01/02) |
+| `page-templates/header.xml`, `footer.xml` | Stock 28.1 header plus the protection bars and `c-*` hook classes; no search box |
+| `page-templates-fragments/page-head.xml` | Ours: adds our five scripts (quiz included) to topic and main pages. Oxygen emits its own assets |
+| `oxygen-theme.css`, `oxygen.css`, `notes.css` | Stock. Never edit; override in `f13ldman.css` |
+| `f13ldman.css` | Ours, loaded last |
+| `xslt/` | Ours: protection bars, quiz config spans, answer encoding, question total. No override of Oxygen's asset lists |
+
+Nothing in the template names an Oxygen asset, so a future re-bundling should
+not break it again. `tests/unit/scripts/oxygen-template.test.ts` pins that.
+
+## On an Oxygen upgrade
+
+1. Re-copy the four `wt_*.html` files and `header.xml` from
+   `<Oxygen>/frameworks/dita/DITA-OT/plugins/com.oxygenxml.webhelp.responsive/oxygen-webhelp/page-templates/`
+   and re-apply the `TEMPLATE DELTA` deletions and the header hooks.
+2. Replace `oxygen.css` and `oxygen-theme.css` with the stock versions.
+3. Publish, and check the browser console for 404s and that coloured table cells
+   still show their colour (Oxygen 28 made them white until `f13ldman.css` used
+   `!important`).
+
+Oxygen is not available in CI, so only a real publish proves a change.

@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:whc="http://www.oxygenxml.com/webhelp/components" whc:version="25.1">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:whc="http://www.oxygenxml.com/webhelp/components" whc:version="28.1">
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <title>Search Results</title>
-        <whc:page_libraries page="search"/>
+        <whc:page_css page="search"/>
         <whc:webhelp_skin_resources/>
+        <whc:page_libraries page="search"/>
         <whc:include_html href="${args.hdf}"/>
         <whc:include_html href="${webhelp.fragment.head}"/>
         <whc:include_html href="${webhelp.fragment.head.search.page}"/>
     </head>
     <body class="wh_search_page">
-        <a href="#results" class="sr-only sr-only-focusable">
+        <a class="visually-hidden-focusable" id="wh_jump_to_content" href="#results">
             <whc:macro value="${i18n(jump.to.results)}" />
         </a>
         <whc:include_html href="${args.hdr}"/>
@@ -23,13 +24,15 @@
         
         <whc:include_html href="${webhelp.fragment.after.header}"/>
         <whc:include_html href="${webhelp.fragment.after.header.search.page}"/> 
-                
+        
+        <!-- TEMPLATE DELTA: stock search-input block removed (SRD 013 ANS-01). -->
+
         <whc:include_html href="${webhelp.fragment.before.main.content.area}"/>
         <whc:include_html href="${webhelp.fragment.before.main.content.area.search.page}"/>
         
         <div class="container-fluid wh_content_area" id="results">
             <div class="row">
-                <!-- Search results removed (SRD 013 ANS-02): their snippets showed quiz answers -->
+                <!-- TEMPLATE DELTA: search results removed (SRD 013 ANS-02): their snippets showed quiz answers -->
                 <p>Search is turned off for this publication.</p>
             </div>
         </div>

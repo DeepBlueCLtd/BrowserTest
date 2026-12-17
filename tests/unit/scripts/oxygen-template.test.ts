@@ -7,7 +7,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync, existsSync } from 'fs';
 import { resolve } from 'path';
 
 const xslt = (name: string): string =>
@@ -44,5 +44,82 @@ describe('Oxygen template wiring', () => {
   it('turns off search autocomplete, whose script throws once the search box is gone', () => {
     const opt = readFileSync(resolve(__dirname, '../../../dita/template/f13ldMan-CSA.opt'), 'utf8');
     expect(opt).toContain('<parameter name="webhelp.enable.search.autocomplete" value="no"/>');
+  });
+
+  // Oxygen 2026 (28.x) renamed its bundles: app/commons.css and app/commons.js
+  // are gone. A template that names Oxygen's own assets 404s on them and the
+  // pages render unstyled, with no menu (Fi3ldMan PR #169). These pin the
+  // approach that survives re-bundling: let Oxygen emit its own assets, and
+  // add only ours through a head fragment.
+  describe('Oxygen 2026 base', () => {
+    const template = resolve(__dirname, '../../../dita/template');
+    const read = (rel: string): string => readFileSync(resolve(template, rel), 'utf8');
+    const opt = (): string => read('f13ldMan-CSA.opt');
+    const layouts = ['wt_index.html', 'wt_topic.html', 'wt_search.html', 'wt_terms.html'];
+
+    // Comments explain the history and may name the old bundles; markup may not.
+    const markup = (file: string): string =>
+      readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+        const p = resolve(dir, e.name);
+        if (e.isDirectory()) return e.name === 'resources' ? [] : walk(p);
+        return /\.(xml|xsl|html|opt)$/.test(e.name) ? [p] : [];
+      });
+
+    it('no template file names an Oxygen 25 bundle', () => {
+      for (const file of walk(template)) {
+        expect(markup(file), file).not.toMatch(/app\/(commons|topic)\.(css|js)/);
+      }
+    });
+
+    it('no stylesheet overrides whc:page_libraries', () => {
+      for (const file of walk(resolve(template, 'xslt'))) {
+        expect(markup(file), file).not.toContain('whc:page_libraries');
+      }
+    });
+
+    it.each(layouts)('%s asks Oxygen for its CSS and its scripts', (layout) => {
+      const html = read(`page-templates/${layout}`);
+      expect(html).toContain('whc:version="28.1"');
+      expect(html).toMatch(/<whc:page_css page="[a-z]+"\/>/);
+      expect(html).toMatch(/<whc:page_libraries page="[a-z]+"\/>/);
+    });
+
+    it('adds the quiz and page scripts to topic and main pages through a head fragment', () => {
+      const o = opt();
+      expect(o).toContain('placeholder="webhelp.fragment.head.topic.page"');
+      expect(o).toContain('placeholder="webhelp.fragment.head.main.page"');
+      expect(o).not.toContain('placeholder="webhelp.fragment.welcome"');
+      const fragment = read('page-templates-fragments/page-head.xml');
+      for (const script of [
+        'current-handler.js',
+        'sorttable.js',
+        'harmonics.js',
+        'gramframe.bundle.js',
+        'sonar-quiz.iife.js',
+      ]) {
+        expect(fragment).toContain(`template/resources/${script}`);
+      }
+    });
+
+    it('loads the stock 2026 theme first and our stylesheet last', () => {
+      const css = [...opt().matchAll(/<css file="([^"]+)"\/>/g)].map((m) => m[1] ?? '');
+      expect(css).toEqual(['oxygen-theme.css', 'oxygen.css', 'notes.css', 'f13ldman.css']);
+      for (const file of css) expect(existsSync(resolve(template, file)), file).toBe(true);
+    });
+
+    it('keeps search out of every page (SRD 013 ANS-01/02)', () => {
+      expect(read('page-templates/header.xml')).not.toContain('whc:webhelp_search_input');
+      for (const layout of layouts) {
+        expect(read(`page-templates/${layout}`), layout).not.toContain('whc:webhelp_search_input');
+      }
+      expect(read('page-templates/wt_search.html')).not.toContain('whc:webhelp_search_results');
+    });
+
+    it('keeps the header hook the quiz config spans are written into', () => {
+      expect(read('page-templates/header.xml')).toMatch(/class="[^"]*\bwh_header c-nav-bar\b/);
+    });
   });
 });
