@@ -9,7 +9,7 @@
 
     The main page needs sonar-quiz.iife.js for the login and status panel; topic
     pages need it for the quiz and analysis tables. See the <html-fragments>
-    section of f13ldMan-CSA.opt. The <head> wrapper is ignored: only its children
+    section of browsertest-quiz.opt. The <head> wrapper is ignored: only its children
     are copied into the output.
 -->
 <head xmlns="http://www.w3.org/1999/xhtml" xmlns:whc="http://www.oxygenxml.com/webhelp/components" whc:version="28.1">

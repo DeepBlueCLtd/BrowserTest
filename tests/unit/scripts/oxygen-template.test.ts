@@ -42,8 +42,21 @@ describe('Oxygen template wiring', () => {
   });
 
   it('turns off search autocomplete, whose script throws once the search box is gone', () => {
-    const opt = readFileSync(resolve(__dirname, '../../../dita/template/f13ldMan-CSA.opt'), 'utf8');
+    const opt = readFileSync(
+      resolve(__dirname, '../../../dita/template/browsertest-quiz.opt'),
+      'utf8',
+    );
     expect(opt).toContain('<parameter name="webhelp.enable.search.autocomplete" value="no"/>');
+  });
+
+  // The project file is opened from any clone, so it may not name one
+  // author's checkout; and its scenario must point at the template by name.
+  it('the project file uses project-relative paths to the template', () => {
+    const xpr = readFileSync(resolve(__dirname, '../../../dita/dita/DITA_project_CSA.xpr'), 'utf8');
+    expect(xpr).not.toMatch(/\/Users\/|[A-Z]:\\|file:\//);
+    expect(xpr).toContain('<String>${pd}/../template/</String>');
+    expect(xpr).toContain('<String>browsertest-quiz.opt</String>');
+    expect(xpr).not.toContain('f13ldMan-CSA');
   });
 
   // Oxygen 2026 (28.x) renamed its bundles: app/commons.css and app/commons.js
@@ -54,7 +67,7 @@ describe('Oxygen template wiring', () => {
   describe('Oxygen 2026 base', () => {
     const template = resolve(__dirname, '../../../dita/template');
     const read = (rel: string): string => readFileSync(resolve(template, rel), 'utf8');
-    const opt = (): string => read('f13ldMan-CSA.opt');
+    const opt = (): string => read('browsertest-quiz.opt');
     const layouts = ['wt_index.html', 'wt_topic.html', 'wt_search.html', 'wt_terms.html'];
 
     // Comments explain the history and may name the old bundles; markup may not.

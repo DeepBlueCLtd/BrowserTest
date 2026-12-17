@@ -34,7 +34,7 @@ machine the student controls (see §2.3); per-student machines with CSV merging.
 ### 2.1 Deployment
 
 - Content is authored in DITA, published by Oxygen XML (WebHelp Responsive) with the
-  `dita/template/f13ldMan-CSA.opt` publishing template, and run from local disk over `file://`.
+  `dita/template/browsertest-quiz.opt` publishing template, and run from local disk over `file://`.
 - The runtime is the `sonar-quiz.iife.js` bundle, configured by hidden `<span>` elements that
   `dita/template/xslt/inc/customHeader.xsl` emits.
 - All data lives in one browser profile: IndexedDB (`students`, `backups`, `auditLog`) and

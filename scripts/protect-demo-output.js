@@ -14,7 +14,7 @@
  *   customHeader.xsl writes them;
  * - the search box, the search index and its scripts are removed, the
  *   search page shows the notice from wt_search.html, and search
- *   autocomplete is turned off, as f13ldMan-CSA.opt does.
+ *   autocomplete is turned off, as browsertest-quiz.opt does.
  *
  * A real Oxygen publish replaces this. Content authors never run it.
  *
@@ -185,7 +185,7 @@ export function protectSearchPage(html) {
 }
 
 /**
- * Turn off search autocomplete, as the template's f13ldMan-CSA.opt does: its
+ * Turn off search autocomplete, as the template's browsertest-quiz.opt does: its
  * script throws on every page once the search box is gone.
  */
 function disableAutocomplete(propertiesFile) {
