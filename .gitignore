@@ -146,3 +146,5 @@ test-results/
 # copied version of dist, used in Oxygen publishing
 dita/template/resources/sonar-quiz.iife.js
 dita/template/resources/sonar-quiz.iife.js.map
+dita-demo/oxygen-webhelp/template/resources/sonar-quiz.iife.js
+dita-demo/oxygen-webhelp/template/resources/sonar-quiz.iife.js.map

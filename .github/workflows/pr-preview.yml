@@ -31,7 +31,7 @@ jobs:
         run: npm ci
 
       - name: Build bundle (compile check only, ignore test failures)
-        run: npm run build
+        run: npm run build && npm run copy-to-dita
         continue-on-error: false
 
       - name: Copy bundle to DITA demo
