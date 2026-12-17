@@ -1140,8 +1140,57 @@ function decode(encoded, key) {
 function isObfuscated(value) {
   return typeof value === "string" && value.startsWith(OBFUSCATION_PREFIX);
 }
+const STORED_ANSWER_PREFIX = "qs1:";
+const STORED_ANSWER_KEY = "QJXWDKRMVZHTB";
+function encodeStoredAnswer(value) {
+  if (value === "" || value.startsWith(STORED_ANSWER_PREFIX)) {
+    return value;
+  }
+  let encoded = "";
+  for (const ch of value) {
+    const index = ANSWER_ALPHABET.indexOf(ch);
+    if (index < 0) {
+      return value;
+    }
+    encoded += STORED_ANSWER_KEY[index];
+  }
+  return STORED_ANSWER_PREFIX + encoded;
+}
+function decodeStoredAnswer(value) {
+  if (!value.startsWith(STORED_ANSWER_PREFIX)) {
+    return value;
+  }
+  let plain = "";
+  for (const ch of value.slice(STORED_ANSWER_PREFIX.length)) {
+    const index = STORED_ANSWER_KEY.indexOf(ch);
+    if (index < 0) {
+      return value;
+    }
+    plain += ANSWER_ALPHABET[index];
+  }
+  return plain;
+}
+function mapAnswers(record, fn) {
+  const pages = {};
+  for (const [pageId, page] of Object.entries(record.pages ?? {})) {
+    pages[pageId] = Array.isArray(page.answers) ? {
+      ...page,
+      answers: page.answers.map(
+        (a2) => typeof a2.answer === "string" ? { ...a2, answer: fn(a2.answer) } : a2
+      )
+    } : page;
+  }
+  return { ...record, pages };
+}
+function encodeRecordAnswers(record) {
+  return mapAnswers(record, encodeStoredAnswer);
+}
+function decodeRecordAnswers(record) {
+  return mapAnswers(record, decodeStoredAnswer);
+}
 function encodeForStore(record) {
-  return encode(record, deriveKey(record.release));
+  const stored = encodeRecordAnswers(record);
+  return encode(stored, deriveKey(record.release));
 }
 function decodeStoredValue(rawValue, release, storageKey) {
   const storedIsObfuscated = isObfuscated(rawValue);
@@ -1156,7 +1205,7 @@ function decodeStoredValue(rawValue, release, storageKey) {
   if (storedIsObfuscated) {
     const obfKey = deriveKey(release);
     try {
-      return decode(rawValue, obfKey);
+      return decodeRecordAnswers(decode(rawValue, obfKey));
     } catch (error2) {
       throw new StorageError(
         "Failed to decode obfuscated data - data may be corrupted or tampered",
@@ -1165,14 +1214,14 @@ function decodeStoredValue(rawValue, release, storageKey) {
       );
     }
   }
-  return rawValue;
+  return decodeRecordAnswers(rawValue);
 }
 function tryDecodeCursorValue(rawValue, release) {
   if (!isObfuscated(rawValue)) {
     return null;
   }
   try {
-    return decode(rawValue, deriveKey(release));
+    return decodeRecordAnswers(decode(rawValue, deriveKey(release)));
   } catch {
     return null;
   }
