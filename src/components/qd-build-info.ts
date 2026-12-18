@@ -2,7 +2,8 @@
  * Build Info Component
  *
  * Displays a small info icon (i) that shows build information on hover.
- * Tooltip shows: app name and build date.
+ * Tooltip shows: app name, version and build id (a fingerprint of the source,
+ * not a date, so builds are reproducible).
  *
  * @element qd-build-info
  *
@@ -16,7 +17,8 @@ import { LitElement, html, css } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
 // Type declaration for Vite build-time constant
-declare const __BUILD_DATE__: string;
+declare const __BUILD_ID__: string;
+declare const __APP_VERSION__: string;
 
 /**
  * Build info component with tooltip
@@ -99,13 +101,14 @@ export class QdBuildInfo extends LitElement {
   `;
 
   render() {
-    const buildDate = typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : 'Development';
+    const version = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'development';
+    const buildId = typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'development';
 
     return html`
       <span class="info-icon" tabindex="0" role="button" aria-label="Build information">i</span>
       <div class="tooltip" role="tooltip">
         <span class="tooltip-line">BrowserTest, from Deep Blue C Ltd</span>
-        <span class="tooltip-line">Built ${buildDate}</span>
+        <span class="tooltip-line">Version ${version}, build ${buildId}</span>
       </div>
     `;
   }

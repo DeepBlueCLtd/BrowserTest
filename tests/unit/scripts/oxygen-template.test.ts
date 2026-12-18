@@ -136,3 +136,34 @@ describe('Oxygen template wiring', () => {
     });
   });
 });
+
+// Authors and a clone publish from Oxygen with no npm step, so the quiz script
+// is committed into the template (CI's check:template-script keeps it current),
+// and the author guide shipped in the zip leads with the public defaults.
+describe('Publishing without npm', () => {
+  const dita = resolve(__dirname, '../../../dita');
+
+  it('the template carries the quiz script, and git does not ignore it', () => {
+    expect(existsSync(resolve(dita, 'template/resources/sonar-quiz.iife.js'))).toBe(true);
+    const ignore = readFileSync(resolve(dita, 'template/resources/.gitignore'), 'utf8');
+    const rules = ignore.split('\n').filter((l) => l.trim() && !l.startsWith('#'));
+    expect(rules).toEqual(['sonar-quiz.iife.js.map']);
+  });
+
+  it('the author guide warns about the public answer key and password first', () => {
+    const guide = readFileSync(resolve(dita, 'AUTHORS.md'), 'utf8');
+    const warning = guide.indexOf('change two public defaults');
+    expect(warning).toBeGreaterThan(-1);
+    expect(warning).toBeLessThan(guide.indexOf('## '));
+    expect(guide).toContain('KXMQBRTLHZWDP');
+    expect(guide).toContain('`pwd`');
+  });
+
+  it('the author guide names the scenario the project file defines', () => {
+    const guide = readFileSync(resolve(dita, 'AUTHORS.md'), 'utf8');
+    const xpr = readFileSync(resolve(dita, 'dita/DITA_project_CSA.xpr'), 'utf8');
+    expect(xpr).toContain('<String>BrowserTest Quiz WebHelp Responsive</String>');
+    expect(guide).toContain('BrowserTest Quiz WebHelp Responsive');
+    expect(xpr).toContain('<String>KXMQBRTLHZWDP</String>');
+  });
+});

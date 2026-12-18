@@ -56,7 +56,7 @@ The demo pages load `dist/sonar-quiz.iife.js` and provide the hidden config span
 | Untested-file ratchet | `npm run test:gaps -- --max-gaps N` | CI (`N` set in `ci.yml`) |
 | Bundle size | `npm run build && npm run size-check` | CI, 100 KB gzip on the IIFE (raised from 40 KB by SRD 013) |
 | Accessibility | `tests/e2e/accessibility.spec.ts` (axe-core, WCAG 2.1 A/AA) | CI, part of E2E |
-| Oxygen template zip | `npm run package:template` | CI artifact on every PR; attached to each release. Content authors cannot run npm, so this zip is how they get the template with the script inside (`dita/README.md`) |
+| Oxygen template zip | `npm run package:template` | CI artifact on every PR; attached to each release. Content authors cannot run npm, so this zip (project file, sample, template with the committed script, `dita/AUTHORS.md` as its README) is how they publish (`dita/README.md`) |
 | Demo output without Oxygen | `npm run protect-dita-demo` | Manual: applies the template's answer encoding, question total and search removal to `dita-demo/` (`dita/README.md`) |
 | Published output | `npm run check:answer-leak -- dita/out/oxygen` | Manual, developer only: fails on plaintext answers before `update-dita-demo` |
 | E2E | `npm run test:e2e` and `npm run test:e2e:encrypted` | CI matrix |
@@ -70,7 +70,7 @@ level. When you add tests, raise them in the same PR so the improvement is locke
 **E2E locally.** Playwright starts Storybook as its web server. In some sandboxes the spawn
 fails with `spawn none ENOENT`; start Storybook yourself with
 `npx storybook dev -p 6006 --ci --no-open` and Playwright will reuse it. Since SRD 013,
-`npm run build:dita` produces the obfuscated bundle that releases and the Oxygen template use.
+`npm run build:dita` produces the obfuscated bundle that releases and the Oxygen template use. The template's copy is committed; CI (`npm run check:template-script`) fails when it differs from a fresh build, so commit it with any `src/` change.
 The plain-storage E2E mode needs `npm run build:dita:plain`; the obfuscated mode needs
 Storybook started with `ENCRYPT_STORAGE=true` and `npm run test:e2e:encrypted`. Restore
 `dita-demo/` afterwards (`git checkout -- dita-demo`) so a locally built bundle is not committed.
