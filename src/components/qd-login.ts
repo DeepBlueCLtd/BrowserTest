@@ -164,11 +164,13 @@ export class QdLogin extends LitElement {
       <div class="login-container">
         <div class="header-row">
           <div class="message-slot">
-            ${this.errorMessage
-              ? html`<div class="error-message" role="alert">${this.errorMessage}</div>`
-              : this.validationHint
-                ? html`<div class="hint-message" role="status">${this.validationHint}</div>`
-                : ''}
+            ${
+              this.errorMessage
+                ? html`<div class="error-message" role="alert">${this.errorMessage}</div>`
+                : this.validationHint
+                  ? html`<div class="hint-message" role="status">${this.validationHint}</div>`
+                  : ''
+            }
             <qd-lockout-banner
               .untilMs=${this.lockoutUntil}
               @qd:lockout-expired=${this.handleLockoutExpired}
@@ -184,9 +186,11 @@ export class QdLogin extends LitElement {
           </div>
         </div>
 
-        ${this.sessionNotice
-          ? html`<div class="notice-message" role="status">${this.sessionNotice}</div>`
-          : ''}
+        ${
+          this.sessionNotice
+            ? html`<div class="notice-message" role="status">${this.sessionNotice}</div>`
+            : ''
+        }
         <form class="login-form" @submit=${(e: Event) => this.handleStudentLogin(e)}>
           <input
             type="text"

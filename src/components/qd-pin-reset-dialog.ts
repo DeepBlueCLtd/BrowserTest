@@ -208,27 +208,31 @@ export class QdPinResetDialog extends LitElement {
       >
         <span slot="header">Reset Student PIN</span>
 
-        ${this.open
-          ? html`
-              <div class="pin-reset-content">
-                <qd-student-table
-                  .students=${this.students}
-                  actionLabel="Reset"
-                  @select=${(e: CustomEvent<StudentRecord>) => this.handleResetClick(e.detail)}
-                ></qd-student-table>
+        ${
+          this.open
+            ? html`
+                <div class="pin-reset-content">
+                  <qd-student-table
+                    .students=${this.students}
+                    actionLabel="Reset"
+                    @select=${(e: CustomEvent<StudentRecord>) => this.handleResetClick(e.detail)}
+                  ></qd-student-table>
 
-                ${this.errorMessage
-                  ? html`<div
-                      class="error-message"
-                      role="alert"
-                      style="color: var(--qd-color-danger-strong, #d32f2f); font-size: 12px; margin-top: 8px; padding: 8px; background: var(--qd-color-danger-tint, #ffebee); border-radius: 4px;"
-                    >
-                      ${this.errorMessage}
-                    </div>`
-                  : ''}
-              </div>
-            `
-          : nothing}
+                  ${
+                    this.errorMessage
+                      ? html`<div
+                          class="error-message"
+                          role="alert"
+                          style="color: var(--qd-color-danger-strong, #d32f2f); font-size: 12px; margin-top: 8px; padding: 8px; background: var(--qd-color-danger-tint, #ffebee); border-radius: 4px;"
+                        >
+                          ${this.errorMessage}
+                        </div>`
+                      : ''
+                  }
+                </div>
+              `
+            : nothing
+        }
       </qd-modal>
 
       <qd-confirm-dialog

@@ -15,16 +15,17 @@ export default defineConfig({
         'src/**/*.spec.ts',
         'src/types/**',
       ],
-      // Ratchet: set at the measured level (2026-09-05). Raise these when you add tests;
+      // Ratchet: set at the measured level (2026-12-18, re-baselined for Vitest 5, whose
+      // AST-aware coverage counts branches differently). Raise these when you add tests;
       // never lower them. Enforced in CI via test:coverage:* (see .github/workflows/ci.yml).
       thresholds: {
-        lines: 77,
-        functions: 79,
-        branches: 88,
-        statements: 77,
+        lines: 79,
+        functions: 78,
+        branches: 74,
+        statements: 78,
       },
     },
     include: ['tests/unit/**/*.test.ts'],
-    exclude: ['node_modules', 'dist', '.storybook'],
+    exclude: ['node_modules', 'dist'],
   },
 });

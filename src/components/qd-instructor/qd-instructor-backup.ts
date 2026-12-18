@@ -188,9 +188,11 @@ export class QdInstructorBackup extends LitElement {
         @click=${this.handleSave}
         ?disabled=${this.students.length === 0}
         class="primary compact"
-        title=${this.students.length === 0
-          ? 'No students to back up'
-          : 'Save every student record to a file, to restore after the browser is cleared'}
+        title=${
+          this.students.length === 0
+            ? 'No students to back up'
+            : 'Save every student record to a file, to restore after the browser is cleared'
+        }
       >
         Save backup
       </button>
@@ -221,14 +223,16 @@ export class QdInstructorBackup extends LitElement {
         @qd:cancel=${this.handleCancel}
       ></qd-confirm-dialog>
 
-      ${this.notice
-        ? html`<div
-            role=${this.notice.kind === 'error' ? 'alert' : 'status'}
-            style="position: fixed; top: 20px; right: 20px; max-width: 360px; background: ${noticeColour}; color: var(--qd-color-on-accent, white); padding: 12px 16px; border-radius: 4px; box-shadow: 0 2px 8px var(--qd-color-shadow, rgba(0,0,0,0.2)); z-index: 10001;"
-          >
-            ${this.notice.text}
-          </div>`
-        : ''}
+      ${
+        this.notice
+          ? html`<div
+              role=${this.notice.kind === 'error' ? 'alert' : 'status'}
+              style="position: fixed; top: 20px; right: 20px; max-width: 360px; background: ${noticeColour}; color: var(--qd-color-on-accent, white); padding: 12px 16px; border-radius: 4px; box-shadow: 0 2px 8px var(--qd-color-shadow, rgba(0,0,0,0.2)); z-index: 10001;"
+            >
+              ${this.notice.text}
+            </div>`
+          : ''
+      }
     `;
   }
 }

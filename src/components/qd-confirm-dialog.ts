@@ -173,45 +173,51 @@ export class QdConfirmDialog extends LitElement {
         <div class="confirm-content" style=${CONTENT_STYLES.content}>
           <div class="message" style=${CONTENT_STYLES.message}>${unsafeHTML(this.message)}</div>
 
-          ${this.requirePassword
-            ? html`<label
-                  class="password-label"
-                  for="qd-confirm-password"
-                  style=${CONTENT_STYLES.label}
-                  >Instructor password</label
-                >
-                <input
-                  id="qd-confirm-password"
-                  class="password-input"
-                  type="password"
-                  autocomplete="current-password"
-                  .value=${this.password}
-                  @input=${this.handlePasswordInput}
-                  @keydown=${(e: KeyboardEvent) => e.key === 'Enter' && this.handleConfirm()}
-                  style=${CONTENT_STYLES.input}
-                />`
-            : nothing}
+          ${
+            this.requirePassword
+              ? html`<label
+                    class="password-label"
+                    for="qd-confirm-password"
+                    style=${CONTENT_STYLES.label}
+                    >Instructor password</label
+                  >
+                  <input
+                    id="qd-confirm-password"
+                    class="password-input"
+                    type="password"
+                    autocomplete="current-password"
+                    .value=${this.password}
+                    @input=${this.handlePasswordInput}
+                    @keydown=${(e: KeyboardEvent) => e.key === 'Enter' && this.handleConfirm()}
+                    style=${CONTENT_STYLES.input}
+                  />`
+              : nothing
+          }
 
           <div class="button-row" style=${CONTENT_STYLES.row}>
-            ${this.cancelText
-              ? html`<button
-                  type="button"
-                  class="cancel-btn"
-                  style=${CONTENT_STYLES.button + CONTENT_STYLES.cancel}
-                  @click=${this.handleCancel}
-                >
-                  ${this.cancelText}
-                </button>`
-              : nothing}
+            ${
+              this.cancelText
+                ? html`<button
+                    type="button"
+                    class="cancel-btn"
+                    style=${CONTENT_STYLES.button + CONTENT_STYLES.cancel}
+                    @click=${this.handleCancel}
+                  >
+                    ${this.cancelText}
+                  </button>`
+                : nothing
+            }
             <button
               type="button"
               class="confirm-btn ${this.destructive ? 'destructive' : ''}"
-              style=${CONTENT_STYLES.button +
-              (this.confirmBlocked
-                ? CONTENT_STYLES.disabled
-                : this.destructive
-                  ? CONTENT_STYLES.destructive
-                  : CONTENT_STYLES.confirm)}
+              style=${
+                CONTENT_STYLES.button +
+                (this.confirmBlocked
+                  ? CONTENT_STYLES.disabled
+                  : this.destructive
+                    ? CONTENT_STYLES.destructive
+                    : CONTENT_STYLES.confirm)
+              }
               ?disabled=${this.confirmBlocked}
               @click=${this.handleConfirm}
             >

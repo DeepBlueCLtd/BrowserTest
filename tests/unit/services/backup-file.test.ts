@@ -25,7 +25,7 @@ function student(serviceId: string, updated: string, name = 'Student'): StudentR
     attempted: 1,
     correct: 1,
     updated,
-    pages: { 'gram-1': { answers: [], state: 'incomplete' } } as StudentRecord['pages'],
+    pages: { 'gram-1': { answers: [], state: 'incomplete' } },
     pinHash: 'abc',
     pinSalt: 'def',
     pinIterations: 1000,

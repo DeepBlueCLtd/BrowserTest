@@ -90,9 +90,7 @@ jobs:
 
   e2e:
     name: E2E Tests
-    # Pinned: ubuntu-latest moved to 26.04, which the pinned Playwright
-    # (1.56) cannot install Chromium on. Unpin when Playwright is upgraded.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     env:
       CI: 'true'
       PLAYWRIGHT_BROWSERS_PATH: ~/.cache/ms-playwright

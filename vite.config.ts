@@ -3,7 +3,7 @@ import { resolve } from 'path';
 import { readFileSync } from 'fs';
 import { createHash } from 'crypto';
 
-const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8')) as {
+const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf-8')) as {
   version: string;
 };
 
@@ -21,7 +21,7 @@ export default defineConfig(({ command }) => ({
   plugins: [buildIdFromBundle()],
   build: {
     lib: {
-      entry: resolve(__dirname, 'src/index.ts'),
+      entry: resolve(import.meta.dirname, 'src/index.ts'),
       name: 'SonarQuiz',
       // One output: the script the Oxygen template loads with a <script> tag
       formats: ['iife'],

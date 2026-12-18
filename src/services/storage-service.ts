@@ -123,7 +123,7 @@ export class StorageService {
       await this.adapter.init();
       info(`Storage service initialized (IndexedDB "${this.dbName}" ready)`);
     } catch (err) {
-      logError('Failed to initialize storage service', err as Error);
+      logError('Failed to initialize storage service', err);
       throw err;
     }
   }
@@ -201,7 +201,7 @@ export class StorageService {
       await this.adapter.saveStudent(record);
       info(`Restored student record for ${record.serviceId} from a backup`);
     } catch (err) {
-      logError('Failed to restore student record', err as Error);
+      logError('Failed to restore student record', err);
       throw err;
     }
   }
@@ -350,7 +350,7 @@ export class StorageService {
     try {
       return await this.adapter.getStudentsByRelease(release);
     } catch (err) {
-      logError('Failed to get students by release', err as Error);
+      logError('Failed to get students by release', err);
       throw err;
     }
   }
@@ -386,7 +386,7 @@ export class StorageService {
       await this.adapter.clearAll();
       info('Cleared all data from IndexedDB');
     } catch (err) {
-      logError('Failed to clear all data', err as Error);
+      logError('Failed to clear all data', err);
       throw err;
     }
   }

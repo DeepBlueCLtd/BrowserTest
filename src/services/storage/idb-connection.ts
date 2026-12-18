@@ -52,7 +52,7 @@ function createSchema(event: IDBVersionChangeEvent): void {
       }
     }
   } catch (err) {
-    logError('Error during database upgrade', err as Error);
+    logError('Error during database upgrade', err);
     throw err;
   }
 }

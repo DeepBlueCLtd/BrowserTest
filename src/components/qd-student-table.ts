@@ -143,33 +143,39 @@ export class QdStudentTable extends LitElement {
         @input=${this.handleSearchInput}
       />
       <div class="student-table-container">
-        ${filtered.length === 0
-          ? html`<div class="empty-message">
-              ${this.searchText ? 'No matching students' : 'No students found'}
-            </div>`
-          : html`<table class="student-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Service ID</th>
-                  <th>${this.actionLabel}</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${filtered.map(
-                  (s) =>
-                    html`<tr>
-                      <td>${s.name}</td>
-                      <td>${s.serviceId}</td>
-                      <td>
-                        <button class="action-btn" type="button" @click=${() => this.emitSelect(s)}>
-                          ${this.actionLabel}
-                        </button>
-                      </td>
-                    </tr>`,
-                )}
-              </tbody>
-            </table>`}
+        ${
+          filtered.length === 0
+            ? html`<div class="empty-message">
+                ${this.searchText ? 'No matching students' : 'No students found'}
+              </div>`
+            : html`<table class="student-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Service ID</th>
+                    <th>${this.actionLabel}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filtered.map(
+                    (s) =>
+                      html`<tr>
+                        <td>${s.name}</td>
+                        <td>${s.serviceId}</td>
+                        <td>
+                          <button
+                            class="action-btn"
+                            type="button"
+                            @click=${() => this.emitSelect(s)}
+                          >
+                            ${this.actionLabel}
+                          </button>
+                        </td>
+                      </tr>`,
+                  )}
+                </tbody>
+              </table>`
+        }
       </div>
     `;
   }

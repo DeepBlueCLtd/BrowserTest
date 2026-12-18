@@ -182,17 +182,19 @@ export class QdModal extends LitElement {
         <div class="content">
           <div class="header">
             <span class="header-title" id="qd-modal-title"><slot name="header"></slot></span>
-            ${this.closable
-              ? html`<button
-                  type="button"
-                  class="close-button"
-                  @click=${this.handleCloseClick}
-                  aria-label="Close"
-                  title="Close"
-                >
-                  ×
-                </button>`
-              : ''}
+            ${
+              this.closable
+                ? html`<button
+                    type="button"
+                    class="close-button"
+                    @click=${this.handleCloseClick}
+                    aria-label="Close"
+                    title="Close"
+                  >
+                    ×
+                  </button>`
+                : ''
+            }
           </div>
           <div class="body">
             <slot></slot>

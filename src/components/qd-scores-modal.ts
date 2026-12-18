@@ -149,9 +149,11 @@ export class QdScoresModal extends LitElement {
           }
         </style>
         <div class="scores-content">
-          ${this.students.length === 0
-            ? html`<p class="empty-message">No student data available.</p>`
-            : this.renderScoresTable()}
+          ${
+            this.students.length === 0
+              ? html`<p class="empty-message">No student data available.</p>`
+              : this.renderScoresTable()
+          }
         </div>
       </qd-modal>
     `;
@@ -193,45 +195,50 @@ export class QdScoresModal extends LitElement {
         </td>
         <td>${this.firstTimeText(student)}</td>
         <td>
-          ${pages.length === 0
-            ? html`<span class="no-answers">—</span>`
-            : html`
-                <div class="answers-cell">
-                  ${pages.map(
-                    ([pageId, pageData]) => html`
-                      <div class="page-row">
-                        <span class="page-name">${pageId}</span>
-                        <div class="page-answers">
-                          ${pageData.analysis
-                            ? html`<span class="analysis-badge"
-                                >${this.analysisSummary(pageData.analysis)}</span
-                              >`
-                            : ''}
-                          ${pageData.answers.map((answer, idx) =>
-                            // Skipped questions are padded with empty
-                            // placeholders; they are not wrong answers
-                            !answer || answer.answer.trim() === ''
-                              ? ''
-                              : html`
-                                  <span
-                                    class="answer-badge ${answer?.success
-                                      ? 'correct'
-                                      : 'incorrect'}"
-                                  >
-                                    Q${idx + 1}:
-                                    ${answer?.answer ?? '—'}${answer?.attempts &&
-                                    answer.attempts > 1
-                                      ? ` (${answer.attempts} tries)`
-                                      : ''}
-                                  </span>
-                                `,
-                          )}
+          ${
+            pages.length === 0
+              ? html`<span class="no-answers">—</span>`
+              : html`
+                  <div class="answers-cell">
+                    ${pages.map(
+                      ([pageId, pageData]) => html`
+                        <div class="page-row">
+                          <span class="page-name">${pageId}</span>
+                          <div class="page-answers">
+                            ${
+                              pageData.analysis
+                                ? html`<span class="analysis-badge"
+                                    >${this.analysisSummary(pageData.analysis)}</span
+                                  >`
+                                : ''
+                            }
+                            ${pageData.answers.map((answer, idx) =>
+                              // Skipped questions are padded with empty
+                              // placeholders; they are not wrong answers
+                              !answer || answer.answer.trim() === ''
+                                ? ''
+                                : html`
+                                    <span
+                                      class="answer-badge ${
+                                        answer?.success ? 'correct' : 'incorrect'
+                                      }"
+                                    >
+                                      Q${idx + 1}:
+                                      ${answer?.answer ?? '—'}${
+                                        answer?.attempts && answer.attempts > 1
+                                          ? ` (${answer.attempts} tries)`
+                                          : ''
+                                      }
+                                    </span>
+                                  `,
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    `,
-                  )}
-                </div>
-              `}
+                      `,
+                    )}
+                  </div>
+                `
+          }
         </td>
       </tr>
     `;
