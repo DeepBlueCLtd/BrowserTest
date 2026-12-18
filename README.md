@@ -69,8 +69,8 @@ python3 -m http.server 8000
 # Then visit: http://localhost:8000/dita-demo/index.html
 ```
 
-The demo instructor password is `pwd`. Refresh `dita-demo/` from a new Oxygen
-publish with `npm run update-dita-demo`.
+The demo instructor password is `pwd`. To refresh `dita-demo/`, publish with the
+scenario in `dita/dita/browsertest-quiz.xpr` (it writes straight into `dita-demo/`) and commit.
 
 ## Testing
 
