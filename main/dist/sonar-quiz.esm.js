@@ -4370,7 +4370,7 @@ var __decorateClass$k = (decorators, target, key, kind) => {
 let QdBuildInfo = class extends i$1 {
   render() {
     const version = "0.2.0";
-    const buildId = "a5a3ee22";
+    const buildId = "199e42fe";
     return x`
       <span class="info-icon" tabindex="0" role="button" aria-label="Build information">i</span>
       <div class="tooltip" role="tooltip">
@@ -9378,7 +9378,7 @@ function isInitialized() {
   return state.initialized;
 }
 const VERSION = "0.2.0";
-const BUILD_ID = "a5a3ee22";
+const BUILD_ID = "199e42fe";
 if (typeof window !== "undefined") {
   const init = () => {
     info("Auto-initializing Sonar Quiz System");
