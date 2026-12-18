@@ -86,11 +86,6 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 <td>E2E drives <code>dita-demo/</code> pages over <code>file://</code></td>
 </tr>
 <tr>
-<td><code>stories/</code></td>
-<td>Storybook stories; also the Playwright web server</td>
-<td>A story importing a deleted module breaks the Storybook build and PR previews</td>
-</tr>
-<tr>
 <td><code>dita/</code></td>
 <td>Oxygen template + XSL that injects the config spans</td>
 <td><code>customHeader.xsl</code> is the real config source in production</td>
@@ -189,11 +184,6 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 <td>CI</td>
 </tr>
 <tr>
-<td>Storybook build</td>
-<td><code>npm run build-storybook</code></td>
-<td>CI, on every push and PR</td>
-</tr>
-<tr>
 <td>Walkthrough slides</td>
 <td><code>npm run build:dita &amp;&amp; npm run walkthrough:capture</code></td>
 <td>Manual: re-captures the screenshots in <code>docs/walkthrough/img/</code>. Pages and PR previews publish <code>docs/walkthrough/</code> at <code>/main/walkthrough/</code> and <code>/previews/pr-&lt;n&gt;/walkthrough/</code></td>
@@ -211,9 +201,10 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 </tbody></table>
 <p><strong>Raising the ratchets.</strong> The coverage thresholds and <code>--max-gaps</code> value are set to the measured
 level. When you add tests, raise them in the same PR so the improvement is locked in.</p>
-<p><strong>E2E locally.</strong> Playwright starts Storybook as its web server. In some sandboxes the spawn
-fails with <code>spawn none ENOENT</code>; start Storybook yourself with
-<code>npx storybook dev -p 6006 --ci --no-open</code> and Playwright will reuse it.
+<p><strong>E2E locally.</strong> The specs open <code>dita-demo/</code> over <code>file://</code>; there is no web server to start.
+Run <code>npm run build:dita</code> first. If the installed Chromium is not the build Playwright expects
+(as in a Claude Code cloud container), point it at one with <code>PW_CHROMIUM_PATH=&lt;binary&gt;</code>.
+In CI a test that passes only on a retry fails the run (<code>failOnFlakyTests</code>).
 <code>npm run build:dita</code> builds the one bundle that releases, the Oxygen template and the E2E suite
 all use. The template&#39;s copy is committed; CI (<code>npm run check:template-script</code>) fails when it
 differs from a fresh build, so commit it with any <code>src/</code> change.</p>
@@ -248,7 +239,6 @@ no runtime validation banner for authoring errors; no <code>qd:storage-error</co
 <li>Tests first (<code>CLAUDE.md</code> → TDD workflow). Put unit tests at <code>tests/unit/&lt;same path as src&gt;/&lt;name&gt;.test.ts</code> so the gap check finds them.</li>
 <li>Keep the IIFE under budget; run <code>npm run size-check</code> before pushing.</li>
 <li>If you add or rename a <code>qd:*</code> event, update <code>Technical_Design.md</code> §19 and <code>src/types/contracts.ts</code> together.</li>
-<li>If you add a component, add a story; CI builds Storybook.</li>
 <li>Run the full definition-of-done list in <code>CLAUDE.md</code> before opening a PR.</li>
 </ol>
 

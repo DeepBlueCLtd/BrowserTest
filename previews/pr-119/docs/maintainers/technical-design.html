@@ -59,7 +59,7 @@ resolve. Where something was designed but not built, this document says so.</p>
 <ul>
 <li><strong>Tooling:</strong> Vite (library mode) + Rollup; TypeScript 5.</li>
 <li><strong>Build‑time defines:</strong> <code>__BUILD_ID__</code>, <code>__APP_VERSION__</code>.</li>
-<li><strong>CI (<code>.github/workflows/ci.yml</code>):</strong> lint + format; unit and integration tests with coverage thresholds (a ratchet, raised as tests are added); test‑gap ratchet (<code>scripts/check-test-gaps.js --max-gaps N</code>); build + bundle size; Playwright E2E; Storybook build.</li>
+<li><strong>CI (<code>.github/workflows/ci.yml</code>):</strong> lint + format; unit and integration tests with coverage thresholds (a ratchet, raised as tests are added); test‑gap ratchet (<code>scripts/check-test-gaps.js --max-gaps N</code>); build + bundle size; Playwright E2E.</li>
 </ul>
 <h2 id="6-integration-with-dita--oxygen">6. Integration with DITA / Oxygen</h2>
 <ul>
@@ -125,8 +125,8 @@ resolve. Where something was designed but not built, this document says so.</p>
 <ul>
 <li><strong>Unit (Vitest, jsdom, fake‑indexeddb):</strong> parsers, state calculation, services, components, init layer. <code>tests/unit/</code>.</li>
 <li><strong>Integration (Vitest, separate config):</strong> DOM upgrade flows, storage round‑trips, instructor reveal. <code>tests/integration/</code>.</li>
-<li><strong>E2E (Playwright, Chromium):</strong> Drives the committed DITA output under <code>dita-demo/</code> over <code>file://</code>; Storybook is started as the Playwright web server. <code>tests/e2e/</code>.</li>
-<li><strong>Visual regression:</strong> none. Chromatic was removed in September 2026 when the account lapsed; CI proves every story still compiles (<code>npm run build-storybook</code>) but nothing compares rendered output. Playwright screenshot assertions are the obvious replacement if visual coverage is wanted again.</li>
+<li><strong>E2E (Playwright, Chromium):</strong> Drives the committed DITA output under <code>dita-demo/</code> over <code>file://</code>, with no web server. <code>tests/e2e/</code>.</li>
+<li><strong>Visual regression:</strong> none. Chromatic was removed in September 2026 when the account lapsed; nothing compares rendered output. Playwright screenshot assertions are the obvious replacement if visual coverage is wanted again.</li>
 <li><strong>Coverage:</strong> Thresholds in the two Vitest configs are enforced in CI and raised as coverage improves.</li>
 </ul>
 <h2 id="14-browser-and-platform-support">14. Browser and Platform Support</h2>
@@ -186,7 +186,7 @@ resolve. Where something was designed but not built, this document says so.</p>
 <li>Enhancements are idempotent on re‑init (<code>bootstrap()</code> guard; per‑table <code>WeakMap</code> metadata).</li>
 <li>IndexedDB writes are atomic; the session cache reflects saved state.</li>
 <li>Instructor unlock, reveal and erase‑all work without leaving stale UI or stale data.</li>
-<li>Unit, integration and both E2E modes pass in CI; Storybook builds.</li>
+<li>Unit, integration and E2E pass in CI.</li>
 </ul>
 
 <footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/Technical_Design.md"><code>Technical_Design.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
