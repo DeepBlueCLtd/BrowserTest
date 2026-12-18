@@ -10,15 +10,17 @@ import { StorageError } from './adapter-utils.js';
 import { warn as logWarn, error as logError } from '../../utils/logger.js';
 
 /** Database version - increment to force schema upgrade */
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 
 /** Object store names */
 export const STORE_STUDENTS = 'students';
-export const STORE_BACKUPS = 'backups';
 export const STORE_AUDIT_LOG = 'auditLog';
 
 /** Students-store indexes that v4 removed (see createSchema). */
 const STUDENT_INDEXES_BEFORE_V4 = ['by-release', 'by-service-id'] as const;
+
+/** The object store that v5 removed (see createSchema). */
+const STORE_BACKUPS_BEFORE_V5 = 'backups';
 
 /** Timeout for hung database open operations */
 const OPEN_TIMEOUT_MS = 5000;
@@ -54,11 +56,11 @@ function createSchema(event: IDBVersionChangeEvent): void {
       }
     }
 
-    // Create backups object store
-    if (!db.objectStoreNames.contains(STORE_BACKUPS)) {
-      const backupsStore = db.createObjectStore(STORE_BACKUPS, { keyPath: null });
-      backupsStore.createIndex('by-original-key', 'originalKey', { unique: false });
-      backupsStore.createIndex('by-timestamp', 'timestamp', { unique: false });
+    // v5 drops the `backups` store. Nothing ever wrote to it, and a copy kept
+    // in the same database is lost with it; backups are now a file the
+    // instructor saves to disk.
+    if (db.objectStoreNames.contains(STORE_BACKUPS_BEFORE_V5)) {
+      db.deleteObjectStore(STORE_BACKUPS_BEFORE_V5);
     }
 
     // Create audit log object store (v3 - PIN reset events)
@@ -78,9 +80,7 @@ function createSchema(event: IDBVersionChangeEvent): void {
  */
 function isCorrupted(db: IDBDatabase): boolean {
   return (
-    !db.objectStoreNames.contains(STORE_STUDENTS) ||
-    !db.objectStoreNames.contains(STORE_BACKUPS) ||
-    !db.objectStoreNames.contains(STORE_AUDIT_LOG)
+    !db.objectStoreNames.contains(STORE_STUDENTS) || !db.objectStoreNames.contains(STORE_AUDIT_LOG)
   );
 }
 

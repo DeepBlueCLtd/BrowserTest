@@ -2,9 +2,9 @@
  * Characterization tests for the IndexedDB storage adapter (T022).
  *
  * Captures the adapter's externally observable behavior across get/save
- * student, getStudentsByRelease, backup, audit-event, clearAll, and DB
+ * student, getStudentsByRelease, audit-event, clearAll, and DB
  * open/recovery before/after the adapter is decomposed into idb-helpers,
- * idb-codec, idb-connection, backup-repository, and audit-log-repository.
+ * idb-codec, idb-connection, and audit-log-repository.
  *
  * The bulk of the per-method assertions live in the existing unit suite
  * (tests/unit/services/storage/indexeddb.test.ts); this suite focuses on the
@@ -77,12 +77,6 @@ describe('IndexedDBStorageAdapter (characterization)', () => {
     expect(forRelease.map((s) => s.serviceId).sort()).toEqual(['A1', 'A2']);
   });
 
-  it('creates a backup without throwing', async () => {
-    const student = makeStudent('A1');
-    await adapter.saveStudent(student);
-    await expect(adapter.backup(student)).resolves.toBeUndefined();
-  });
-
   it('saves a PIN-reset audit event', async () => {
     const event: PinResetEvent = {
       eventId: crypto.randomUUID(),
@@ -96,7 +90,6 @@ describe('IndexedDBStorageAdapter (characterization)', () => {
 
   it('clears all stores', async () => {
     await adapter.saveStudent(makeStudent('A1'));
-    await adapter.backup(makeStudent('A1'));
     await adapter.clearAll();
     expect(await adapter.getStudent(RELEASE, 'A1')).toBeNull();
     expect(await adapter.getStudentsByRelease(RELEASE)).toEqual([]);

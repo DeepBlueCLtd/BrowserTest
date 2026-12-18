@@ -1,11 +1,13 @@
 /**
  * Frozen Type Contracts for Sonar Quiz System
- * Version: 1.1.0 (Fixed PageCache with answers field)
+ * Version: 1.2.0 (Removed StorageAdapter.backup)
  *
  * These types are FROZEN and must not be modified without version bump.
  * Any changes require migration strategy and backwards compatibility.
  *
  * Changelog:
+ * - 1.2.0: Removed `StorageAdapter.backup()`. Nothing called it; the `backups`
+ *   store it wrote is dropped in DB v5. No migration: nothing was ever stored.
  * - 1.1.0: Added missing `answers` field to PageCache (fixes 78 eslint-disable comments)
  * - 1.0.0: Initial contracts
  */
@@ -341,9 +343,6 @@ export interface StorageAdapter {
 
   /** Delete all data */
   clearAll(): Promise<void>;
-
-  /** Create backup */
-  backup(record: StudentRecord): Promise<void>;
 }
 
 // ============================================================================
