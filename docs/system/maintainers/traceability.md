@@ -5,7 +5,7 @@ against `specs/` and the merge history on 18 December 2026.
 
 ## How to read the specs
 
-- The original requirements are [`System_Requirements.md`](../../../System_Requirements.md)
+- The original requirements are [`System_Requirements.md`](../../history/System_Requirements.md)
   (November 2025). Later features changed some of them. Where they disagree, the later spec and
   the code win.
 - Each feature since then has a folder under [`specs/`](../../../specs/). Specs 000–012 follow
@@ -20,7 +20,7 @@ against `specs/` and the merge history on 18 December 2026.
 
 | Spec | Title | What it delivered | Merged | Status |
 |---|---|---|---|---|
-| [SRD](../../../System_Requirements.md) | Original requirements | Login, quiz and analysis tables, R/A/G status, home badges, instructor scores and erase, authoring rules | Nov 2025 | Baseline. Partly superseded, see below |
+| [SRD](../../history/System_Requirements.md) | Original requirements | Login, quiz and analysis tables, R/A/G status, home badges, instructor scores and erase, authoring rules | Nov 2025 | Baseline. Partly superseded, see below |
 | [000](../../../specs/000-sonar-quiz-system/spec.md) | Sonar Quiz System | The first build of the whole system, in eight delivery phases | Nov 2025 | Done |
 | [001](../../../specs/001-security-refactor/spec.md) | Security remediation | Configurable instructor password hash instead of a hard-coded password, XSS fixes, code clean-up | Nov 2025 | Done. Later hardened by SRD 013 |
 | [003](../../../specs/003-instructor-mode-improvements/spec.md) | Instructor mode improvements | Answer timestamps, CSV metadata, the "show current answers" toggle, analysis entries for instructors | PRs #62, #72 | Done, built without `plan.md` (see its `STATUS.md`) |

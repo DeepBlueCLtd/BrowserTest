@@ -29,8 +29,10 @@ network, and the pages are opened from `file://`.
 8. [Requirements traceability](traceability.md): each requirements document, what it delivered,
    and where it stands.
 
-[`CLAUDE.md`](../../../CLAUDE.md) holds the working conventions, the constitution and the
-definition of done. It was written for AI agents, but it is accurate for people too.
+[`CLAUDE.md`](../../../CLAUDE.md) is a one-screen map of the system, the commands and the
+definition of done. It was written for AI agents, but it is accurate for people too. The
+constitution is [`.specify/memory/constitution.md`](../../../.specify/memory/constitution.md);
+answer security (Constitution VIII) is stated in `CLAUDE.md` and `docs/SECURITY.md`.
 
 ## Ground rules that are easy to break
 
@@ -48,8 +50,8 @@ definition of done. It was written for AI agents, but it is accurate for people 
 
 ## What this section does not cover
 
-- `System_Requirements.md` is the original November 2025 requirements baseline, and
-  `docs/COMPONENT_SPEC.md` the original component spec. Both are partly out of date and are not
+- `docs/history/System_Requirements.md` is the original November 2025 requirements baseline, and
+  `docs/history/COMPONENT_SPEC.md` the original component spec. Both are partly out of date and are not
   published here. The [traceability page](traceability.md) says which later documents superseded
   them.
 - `docs/PROJECT_STATE.md` is the September 2026 consolidation audit. It is a record, not a

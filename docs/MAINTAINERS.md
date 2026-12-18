@@ -103,7 +103,7 @@ no runtime validation banner for authoring errors; no `qd:storage-error` event; 
 ## 7. Adding a feature
 
 1. Create `specs/0NN-name/` with `spec.md`, `plan.md`, `tasks.md` (the Spec Kit skills in `.claude/` generate these).
-2. Tests first (`CLAUDE.md` → TDD workflow). Put unit tests at `tests/unit/<same path as src>/<name>.test.ts`.
+2. Tests first (TDD: write the test, see it fail, then implement). Put unit tests at `tests/unit/<same path as src>/<name>.test.ts`.
 3. Keep the IIFE under budget; run `npm run size-check` before pushing.
 4. If you add or rename a `qd:*` event, update `Technical_Design.md` §19 and `src/types/contracts.ts` together.
 5. Run the full definition-of-done list in `CLAUDE.md` before opening a PR.

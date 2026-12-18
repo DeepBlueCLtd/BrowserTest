@@ -54,7 +54,7 @@ Sources: owner answers recorded in
 
 | Decision | Why | Where |
 |---|---|---|
-| Offline-first: everything runs from `file://` with no network. | The target network is air-gapped. | Constitution I in [`CLAUDE.md`](../../../CLAUDE.md) |
+| Offline-first: everything runs from `file://` with no network. | The target network is air-gapped. | Constitution I in [`.specify/memory/constitution.md`](../../../.specify/memory/constitution.md) |
 | Progressive enhancement of unmodified DITA output. | Authors keep their normal workflow, and pages still read without JavaScript. | Constitution II |
 | Lit 3 web components in Shadow DOM. | Small runtime, and no style leaks into or out of the WebHelp page. | [Architecture flows](../../../ARCHITECTURE_FLOWS.md#why-shadow-dom-for-components) |
 | IndexedDB for records, sessionStorage for the session and cache. | Both work from `file://` with no setup. sessionStorage ends with the tab. | [Technical design §7](../../../Technical_Design.md#7-data-and-session-model) |

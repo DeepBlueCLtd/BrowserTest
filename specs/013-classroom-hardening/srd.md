@@ -5,7 +5,7 @@
 | Status | Implemented 2026-10-30 (WP1–WP5, one PR); see §10 for deviations. WP3 output awaits an Oxygen rebuild |
 | Date | 2026-10-30 |
 | Baseline | `main` at `85a7203` (bundle 39.77 KB gz, schema v2, DB v3) |
-| Parent requirements | [`System_Requirements.md`](../../System_Requirements.md) |
+| Parent requirements | [`System_Requirements.md`](../../docs/history/System_Requirements.md) |
 | Source | Hands-on product review of the DITA demo, 2026-10-30 (student and instructor journeys, axe-core scan) |
 
 ## 1. Purpose and scope

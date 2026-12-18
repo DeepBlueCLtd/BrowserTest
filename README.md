@@ -122,7 +122,7 @@ See [docs/RELEASE.md](./docs/RELEASE.md) for complete release instructions.
 | Document | Description |
 |----------|-------------|
 | [docs/RELEASE.md](./docs/RELEASE.md) | Release process and versioning guide |
-| [System_Requirements.md](./System_Requirements.md) | Functional requirements, user roles, data model, and authoring rules |
+| [docs/history/System_Requirements.md](./docs/history/System_Requirements.md) | The November 2025 requirements baseline (archived; later changes are in `specs/` and `docs/system/`) |
 | [Technical_Design.md](./Technical_Design.md) | Architecture, technology decisions, packaging, integration, and acceptance criteria |
 | [ARCHITECTURE_FLOWS.md](./ARCHITECTURE_FLOWS.md) | Event flows, login processes, DOM patterns, and service interactions |
 | [Contracts.md](./Contracts.md) | Core types, interfaces, events, constants, and validation rules (frozen API) |
