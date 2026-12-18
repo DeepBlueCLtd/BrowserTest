@@ -99,6 +99,24 @@ jobs:
           # Copy new demo files to main/
           cp -r ../_site/* main/
 
+          # The site root has no content of its own, so without this the
+          # repository's homepage URL (/BrowserTest/) is a 404. Written after
+          # the clean-up above, which deletes root-level files.
+          cat > index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <title>BrowserTest demo</title>
+            <meta http-equiv="refresh" content="0; url=main/">
+            <link rel="canonical" href="main/">
+          </head>
+          <body>
+            <p>The demo has moved to <a href="main/">main/</a>.</p>
+          </body>
+          </html>
+          HTML
+
           # Add and commit
           git add -A
           git commit -m "Deploy demo from main branch to main/ (cleaned root)" || echo "No changes to commit"

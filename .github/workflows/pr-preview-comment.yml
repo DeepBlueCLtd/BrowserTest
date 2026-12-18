@@ -38,9 +38,7 @@ jobs:
             - Build ignores test failures (only requires successful compilation)
 
             **📦 Production Demo (main branch):**
-            - 🏠 [Quiz Index (Home)](https://${owner}.github.io/${repo}/main/quiz-index.html)
-            - 📝 [Quiz Examples](https://${owner}.github.io/${repo}/main/quiz-examples.html)
-            - 📊 [Analysis Examples](https://${owner}.github.io/${repo}/main/analysis-examples.html)
+            - 🏠 [DITA WebHelp (Home)](https://${owner}.github.io/${repo}/main/)
             - 🎞️ [Walkthrough slides](https://${owner}.github.io/${repo}/main/walkthrough/)
 
             **🧪 Testing Locally:**
