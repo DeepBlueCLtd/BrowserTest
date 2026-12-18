@@ -5,13 +5,9 @@ or Editor and nothing else: no command line, no npm, no network.
 
 ## Using it for tests
 
-You can use the quizzes for real tests as well as practice. Two rules make the results fair:
-
-- **Score on "right first time".** Students can retry any question, so the instructor's scores
-  show whether each answer was right at the first attempt. Use that figure as the test result.
-- **Supervise the test.** The answers are hidden from students reading the page, but a student
-  who knows how to use the browser's developer tools could decode them. Watching the class while
-  they take the test closes that gap.
+You can use the quizzes for real tests as well as practice. Students can retry a question, and
+the instructor's scores show whether each answer was right at the first attempt, which is the
+figure to use as the test result.
 
 ## What you receive
 

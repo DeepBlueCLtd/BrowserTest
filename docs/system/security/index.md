@@ -30,22 +30,21 @@ the classroom machine, but a compromised build tool could alter the script it bu
 The assets, in order: the correct quiz answers, other students' answers and names, and the
 instructor role, which unlocks both and can erase the class's data.
 
-## Intended use: real tests, under supervision
+## Intended use: real tests
 
 BrowserTest is used for real classroom tests as well as practice. The project owner has accepted
 the risk that comes with that (see [the risk acceptance](#accepted-risk-obfuscated-answers)
-below). The design rests on two practices that authors are told to follow:
+below). A reviewer should weigh two limits, which this section states and the author pages do
+not repeat:
 
-- **Score on "right first time".** Students may retry a question as often as they like, which
-  helps learning. The instructor sees each student's attempts and whether the first was right, and
-  that figure is the test score.
-- **Run tests under supervision.** The answers are on the student's machine, obfuscated with a key
-  that is also in the page. Obfuscation stops a student reading answers at a glance, in the page,
-  its source or a text editor. It does not stop a student who reads the script or uses the
-  browser's developer tools to decode them. Supervision is what closes that gap.
-
-A reviewer should judge it as suitable for supervised tests on a classroom machine, and not for
-unsupervised or high-stakes assessment, where a determined student has time to decode answers.
+- **Answers can be decoded by a determined student.** The answers are on the student's machine,
+  obfuscated with a key that is also in the page. Obfuscation stops a student reading answers at
+  a glance, in the page, its source or a text editor. It does not stop a student who reads the
+  script or uses the browser's developer tools to decode them. Supervising a test reduces this
+  risk; nothing in the software removes it.
+- **Questions can be retried without limit.** Retries help learning. The instructor sees each
+  student's attempts and whether the first was right, and that first-attempt figure is the fair
+  test score. A final score that counts retries overstates what a student knew.
 
 ### Accepted risk: obfuscated answers
 
