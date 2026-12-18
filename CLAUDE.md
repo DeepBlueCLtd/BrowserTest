@@ -105,6 +105,18 @@ Modal overlay (Esc to close) showing:
 - Real-time updates from session cache
 - Listen to `qd:answer-saved` events for immediate refresh
 
+## Status Updates
+
+Send a ping at key milestones (or at least every 30 minutes) without asking:
+
+```bash
+scripts/notify.sh "short status message"
+```
+
+It is allowed in `.claude/settings.json`, so it runs without a prompt in local and
+single-repo cloud sessions. Send brief status lines only: the topic is public, so no code,
+file contents, secrets, answer keys or personal data. Don't call `curl` to ntfy directly.
+
 ## Development Commands
 
 ```bash

@@ -5,7 +5,7 @@
 #
 # Writes dist/oxygen-template-<version>.zip containing:
 #   README.md                      the author instructions (dita/AUTHORS.md)
-#   dita/DITA_project_CSA.xpr      the Oxygen project, with the publishing scenario
+#   dita/browsertest-quiz.xpr      the Oxygen project, with the publishing scenario
 #   dita/index.ditamap, ...        the sample publication the scenario is set up for
 #   template/                      the publishing template, quiz script included
 #   generate-password-hash.html    makes the qd-instructor-hash value
@@ -44,7 +44,7 @@ rm -f "$OUT"
 # Not `grep -q`: it exits at the first match, unzip then dies of SIGPIPE, and
 # under pipefail that fails the check although the file is there.
 for f in template/resources/sonar-quiz.iife.js template/browsertest-quiz.opt \
-  dita/DITA_project_CSA.xpr dita/index.ditamap README.md; do
+  dita/browsertest-quiz.xpr dita/index.ditamap README.md; do
   unzip -l "$OUT" | grep " ${f}\$" >/dev/null || {
     echo "❌ ${OUT} is missing ${f}" >&2
     exit 1
