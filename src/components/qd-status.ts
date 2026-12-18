@@ -26,6 +26,7 @@ import './qd-build-info.js';
 import './qd-help-trigger.js';
 import './qd-help-popup.js';
 import { getHelpContent } from '../config/help-content.js';
+import { isFocusLost } from '../utils/focus.js';
 
 /**
  * Status panel component for student progress tracking
@@ -84,6 +85,7 @@ export class QdStatus extends LitElement {
 
     :host([data-show]) {
       display: block;
+      max-width: 100%;
     }
 
     .status-panel {
@@ -96,14 +98,17 @@ export class QdStatus extends LitElement {
       border-radius: 4px;
     }
 
+    /* Rows wrap so the panel reflows at 320 px wide (WCAG 1.4.10; issue #124) */
     .top-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
 
     .bottom-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
@@ -111,7 +116,8 @@ export class QdStatus extends LitElement {
     .user-info {
       font-size: 13px;
       color: var(--qd-color-text, #333);
-      white-space: nowrap;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .user-label {
@@ -193,7 +199,7 @@ export class QdStatus extends LitElement {
   render() {
     const last4 = this.serviceId.slice(-4);
     return html`
-      <div class="status-panel">
+      <div class="status-panel" role="region" aria-label="Test progress" tabindex="-1">
         <div class="top-row">
           <span class="user-info">
             <span class="user-label">Test progress:</span>
@@ -264,7 +270,24 @@ export class QdStatus extends LitElement {
   private handleLogin = () => {
     this.updateVisibility();
     this.loadCache();
+    if (this.hasAttribute('data-show')) {
+      void this.takeFocusAfterLogin();
+    }
   };
+
+  /**
+   * Move focus to the panel when the login form that held it has gone, so a
+   * keyboard user is not sent back to the top of the page (issue #124).
+   */
+  private async takeFocusAfterLogin(): Promise<void> {
+    await this.updateComplete;
+    // Let the login form or dialog finish closing: a closing <dialog> hands focus
+    // back to the button that opened it, which is hidden by then
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    if (this.isConnected && isFocusLost()) {
+      this.shadowRoot?.querySelector<HTMLElement>('.status-panel')?.focus();
+    }
+  }
 
   /**
    * Handle cache rebuild event (fired after async IndexedDB load completes)

@@ -62,8 +62,9 @@ const GLOBAL_CSS = `
       font-weight: 600;
     }
 
+    /* #1a6b2d is 5.3:1 on the success tint (#1e7b34 was 4.3:1; issue #124) */
     .qd-answer-correct .qd-answer-feedback {
-      color: var(--qd-color-success-strong, #1e7b34);
+      color: var(--qd-color-success-strong, #1a6b2d);
     }
 
     .qd-answer-incorrect .qd-answer-feedback {

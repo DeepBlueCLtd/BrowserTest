@@ -22,6 +22,7 @@ import '../qd-pin-reset-dialog.js';
 import '../qd-help-trigger.js';
 import '../qd-help-popup.js';
 import { getHelpContent } from '../../config/help-content.js';
+import { isFocusLost } from '../../utils/focus.js';
 
 /**
  * Main instructor panel orchestrating all sub-components
@@ -125,8 +126,23 @@ export class QdInstructor extends LitElement {
       this.unlock();
       // Load students data for export button
       void this.refreshStudents();
+      void this.takeFocusAfterLogin();
     }
   };
+
+  /**
+   * Move focus to the toolbar when the login dialog that held it has gone, so a
+   * keyboard user is not sent back to the top of the page (issue #124).
+   */
+  private async takeFocusAfterLogin(): Promise<void> {
+    await this.updateComplete;
+    // Let the login form or dialog finish closing: a closing <dialog> hands focus
+    // back to the button that opened it, which is hidden by then
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    if (this.isConnected && isFocusLost()) {
+      this.shadowRoot?.querySelector<HTMLElement>('.instructor-panel')?.focus();
+    }
+  }
 
   private handleLogoutEvent = (): void => {
     this.updateVisibility();
@@ -293,7 +309,7 @@ export class QdInstructor extends LitElement {
     }
 
     return html`
-      <div class="instructor-panel">
+      <div class="instructor-panel" role="region" aria-label="Instructor tools" tabindex="-1">
         <div class="instructor-title">
           Instructor Mode
           <qd-help-trigger
