@@ -497,13 +497,13 @@
   "112": {
     "number": 112,
     "published": "2026-12-18T13:45:04.960Z",
-    "state": "open",
+    "state": "merged",
     "title": "Publish a system documentation package on the Pages site",
     "author": "IanMayo",
     "branch": "claude/project-thread-nxhshv",
     "sha": "c55af602b20cc08090f70bb67bfcf2154625e232",
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/112",
-    "updated": "2026-12-18T13:45:04.960Z"
+    "updated": "2026-12-18T14:06:10.033Z"
   },
   "113": {
     "number": 113,
