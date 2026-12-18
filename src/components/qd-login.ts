@@ -406,6 +406,7 @@ export class QdLogin extends LitElement {
         this.pendingPin = '';
         this.pin = '';
         this.errorMessage = 'PINs did not match. Please enter your PIN again.';
+        void this.focusPinInput();
         return;
       }
       this.pendingPin = '';
@@ -413,6 +414,7 @@ export class QdLogin extends LitElement {
       this.pendingPin = this.pin;
       this.pin = '';
       this.errorMessage = '';
+      void this.focusPinInput();
       return;
     }
 
@@ -466,6 +468,16 @@ export class QdLogin extends LitElement {
         this.isSubmitting = false;
         break;
     }
+  }
+
+  /**
+   * Put the cursor in the PIN field once the form has re-rendered, so a new
+   * student can type the repeated PIN straight after pressing Create (and
+   * again after a mismatch) without reaching for the mouse.
+   */
+  private async focusPinInput(): Promise<void> {
+    await this.updateComplete;
+    this.renderRoot.querySelector<HTMLInputElement>('input[name="pin"]')?.focus();
   }
 
   /** Dispatch a PIN lifecycle event (`qd:pin-created` / `qd:pin-verified`). */
