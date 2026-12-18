@@ -3,6 +3,13 @@
 For people who write the training content in Oxygen and publish it. You need Oxygen XML Author
 or Editor and nothing else: no command line, no npm, no network.
 
+## Use it for practice, not exams
+
+The quizzes are for students to practise and check their understanding. Do not use them for
+exams or any assessment whose result counts. A student who reads the page's files can find the
+answers, and every question can be retried. Instructors can see who was right first time, which
+is the figure to use when judging what a student knew.
+
 ## What you receive
 
 The template maintainer gives you one zip, `oxygen-template-<version>.zip`. It holds the Oxygen

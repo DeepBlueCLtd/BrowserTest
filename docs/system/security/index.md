@@ -30,6 +30,18 @@ the classroom machine, but a compromised build tool could alter the script it bu
 The assets, in order: the correct quiz answers, other students' answers and names, and the
 instructor role, which unlocks both and can erase the class's data.
 
+## Intended use: practice, not formal assessment
+
+BrowserTest is a **formative practice tool**. It helps students check their understanding and
+helps instructors see who needs help. It is not designed for exams or for any assessment whose
+result counts. Two properties make that so, by design:
+
+- The answers are on the student's machine, obfuscated with a key that is also on the page.
+- Students may retry a question as many times as they like. The instructor sees each student's
+  attempts and whether they were right first time, which is the honest measure of what they knew.
+
+A reviewer asked to accredit it for formal assessment should treat it as unsuitable.
+
 ## The central limitation
 
 **Every control is client-side.** The student controls the machine, the browser and the files.
