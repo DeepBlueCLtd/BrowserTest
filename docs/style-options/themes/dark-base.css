@@ -1,0 +1,111 @@
+/*
+ * Shared page overrides for every dark option: Oxygen's tables, tiles, header,
+ * related links and the hard-coded colours in f13ldman.css, drawn from the
+ * --sx-* palette that each option file (console-dark.css, terminal.css,
+ * arcade.css) sets. Load it after the option file.
+ */
+
+:root[data-wh-theme="dark"] body {
+  font-family: var(--qd-font-family);
+}
+
+/* Headings in the option's display face */
+:root[data-wh-theme="dark"] h1,
+:root[data-wh-theme="dark"] .wh_publication_title {
+  font-family: var(--sx-heading-font);
+}
+
+/* Section rules: the option's accent instead of #448 */
+:root[data-wh-theme="dark"] .section {
+  border-top: 2px solid var(--sx-accent-dim);
+  padding-top: 0.5em;
+}
+:root[data-wh-theme="dark"] .section > .sectiontitle {
+  color: var(--sx-accent-text);
+  font-family: var(--sx-label-font);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85em;
+}
+
+/* Tables: hairlines, not black boxes */
+:root[data-wh-theme="dark"] table.simpletable,
+:root[data-wh-theme="dark"] table.table {
+  border-color: var(--sx-border) !important;
+  background: var(--sx-surface);
+  border-radius: calc(var(--sx-radius) * 1);
+}
+:root[data-wh-theme="dark"] .simpletable .stentry,
+:root[data-wh-theme="dark"] .table .entry {
+  border-color: var(--sx-line) !important;
+  color: var(--sx-text);
+}
+:root[data-wh-theme="dark"] .simpletable .sthead .stentry {
+  background: var(--sx-surface-alt);
+  color: var(--sx-muted);
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: left;
+}
+
+/* Analysis fields: a recessed input, not khaki */
+:root[data-wh-theme="dark"] td.interactive {
+  background-color: var(--sx-recess);
+  box-shadow: inset 0 0 0 1px var(--sx-border);
+  font-family: var(--sx-mono);
+}
+:root[data-wh-theme="dark"] td.interactive:focus {
+  outline: 2px solid var(--sx-accent);
+  outline-offset: -2px;
+}
+
+/* Quiz answer controls */
+:root[data-wh-theme="dark"] .qd-quiz-interactive .qd-quiz-input {
+  background: var(--sx-recess);
+  color: var(--sx-text);
+  border-color: var(--sx-border);
+}
+/* Numbers read like the gram tool's readouts */
+:root[data-wh-theme="dark"] .qd-quiz-interactive input.qd-quiz-input {
+  font-family: var(--sx-mono);
+}
+:root[data-wh-theme="dark"] .qd-quiz-interactive .qd-quiz-input:focus {
+  outline: 2px solid var(--sx-accent);
+  outline-offset: 1px;
+}
+
+/* Home page tiles */
+:root[data-wh-theme="dark"] .wh_tile {
+  background-color: var(--sx-surface);
+  border: 1px solid var(--sx-line);
+  border-radius: calc(var(--sx-radius) * 1.33333);
+}
+:root[data-wh-theme="dark"] .wh_tile:hover {
+  border-color: var(--sx-accent-hover);
+}
+
+/* Header: one dark bar, flush with the gram tool */
+:root[data-wh-theme="dark"] header.wh_header,
+:root[data-wh-theme="dark"] .wh_header {
+  background-color: var(--sx-recess);
+  border-bottom: 1px solid var(--sx-line);
+}
+
+/* Related links panel */
+:root[data-wh-theme="dark"] .related-links {
+  background: transparent;
+}
+
+/* f13ldman.css paints the floating related-links panel #EFEFFA */
+:root[data-wh-theme="dark"] .wh_related_links,
+:root[data-wh-theme="dark"] .rh_notes,
+:root[data-wh-theme="dark"] .relinfo,
+:root[data-wh-theme="dark"] .relref {
+  background-color: var(--sx-surface);
+  border-left: 1px solid var(--sx-line);
+}
+:root[data-wh-theme="dark"] .wh_related_links .relinfo strong,
+:root[data-wh-theme="dark"] .related-links .linklist .relinfotitle {
+  color: var(--sx-muted);
+}

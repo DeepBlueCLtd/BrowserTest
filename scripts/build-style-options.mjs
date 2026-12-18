@@ -29,7 +29,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(root, 'dita-demo'), out, { recursive: true });
 mkdirSync(options);
-for (const name of ['style-switcher.js', 'about.html', 'themes']) {
+for (const name of ['style-switcher.js', 'about.html', 'themes', 'fonts']) {
   cpSync(join(root, 'docs', 'style-options', name), join(options, name), { recursive: true });
 }
 

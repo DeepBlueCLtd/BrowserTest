@@ -13,12 +13,24 @@
 
   var OPTIONS = [
     { id: 'current', label: 'Current', dark: false, sheets: [] },
-    { id: 'tables', label: 'Dark console, tables', dark: true, sheets: ['console-dark.css'] },
+    { id: 'tables', label: 'Dark console, tables', dark: true, sheets: ['console-dark.css', 'dark-base.css'] },
     {
       id: 'cards',
       label: 'Dark console, question cards',
       dark: true,
-      sheets: ['console-dark.css', 'question-cards.css'],
+      sheets: ['console-dark.css', 'dark-base.css', 'question-cards.css'],
+    },
+    {
+      id: 'terminal',
+      label: 'Terminal',
+      dark: true,
+      sheets: ['dark-base.css', 'question-cards.css', 'terminal.css'],
+    },
+    {
+      id: 'arcade',
+      label: 'Arcade',
+      dark: true,
+      sheets: ['dark-base.css', 'question-cards.css', 'arcade.css'],
     },
   ];
   var KEY = 'bt-style-option';

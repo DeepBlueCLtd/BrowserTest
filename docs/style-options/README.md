@@ -7,8 +7,14 @@ the demo with a switcher bar at the bottom left of every page.
 | Option | Files |
 |---|---|
 | Current | none |
-| Dark console, tables | `themes/dark-mode.css`, `themes/console-dark.css` |
-| Dark console, question cards | the two above, plus `themes/question-cards.css` |
+| Dark console, tables | `themes/dark-mode.css`, `themes/console-dark.css`, `themes/dark-base.css` |
+| Dark console, question cards | the three above, plus `themes/question-cards.css` |
+| Terminal | `dark-mode.css`, `terminal.css`, `dark-base.css`, `question-cards.css`, font `fonts/vt323.woff2` |
+| Arcade | `dark-mode.css`, `arcade.css`, `dark-base.css`, `question-cards.css`, font `fonts/press-start-2p.woff2` |
+
+Each option file sets the `--qd-*`, Oxygen `--wh-*` and shared `--sx-*` colours; `dark-base.css`
+and `question-cards.css` draw from `--sx-*`. The two fonts are SIL OFL 1.1 (licences beside
+them in `fonts/`), bundled so the look works offline, and used for headings and labels only.
 
 - **CSS only.** Each option is Oxygen's own dark theme (pinned the way pptx-legacy-transform
   does it) with the `--qd-*` tokens and Oxygen's `--wh-*` colours set to GramFrame's palette,
