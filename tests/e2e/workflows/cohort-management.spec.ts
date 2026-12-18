@@ -128,16 +128,14 @@ test.describe('Cohort Management Workflow', () => {
     await eraseButton.click();
 
     // Fill in confirmation text in the modal
-    const confirmInput = page.locator('.qd-manage-modal-overlay input[type="text"]');
+    const confirmInput = page.locator('.qd-erase-dialog input[type="text"]');
     await expect(confirmInput).toBeVisible();
     await confirmInput.fill('DELETE ALL DATA');
     // Erase needs the instructor password again (SRD 013 SEC-03)
-    await page.locator('.qd-manage-modal-overlay input[type="password"]').fill(TEST_PASSWORD);
+    await page.locator('.qd-erase-dialog input[type="password"]').fill(TEST_PASSWORD);
 
     // Click confirm button
-    const confirmButton = page
-      .locator('.qd-manage-modal-overlay button')
-      .filter({ hasText: /delete/i });
+    const confirmButton = page.locator('.qd-erase-dialog button').filter({ hasText: /delete/i });
     await confirmButton.click();
 
     // Wait for modal to close
@@ -245,12 +243,11 @@ test.describe('Cohort Management Workflow', () => {
     await eraseButton.click();
 
     // Verify modal appears
-    const confirmInput = page.locator('.qd-manage-modal-overlay input[type="text"]');
+    const confirmInput = page.locator('.qd-erase-dialog input[type="text"]');
     await expect(confirmInput).toBeVisible();
 
-    // Click cancel button (X button)
-    const cancelButton = page.locator('.qd-manage-modal-overlay button').filter({ hasText: '✕' });
-    await cancelButton.click();
+    // Close it with the dialog's own close button
+    await page.locator('qd-instructor-manage qd-modal[open] .close-button').click();
 
     // Wait for modal to close
     await expect(confirmInput).not.toBeVisible();
@@ -380,16 +377,14 @@ test.describe('Cohort Management Workflow', () => {
     await eraseButton.click();
 
     // Fill in confirmation text in the modal
-    const confirmInput = page.locator('.qd-manage-modal-overlay input[type="text"]');
+    const confirmInput = page.locator('.qd-erase-dialog input[type="text"]');
     await expect(confirmInput).toBeVisible();
     await confirmInput.fill('DELETE ALL DATA');
     // Erase needs the instructor password again (SRD 013 SEC-03)
-    await page.locator('.qd-manage-modal-overlay input[type="password"]').fill(TEST_PASSWORD);
+    await page.locator('.qd-erase-dialog input[type="password"]').fill(TEST_PASSWORD);
 
     // Click confirm button
-    const confirmButton = page
-      .locator('.qd-manage-modal-overlay button')
-      .filter({ hasText: /delete/i });
+    const confirmButton = page.locator('.qd-erase-dialog button').filter({ hasText: /delete/i });
     await confirmButton.click();
 
     // Wait for modal to close
@@ -481,16 +476,14 @@ test.describe('Cohort Management Workflow', () => {
     await eraseButton.click();
 
     // Fill in confirmation text in the modal
-    const confirmInput = page.locator('.qd-manage-modal-overlay input[type="text"]');
+    const confirmInput = page.locator('.qd-erase-dialog input[type="text"]');
     await expect(confirmInput).toBeVisible();
     await confirmInput.fill('DELETE ALL DATA');
     // Erase needs the instructor password again (SRD 013 SEC-03)
-    await page.locator('.qd-manage-modal-overlay input[type="password"]').fill(TEST_PASSWORD);
+    await page.locator('.qd-erase-dialog input[type="password"]').fill(TEST_PASSWORD);
 
     // Click confirm button
-    const confirmButton = page
-      .locator('.qd-manage-modal-overlay button')
-      .filter({ hasText: /delete/i });
+    const confirmButton = page.locator('.qd-erase-dialog button').filter({ hasText: /delete/i });
     await confirmButton.click();
 
     // Wait for modal to close

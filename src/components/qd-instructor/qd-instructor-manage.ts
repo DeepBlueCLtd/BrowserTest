@@ -3,9 +3,10 @@
  * Handles clearing/backing up student data
  */
 
-import { LitElement, html, render } from 'lit';
+import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { sharedStyles } from './shared-styles.js';
+import '../qd-modal.js';
 import { clearQuizData } from '../../utils/storage-helpers.js';
 import { getStorageService } from '../../services/storage-service.js';
 import { dispatchEventOn } from '../../utils/event-helpers.js';
@@ -47,61 +48,6 @@ export class QdInstructorManage extends LitElement {
 
   @state()
   private success = '';
-
-  private modalContainer: HTMLDivElement | null = null;
-
-  override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.removeModalFromBody();
-    document.removeEventListener('keydown', this.handleKeydown);
-  }
-
-  /** Close the dialog on Escape, like the other dialogs (SRD 013 UX-07). */
-  private handleKeydown = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape' && this.showConfirmDialog) {
-      this.handleCancelClear();
-    }
-  };
-
-  override updated(changedProperties: Map<string, unknown>): void {
-    super.updated(changedProperties);
-    if (changedProperties.has('showConfirmDialog')) {
-      if (this.showConfirmDialog) {
-        this.renderModalToBody();
-        document.addEventListener('keydown', this.handleKeydown);
-        this.modalContainer?.querySelector<HTMLInputElement>('input')?.focus();
-      } else {
-        this.removeModalFromBody();
-        document.removeEventListener('keydown', this.handleKeydown);
-      }
-    }
-    // Re-render the modal when its inputs or messages change while it is open
-    if (
-      this.showConfirmDialog &&
-      (changedProperties.has('confirmText') ||
-        changedProperties.has('password') ||
-        changedProperties.has('checking') ||
-        changedProperties.has('error'))
-    ) {
-      this.renderModalToBody();
-    }
-  }
-
-  private renderModalToBody(): void {
-    if (!this.modalContainer) {
-      this.modalContainer = document.createElement('div');
-      this.modalContainer.className = 'qd-manage-modal-container';
-      document.body.appendChild(this.modalContainer);
-    }
-    render(this.renderConfirmDialog(), this.modalContainer);
-  }
-
-  private removeModalFromBody(): void {
-    if (this.modalContainer) {
-      this.modalContainer.remove();
-      this.modalContainer = null;
-    }
-  }
 
   private handleClearRequest = (): void => {
     this.showConfirmDialog = true;
@@ -190,6 +136,7 @@ export class QdInstructorManage extends LitElement {
             </div>
           `
         : ''}
+      ${this.renderConfirmDialog()}
     `;
   }
 
@@ -198,38 +145,9 @@ export class QdInstructorManage extends LitElement {
       this.confirmText === 'DELETE ALL DATA' && this.password.length > 0 && !this.checking;
 
     return html`
-      <div
-        class="qd-manage-modal-overlay"
-        style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--qd-color-overlay, rgba(0, 0, 0, 0.5)); display: flex; align-items: center; justify-content: center; z-index: 10000;"
-        @click=${(e: Event) => {
-          if (e.target === e.currentTarget) this.handleCancelClear();
-        }}
-      >
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="qd-erase-title"
-          style="background: var(--qd-color-surface, white); border-radius: 8px; padding: 24px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto; box-shadow: 0 4px 20px var(--qd-color-shadow, rgba(0, 0, 0, 0.3));"
-          @click=${(e: Event) => e.stopPropagation()}
-        >
-          <div
-            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;"
-          >
-            <h2
-              id="qd-erase-title"
-              style="font-size: 18px; font-weight: 600; margin: 0; color: var(--qd-color-text, #000);"
-            >
-              Confirm Data Deletion
-            </h2>
-            <button
-              aria-label="Close"
-              style="padding: 4px 8px; border: none; background: transparent; font-size: 20px; cursor: pointer; color: var(--qd-color-text-muted, #666);"
-              @click=${this.handleCancelClear}
-            >
-              ✕
-            </button>
-          </div>
-
+      <qd-modal .open=${this.showConfirmDialog} @qd:modal-close=${this.handleCancelClear}>
+        <span slot="header">Confirm Data Deletion</span>
+        <div class="qd-erase-dialog" style="max-width: 500px;">
           <p
             style="color: var(--qd-color-danger-strong, #dc3545); font-weight: 600; margin: 12px 0;"
           >
@@ -302,7 +220,7 @@ export class QdInstructorManage extends LitElement {
             </button>
           </div>
         </div>
-      </div>
+      </qd-modal>
     `;
   }
 }

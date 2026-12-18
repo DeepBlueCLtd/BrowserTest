@@ -62,7 +62,7 @@ describe('qd-pin-reset-dialog password re-check', () => {
 
   afterEach(() => {
     el.remove();
-    document.querySelectorAll('body > qd-modal').forEach((m) => m.remove());
+
     resetInstructorForTest();
   });
 

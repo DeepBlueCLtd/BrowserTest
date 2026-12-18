@@ -44,7 +44,6 @@ export class QdScoresModal extends LitElement {
   @property({ type: Array })
   students: StudentRecord[] = [];
 
-  // Styles are in light DOM (render method) since content is slotted into qd-modal which moves to body
   static styles = css`
     :host {
       display: contents;
@@ -52,7 +51,7 @@ export class QdScoresModal extends LitElement {
   `;
 
   render() {
-    // Styles must be in light DOM since content is slotted into qd-modal which moves to body
+    // A <style> beside the slotted content, so it applies within this shadow root
     return html`
       <qd-modal .open=${this.open} @qd:modal-close=${this.handleModalClose}>
         <span slot="header">Student Scores</span>

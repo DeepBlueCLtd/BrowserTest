@@ -1,8 +1,10 @@
 /**
  * Base Modal Component
  *
- * Reusable modal with backdrop, keyboard handling, and focus trap.
- * Uses fixed positioning with high z-index for proper stacking.
+ * Reusable modal built on the native `<dialog>` element, opened with
+ * `showModal()`. The browser puts it in the top layer (above every stacking
+ * context of the WebHelp page, with no z-index), makes the rest of the page
+ * inert so focus cannot leave it, and draws the `::backdrop`.
  * Used as base for scores modal, password modal, and confirm dialogs.
  *
  * @element qd-modal
@@ -31,7 +33,7 @@ function setCurrentModal(modal: QdModal | null): void {
 
 /**
  * Base modal component with common modal behavior
- * Moves entire element to document.body when open to escape stacking context issues
+ * The element stays where it is rendered; the dialog's top layer does the stacking.
  */
 @customElement('qd-modal')
 export class QdModal extends LitElement {
@@ -40,42 +42,36 @@ export class QdModal extends LitElement {
       display: contents;
     }
 
-    .backdrop {
-      display: none;
-    }
-
-    :host([open]) .backdrop {
-      display: flex;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: var(--qd-color-overlay, rgba(0, 0, 0, 0.5));
-      align-items: center;
-      justify-content: center;
-      z-index: 99999;
-      font-family: var(--qd-font-family, system-ui, -apple-system, sans-serif);
-      animation: qd-modal-fadeIn 0.15s ease-out;
-    }
-
-    @keyframes qd-modal-fadeIn {
-      from {
-        opacity: 0;
-      }
-      to {
-        opacity: 1;
-      }
-    }
-
-    .content {
+    dialog {
+      padding: 0;
+      border: none;
       background: var(--qd-color-surface, white);
+      color: inherit;
       border-radius: 8px;
       box-shadow: 0 4px 20px var(--qd-color-shadow, rgba(0, 0, 0, 0.3));
       max-width: 90vw;
       max-height: 90vh;
       overflow: auto;
+      font-family: var(--qd-font-family, system-ui, -apple-system, sans-serif);
+      /* The dialog stays in the page where it was rendered (often inside the
+         WebHelp header), so reset what it would otherwise inherit from there */
+      color: var(--qd-color-text, #333);
+      font-size: 14px;
+      font-weight: normal;
+      font-style: normal;
+      line-height: normal;
+      letter-spacing: normal;
+      text-align: start;
+      text-transform: none;
+      white-space: normal;
+    }
+
+    dialog[open] {
       animation: qd-modal-slideIn 0.15s ease-out;
+    }
+
+    dialog::backdrop {
+      background: var(--qd-color-overlay, rgba(0, 0, 0, 0.5));
     }
 
     @keyframes qd-modal-slideIn {
@@ -150,21 +146,6 @@ export class QdModal extends LitElement {
    */
   private previouslyFocused: Element | null = null;
 
-  /**
-   * Original parent element (for restoration when closing)
-   */
-  private originalParent: ParentNode | null = null;
-
-  /**
-   * Original next sibling (to restore position in DOM)
-   */
-  private originalNextSibling: Node | null = null;
-
-  /**
-   * Whether we're currently in body (to prevent double-moves)
-   */
-  private isInBody = false;
-
   connectedCallback() {
     super.connectedCallback();
     document.addEventListener('keydown', this.handleKeyDown);
@@ -174,9 +155,7 @@ export class QdModal extends LitElement {
     super.disconnectedCallback();
     document.removeEventListener('keydown', this.handleKeyDown);
 
-    // Clean up if this was the open modal
-    // But NOT if we're just moving to body (isInBody will be true during that move)
-    if (getCurrentModal() === this && !this.isInBody) {
+    if (getCurrentModal() === this) {
       setCurrentModal(null);
     }
   }
@@ -191,47 +170,18 @@ export class QdModal extends LitElement {
     }
   }
 
-  /**
-   * Move this element to document.body to escape stacking contexts
-   */
-  private moveToBody(): void {
-    if (this.isInBody) return;
-
-    // Store original location for restoration
-    this.originalParent = this.parentNode;
-    this.originalNextSibling = this.nextSibling;
-
-    // Set flag BEFORE move so disconnectedCallback knows we're just relocating
-    this.isInBody = true;
-
-    // Move to body
-    document.body.appendChild(this);
-  }
-
-  /**
-   * Restore this element to its original position in the DOM
-   */
-  private restorePosition(): void {
-    if (!this.isInBody || !this.originalParent) return;
-
-    // Restore to original position
-    if (this.originalNextSibling) {
-      this.originalParent.insertBefore(this, this.originalNextSibling);
-    } else {
-      this.originalParent.appendChild(this);
-    }
-
-    this.originalParent = null;
-    this.originalNextSibling = null;
-    this.isInBody = false;
-  }
-
   override render() {
     return html`
-      <div class="backdrop" @click=${this.handleBackdropClick}>
-        <div class="content" role="dialog" aria-modal="true" @click=${this.stopPropagation}>
+      <dialog
+        aria-modal="true"
+        aria-labelledby="qd-modal-title"
+        @click=${this.handleDialogClick}
+        @cancel=${this.handleCancel}
+        @close=${this.handleNativeClose}
+      >
+        <div class="content">
           <div class="header">
-            <span class="header-title"><slot name="header"></slot></span>
+            <span class="header-title" id="qd-modal-title"><slot name="header"></slot></span>
             ${this.closable
               ? html`<button
                   type="button"
@@ -248,7 +198,7 @@ export class QdModal extends LitElement {
             <slot></slot>
           </div>
         </div>
-      </div>
+      </dialog>
     `;
   }
 
@@ -280,8 +230,10 @@ export class QdModal extends LitElement {
     // Store currently focused element for restoration
     this.previouslyFocused = document.activeElement;
 
-    // Move element to body to escape stacking contexts
-    this.moveToBody();
+    const dialog = this.dialog;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
 
     // Focus first element after render
     requestAnimationFrame(() => {
@@ -297,13 +249,19 @@ export class QdModal extends LitElement {
       setCurrentModal(null);
     }
 
-    // Restore element to original position
-    this.restorePosition();
+    const dialog = this.dialog;
+    if (dialog?.open) {
+      dialog.close();
+    }
 
     // Restore focus
     if (this.previouslyFocused instanceof HTMLElement) {
       this.previouslyFocused.focus();
     }
+  }
+
+  private get dialog(): HTMLDialogElement | null {
+    return this.shadowRoot?.querySelector('dialog') ?? null;
   }
 
   /**
@@ -344,39 +302,55 @@ export class QdModal extends LitElement {
   }
 
   /**
-   * Handle keyboard events
+   * Escape. Handled on keydown, before the browser turns it into a `cancel`,
+   * so a modal that is not closable stays open however often Escape is pressed.
    */
   private handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && this.open && this.closable) {
-      this.emitCloseEvent();
-      this.close();
+    if (event.key !== 'Escape' || !this.open) return;
+    event.preventDefault();
+    this.requestClose();
+  };
+
+  /**
+   * A close request the keydown handler did not see (for example a platform
+   * back gesture). The browser would close the dialog itself; route it
+   * through `closable` instead.
+   */
+  private handleCancel = (event: Event) => {
+    event.preventDefault();
+    this.requestClose();
+  };
+
+  /**
+   * A click on the dialog element itself, not on its content, is a click on
+   * the backdrop: the content fills the dialog box.
+   */
+  private handleDialogClick = (event: MouseEvent) => {
+    if (event.target === event.currentTarget) {
+      this.requestClose();
     }
   };
 
   /**
-   * Handle backdrop click
+   * Keep `open` in step if the dialog was closed by anything other than us.
    */
-  private handleBackdropClick = () => {
-    if (this.closable) {
-      this.emitCloseEvent();
-      this.close();
+  private handleNativeClose = () => {
+    if (this.open) {
+      this.open = false;
     }
   };
 
-  /**
-   * Handle close button click
-   */
   private handleCloseClick = () => {
     this.emitCloseEvent();
     this.close();
   };
 
-  /**
-   * Stop propagation for content clicks
-   */
-  private stopPropagation = (event: Event) => {
-    event.stopPropagation();
-  };
+  private requestClose() {
+    if (this.closable) {
+      this.emitCloseEvent();
+      this.close();
+    }
+  }
 
   /**
    * Emit close event

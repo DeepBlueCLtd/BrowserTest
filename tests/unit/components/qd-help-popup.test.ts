@@ -21,9 +21,14 @@ describe('qd-help-popup', () => {
 
   afterEach(() => {
     container.remove();
-    // Clean up any portals
-    document.querySelectorAll('.qd-help-backdrop').forEach((el) => el.remove());
   });
+
+  // The popup renders a qd-modal (a native <dialog>) in its own shadow root
+  const modal = () => element.shadowRoot?.querySelector('qd-modal') ?? null;
+  const dialog = () => modal()?.shadowRoot?.querySelector('dialog') ?? null;
+  const part = (selector: string) => element.shadowRoot?.querySelector(selector) ?? null;
+  const closeButton = () =>
+    modal()?.shadowRoot?.querySelector<HTMLElement>('.close-button') ?? null;
 
   async function createPopup(
     options: {
@@ -51,8 +56,7 @@ describe('qd-help-popup', () => {
     it('is hidden by default', async () => {
       const el = await createPopup();
       expect(el.open).toBe(false);
-      const backdrop = document.querySelector('.qd-help-backdrop');
-      expect(backdrop).toBeFalsy();
+      expect(dialog()?.open).toBe(false);
     });
 
     it('has default title "Help"', async () => {
@@ -67,33 +71,32 @@ describe('qd-help-popup', () => {
   });
 
   describe('opening behavior', () => {
-    it('creates portal when opened', async () => {
+    it('opens the dialog when opened', async () => {
       await createPopup({
         open: true,
         title: 'Test Help',
         content: '<p>Help content</p>',
       });
-      const backdrop = document.querySelector('.qd-help-backdrop');
-      expect(backdrop).toBeTruthy();
+      expect(dialog()?.open).toBe(true);
     });
 
-    it('displays title in portal', async () => {
+    it('displays the title', async () => {
       await createPopup({
         open: true,
         title: 'Login Help',
         content: '<p>Content</p>',
       });
-      const title = document.querySelector('.qd-help-title');
+      const title = part('.qd-help-title');
       expect(title?.textContent).toBe('Login Help');
     });
 
-    it('displays content in portal', async () => {
+    it('displays the content', async () => {
       await createPopup({
         open: true,
         title: 'Test',
         content: '<p>This is help content</p>',
       });
-      const body = document.querySelector('.qd-help-body');
+      const body = part('.qd-help-body');
       expect(body?.innerHTML).toContain('This is help content');
     });
 
@@ -103,7 +106,7 @@ describe('qd-help-popup', () => {
         title: 'Test',
         content: '<h3>Title</h3><p><strong>Bold</strong> text</p>',
       });
-      const body = document.querySelector('.qd-help-body');
+      const body = part('.qd-help-body');
       expect(body?.innerHTML).toContain('<h3>Title</h3>');
       expect(body?.innerHTML).toContain('<strong>Bold</strong>');
     });
@@ -123,8 +126,7 @@ describe('qd-help-popup', () => {
       await new Promise((r) => setTimeout(r, 50));
 
       expect(el.open).toBe(false);
-      const backdrop = document.querySelector('.qd-help-backdrop');
-      expect(backdrop).toBeFalsy();
+      expect(dialog()?.open).toBe(false);
     });
 
     it('closes on backdrop click', async () => {
@@ -134,8 +136,8 @@ describe('qd-help-popup', () => {
         content: '<p>Content</p>',
       });
 
-      const backdrop = document.querySelector('.qd-help-backdrop') as HTMLElement;
-      backdrop?.click();
+      // A click whose target is the dialog itself, not its content
+      dialog()?.click();
       await el.updateComplete;
       await new Promise((r) => setTimeout(r, 50));
 
@@ -149,7 +151,7 @@ describe('qd-help-popup', () => {
         content: '<p>Content</p>',
       });
 
-      const closeBtn = document.querySelector('.qd-help-close') as HTMLElement;
+      const closeBtn = closeButton();
       closeBtn?.click();
       await el.updateComplete;
       await new Promise((r) => setTimeout(r, 50));
@@ -164,8 +166,7 @@ describe('qd-help-popup', () => {
         content: '<p>Content</p>',
       });
 
-      const content = document.querySelector('.qd-help-content') as HTMLElement;
-      content?.click();
+      (part('.qd-help-body') as HTMLElement).click();
       await el.updateComplete;
       await new Promise((r) => setTimeout(r, 50));
 
@@ -181,14 +182,14 @@ describe('qd-help-popup', () => {
       const closeHandler = vi.fn();
       el.addEventListener('qd:modal-close', closeHandler);
 
-      const closeBtn = document.querySelector('.qd-help-close') as HTMLElement;
+      const closeBtn = closeButton();
       closeBtn?.click();
       await el.updateComplete;
 
       expect(closeHandler).toHaveBeenCalled();
     });
 
-    it('removes portal on close', async () => {
+    it('closes the dialog on close', async () => {
       const el = await createPopup({
         open: true,
         title: 'Test',
@@ -199,20 +200,18 @@ describe('qd-help-popup', () => {
       await el.updateComplete;
       await new Promise((r) => setTimeout(r, 50));
 
-      const backdrop = document.querySelector('.qd-help-backdrop');
-      expect(backdrop).toBeFalsy();
+      expect(dialog()?.open).toBe(false);
     });
   });
 
   describe('accessibility', () => {
-    it('has dialog role', async () => {
+    it('is a native dialog', async () => {
       await createPopup({
         open: true,
         title: 'Test',
         content: '<p>Content</p>',
       });
-      const dialog = document.querySelector('[role="dialog"]');
-      expect(dialog).toBeTruthy();
+      expect(dialog()).toBeTruthy();
     });
 
     it('has aria-modal="true"', async () => {
@@ -221,18 +220,19 @@ describe('qd-help-popup', () => {
         title: 'Test',
         content: '<p>Content</p>',
       });
-      const dialog = document.querySelector('[role="dialog"]');
-      expect(dialog?.getAttribute('aria-modal')).toBe('true');
+      expect(dialog()?.getAttribute('aria-modal')).toBe('true');
     });
 
-    it('has aria-labelledby pointing to title', async () => {
+    it('is labelled by its title', async () => {
       await createPopup({
         open: true,
         title: 'Test',
         content: '<p>Content</p>',
       });
-      const dialog = document.querySelector('[role="dialog"]');
-      expect(dialog?.getAttribute('aria-labelledby')).toBe('qd-help-title');
+      const labelId = dialog()?.getAttribute('aria-labelledby') ?? '';
+      const label = modal()?.shadowRoot?.getElementById(labelId);
+      expect(label?.querySelector('slot[name="header"]')).toBeTruthy();
+      expect(part('[slot="header"]')?.textContent).toBe('Test');
     });
 
     it('close button has aria-label="Close"', async () => {
@@ -241,8 +241,7 @@ describe('qd-help-popup', () => {
         title: 'Test',
         content: '<p>Content</p>',
       });
-      const closeBtn = document.querySelector('.qd-help-close');
-      expect(closeBtn?.getAttribute('aria-label')).toBe('Close');
+      expect(closeButton()?.getAttribute('aria-label')).toBe('Close');
     });
 
     it('focuses close button when opened', async () => {
@@ -253,8 +252,7 @@ describe('qd-help-popup', () => {
       });
       await new Promise((r) => setTimeout(r, 100)); // Wait for focus
 
-      const closeBtn = document.querySelector('.qd-help-close');
-      expect(document.activeElement).toBe(closeBtn);
+      expect(modal()?.shadowRoot?.activeElement).toBe(closeButton());
     });
   });
 

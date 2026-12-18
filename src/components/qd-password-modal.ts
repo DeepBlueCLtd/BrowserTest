@@ -210,7 +210,6 @@ export class QdPasswordModal extends LitElement {
   }
 
   override render() {
-    // Always render qd-modal so it can properly restore position when closing
     // Only render form content when open
     return html`
       <qd-modal .open=${this.open} @qd:modal-close=${this.handleModalClose}>

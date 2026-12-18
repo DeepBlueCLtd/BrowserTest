@@ -38,12 +38,9 @@ const CONTENT_STYLES = {
 @customElement('qd-confirm-dialog')
 export class QdConfirmDialog extends LitElement {
   /*
-   * The dialog body is slotted into <qd-modal>, which moves itself to
-   * document.body when it opens. Slotted light DOM then leaves this
-   * component's shadow root, so shadow-scoped styles stop applying and the
-   * dialog rendered with browser-default buttons (SRD 013 UX-01). The body is
-   * therefore styled inline (see CONTENT_STYLES), which survives the move and
-   * adds no global CSS.
+   * The dialog body is styled inline (see CONTENT_STYLES). That dates from
+   * when <qd-modal> moved itself to document.body (SRD 013 UX-01); it now
+   * stays in this shadow root, so shadow-scoped styles would work too.
    */
   static override styles = css`
     :host {

@@ -136,16 +136,6 @@ const GLOBAL_CSS = `
     /* Instructor-mode student answers/entries are now rendered by the
        Shadow-DOM <qd-student-answers> / <qd-student-entries> components, which
        own their styles. No global rules are needed here. */
-
-    /* Modal error message styles (needed because qd-modal moves to body) */
-    .error-message {
-      color: var(--qd-color-danger-strong, #d32f2f);
-      font-size: 12px;
-      padding: 8px;
-      background: var(--qd-color-danger-tint, #ffebee);
-      border-radius: 4px;
-      border-left: 3px solid var(--qd-color-danger, #d32f2f);
-    }
   `;
 
 /**

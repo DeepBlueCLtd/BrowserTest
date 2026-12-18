@@ -201,7 +201,6 @@ export class QdPinResetDialog extends LitElement {
       ? `Reset PIN for <strong>${escapeHtml(student.name)}</strong> (${escapeHtml(student.serviceId)})?<br><span style="font-size: 11px; color: var(--qd-color-text-muted, #666);">They will need to create a new PIN on next login.</span>`
       : '';
 
-    // Always render qd-modal so it can properly restore position when closing
     return html`
       <qd-modal
         .open=${this.open && !this.confirmDialogOpen}

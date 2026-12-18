@@ -17,20 +17,6 @@ export const sharedStyles = css`
   }
 
   /* When showing modal, host should not constrain size */
-  :host([showmodal]) {
-    display: block;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    pointer-events: none; /* Let clicks through except on modal */
-  }
-
-  :host([showmodal]) .modal-overlay {
-    pointer-events: auto; /* Re-enable on overlay */
-  }
-
   .instructor-panel {
     display: flex;
     flex-direction: row;
@@ -218,59 +204,5 @@ export const sharedStyles = css`
 
   .incorrect {
     color: var(--qd-color-danger-strong, #dc3545);
-  }
-
-  .modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: var(--qd-color-overlay, rgba(0, 0, 0, 0.5));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: var(--qd-modal-overlay-z-index, 9999);
-    pointer-events: auto; /* Ensure overlay catches all clicks */
-  }
-
-  .modal-content {
-    position: relative;
-    background: var(--qd-color-surface, white);
-    padding: 24px;
-    border-radius: 8px;
-    max-width: 800px;
-    max-height: 80vh;
-    overflow: auto;
-    box-shadow: 0 4px 16px var(--qd-color-shadow, rgba(0, 0, 0, 0.2));
-    z-index: var(--qd-modal-z-index, 10000);
-    color: var(--qd-color-text, #333); /* Explicit dark text color */
-  }
-
-  .modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-  }
-
-  .modal-title {
-    font-size: 18px;
-    font-weight: 600;
-    margin: 0;
-    color: var(--qd-color-text, #000); /* Explicit black for title */
-  }
-
-  .close-button {
-    padding: 4px 8px;
-    border: none;
-    background: transparent;
-    font-size: 20px;
-    cursor: pointer;
-    color: var(--qd-color-text-muted, #666);
-  }
-
-  .close-button:hover {
-    color: var(--qd-color-text, #000);
   }
 `;

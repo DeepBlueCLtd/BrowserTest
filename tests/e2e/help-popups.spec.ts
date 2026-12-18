@@ -56,33 +56,37 @@ const panels = [
   },
 ];
 
+// The popup is a native <dialog> inside qd-help-popup's qd-modal
+const helpDialog = 'qd-help-popup dialog[open]';
+
 for (const panel of panels) {
   test.describe(`${panel.name} panel help`, () => {
     test.beforeEach(async ({ page }) => {
       await openFreshPage(page);
       await panel.setUp(page);
       await page.locator(`${panel.host} qd-help-trigger button`).click();
-      await expect(page.locator('.qd-help-backdrop')).toBeVisible();
+      await expect(page.locator(helpDialog)).toBeVisible();
     });
 
     test('shows the panel’s help', async ({ page }) => {
-      await expect(page.locator('.qd-help-title')).toBeVisible();
-      await expect(page.locator('.qd-help-body')).toContainText(panel.text);
+      await expect(page.locator('qd-help-popup[open] .qd-help-title')).toBeVisible();
+      await expect(page.locator('qd-help-popup[open] .qd-help-body')).toContainText(panel.text);
     });
 
     test('closes on Escape', async ({ page }) => {
       await page.keyboard.press('Escape');
-      await expect(page.locator('.qd-help-backdrop')).not.toBeVisible();
+      await expect(page.locator(helpDialog)).not.toBeVisible();
     });
 
     test('closes on the close button', async ({ page }) => {
-      await page.locator('.qd-help-close').click();
-      await expect(page.locator('.qd-help-backdrop')).not.toBeVisible();
+      await page.locator('qd-help-popup[open] .close-button').click();
+      await expect(page.locator(helpDialog)).not.toBeVisible();
     });
 
     test('closes on a click outside the popup', async ({ page }) => {
-      await page.locator('.qd-help-backdrop').click({ position: { x: 10, y: 10 } });
-      await expect(page.locator('.qd-help-backdrop')).not.toBeVisible();
+      // The backdrop, in the corner of the page outside the dialog box
+      await page.mouse.click(5, 5);
+      await expect(page.locator(helpDialog)).not.toBeVisible();
     });
   });
 }
