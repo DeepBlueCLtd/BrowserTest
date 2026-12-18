@@ -127,7 +127,8 @@ npm run analyze:e2e-gaps # E2E feature coverage report (docs/test-coverage-repor
 npm run build           # Production build (IIFE + ESM)
 npm run build:dita      # Build (storage obfuscated) + copy bundle to DITA directories; commit dita/template/resources/sonar-quiz.iife.js (CI: check:template-script)
 npm run build:dita:plain # Same, with plain storage (development and plain-mode E2E)
-npm run update-dita-demo # Sync dita/out/oxygen → dita-demo/ (for PR previews)
+npm run check:answer-leak -- dita-demo # Fail on plaintext answers in the published demo (CI)
+npm run check:stale-pages -- dita-demo # Fail on pages left over from an earlier publish (CI)
 npm run lint            # TypeScript + ESLint checks
 npm run format:check    # Prettier formatting verification
 
@@ -160,11 +161,11 @@ Each PR automatically gets a preview deployment:
 **Prerequisites**:
 - GitHub Pages enabled with "Deploy from a branch" → `gh-pages` branch (Settings → Pages)
 - Workflow permissions: "Read and write" (Settings → Actions → General → Workflow permissions)
-- `dita-demo/` directory populated (run `npm run update-dita-demo` after DITA builds)
+- `dita-demo/` directory populated (the Oxygen scenario publishes straight into it)
 
 **DITA Demo Sync**:
 - `dita-demo/` is version-controlled and deployed by CI
-- After building DITA output: `npm run update-dita-demo` to sync `dita/out/oxygen/` → `dita-demo/`
+- Publish with the BrowserTest Quiz scenario in `dita/dita/browsertest-quiz.xpr`: it writes straight into `dita-demo/`, no npm step
 - Commit updated `dita-demo/` before pushing PR for preview deployment
 
 **Path structure on gh-pages branch**:

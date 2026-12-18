@@ -16593,7 +16593,7 @@ self::image[empty(parent::imagemap)] or oxy:current-selected-element()[self::ima
                                     <String>${pd}/out/dita</String>
                                 </field>
                                 <field name="outputDir">
-                                    <String>${pd}/../out/oxygen</String>
+                                    <String>${pd}/../../dita-demo</String>
                                 </field>
                                 <field name="tempDir">
                                     <String>${pd}/../out/temp</String>

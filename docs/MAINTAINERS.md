@@ -33,7 +33,7 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 | `tests/unit`, `tests/integration`, `tests/e2e` | Vitest, Vitest (separate config), Playwright | E2E drives `dita-demo/` pages over `file://` |
 | `stories/` | Storybook stories; also the Playwright web server | A story importing a deleted module breaks the Storybook build and PR previews |
 | `dita/` | Oxygen template + XSL that injects the config spans | `customHeader.xsl` is the real config source in production |
-| `dita-demo/` | Committed DITA output used by E2E and PR previews | Refresh with `npm run update-dita-demo` after a DITA build |
+| `dita-demo/` | Committed DITA output used by E2E and PR previews | The Oxygen scenario publishes straight into it; commit the result |
 | `scripts/` | Bundle size check, test-gap check, E2E gap report | All wired into CI or `npm run` |
 | `specs/` | Feature folders 000–012 | The implementation history; 003/004 have a `STATUS.md` explaining their missing plan/tasks |
 | `docs/history/` | Archived documents | Not maintained; paths inside are stale |
@@ -59,7 +59,7 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 | Accessibility | `tests/e2e/accessibility.spec.ts` (axe-core, WCAG 2.1 A/AA) | CI, part of E2E |
 | Oxygen template zip | `npm run package:template` | CI artifact on every PR; attached to each release. Content authors cannot run npm, so this zip (project file, sample, template with the committed script, `dita/AUTHORS.md` as its README) is how they publish (`dita/README.md`) |
 | Demo output without Oxygen | `npm run protect-dita-demo` | Manual: applies the template's answer encoding, question total and search removal to `dita-demo/` (`dita/README.md`) |
-| Published output | `npm run check:answer-leak -- dita/out/oxygen` | Manual, developer only: fails on plaintext answers before `update-dita-demo` |
+| Published output | `npm run check:answer-leak -- dita-demo`, `npm run check:stale-pages -- dita-demo` | CI: plaintext answers, and pages left over from an earlier publish |
 | E2E | `npm run test:e2e` and `npm run test:e2e:encrypted` | CI matrix |
 | Storybook build | `npm run build-storybook` | CI, on every push and PR |
 | Walkthrough slides | `npm run build:dita:plain && npm run walkthrough:capture` | Manual: re-captures the screenshots in `docs/walkthrough/img/`. Pages and PR previews publish `docs/walkthrough/` at `/main/walkthrough/` and `/pr-<n>/walkthrough/` |
