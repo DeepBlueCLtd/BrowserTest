@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reviewer summary · BrowserTest system documentation</title>
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
+<div class="layout">
+<nav class="site-nav" aria-label="Documentation">
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/technical-design.html">Technical design</a></li><li><a href="../maintainers/architecture-flows.html">Architecture flows</a></li><li><a href="../maintainers/contracts.html">Data contracts</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li><li><a href="../authors/user-guide.html">Student and instructor guide</a></li></ul>
+<h2>Security reviewers</h2><ul><li><a href="index.html" aria-current="page">Reviewer summary</a></li><li><a href="data-inventory.html">Data inventory</a></li><li><a href="controls.html">Security controls in detail</a></li><li><a href="assurance.html">Assurance evidence</a></li></ul>
+</nav>
+<main>
+<p class="section-label">Security reviewers</p>
+<h1 id="reviewer-summary">Reviewer summary</h1>
+<p>For security and accreditation reviewers. This page states what BrowserTest claims, what it
+does not claim, and where the evidence is. The detail is in the three pages after it.</p>
+<p>Checked against the code on <code>main</code> on 18 December 2026. The system is not yet in use on the
+target network.</p>
+<h2 id="the-system-in-brief">The system in brief</h2>
+<ul>
+<li><strong>What it is:</strong> a JavaScript file, <code>sonar-quiz.iife.js</code>, included in HTML training pages that
+Oxygen WebHelp publishes. It adds quizzes, worksheets, student login and instructor tools.</li>
+<li><strong>Where it runs:</strong> in a desktop browser, from files on local disk (<code>file://</code>), on an air-gapped
+classroom machine that the students and the instructor share.</li>
+<li><strong>What it talks to:</strong> nothing. It makes no network requests, loads nothing from outside the
+publication, and has no server. It has one runtime library, Lit 3, bundled into the file.</li>
+<li><strong>What it stores:</strong> student names, service IDs, PIN verifiers, quiz answers with their results,
+and analysis-table text. All of it stays in that browser&#39;s
+IndexedDB and sessionStorage. The <a href="data-inventory.html">data inventory</a> lists every item.</li>
+</ul>
+<h2 id="what-it-protects-and-from-whom">What it protects, and from whom</h2>
+<p>The realistic attacker is <strong>a curious student at the shared machine</strong>, perhaps with the browser&#39;s
+developer tools open. Network and server attacks are out of scope by construction: there is no
+network and no server. Supply-chain risk sits in the build. The script bundles one runtime
+library, Lit 3, and CI checks that the script shipped in the template is exactly what the
+reviewed source builds. The build tools (npm packages, pinned in <code>package-lock.json</code>) never reach
+the classroom machine, but a compromised build tool could alter the script it builds.</p>
+<p>The assets, in order: the correct quiz answers, other students&#39; answers and names, and the
+instructor role, which unlocks both and can erase the class&#39;s data.</p>
+<h2 id="intended-use-real-tests">Intended use: real tests</h2>
+<p>BrowserTest is used for real classroom tests as well as practice. The project owner has accepted
+the risk that comes with that (see <a href="#accepted-risk-obfuscated-answers">the risk acceptance</a>
+below). A reviewer should weigh two limits, which this section states and the author pages do
+not repeat:</p>
+<ul>
+<li><strong>Answers can be decoded by a determined student.</strong> The answers are on the student&#39;s machine,
+obfuscated with a key that is also in the page. Obfuscation stops a student reading answers at
+a glance, in the page, its source or a text editor. It does not stop a student who reads the
+script or uses the browser&#39;s developer tools to decode them. Supervising a test reduces this
+risk; nothing in the software removes it.</li>
+<li><strong>Questions can be retried without limit.</strong> Retries help learning. The instructor sees each
+student&#39;s attempts and whether the first was right, and that first-attempt figure is the fair
+test score. A final score that counts retries overstates what a student knew.</li>
+</ul>
+<h3 id="accepted-risk-obfuscated-answers">Accepted risk: obfuscated answers</h3>
+<p>On 18 December 2026 the project owner accepted the risk of shipping quiz answers obfuscated rather
+than protected. Answers in the published pages are encoded with a key that is also published in
+the page, and stored answers with a key in the script. Anyone who reads the script can reverse
+both. The alternative, keeping answers off the student&#39;s machine, would need a server, which the
+air-gapped, offline design rules out. The acceptance is recorded in the
+<a href="../maintainers/decisions.html">decision log</a>.</p>
+<h2 id="the-central-limitation">The central limitation</h2>
+<p><strong>Every control is client-side.</strong> The student controls the machine, the browser and the files.
+Anyone willing to read the script, edit the HTML or use developer tools can get round any control
+described here. The controls stop casual cheating and accidental disclosure, and they raise the
+effort needed for deliberate misuse. They do not make misuse impossible, and the project does not
+claim that they do.</p>
+<p>In particular:</p>
+<ul>
+<li><strong>Nothing is encrypted.</strong> Answers in the published pages and records in the browser are
+<em>obfuscated</em>: encoded with a key that is also on the machine. This stops reading at a glance,
+not someone who decodes by hand.</li>
+<li><strong>Identity is claimed, not verified.</strong> A service ID is whatever the student types, protected by
+a 4-digit PIN they choose on first use.</li>
+<li><strong>The instructor password&#39;s hash is in every page.</strong> It is checked in constant time and rate
+limited, but a short hash in public HTML can be guessed offline. Treat the password as a speed
+bump.</li>
+</ul>
+<h2 id="claims-and-evidence">Claims and evidence</h2>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>How it is met</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>No data leaves the machine</td>
+<td>No network code, no external resources; runs from <code>file://</code></td>
+<td><a href="assurance.html#offline-and-no-network">Assurance</a></td>
+</tr>
+<tr>
+<td>A student cannot read answers at a glance</td>
+<td>Answers removed from the page at load; encoded in the published HTML; search removed</td>
+<td><a href="controls.html#5-quiz-answer-hiding">Controls §5</a>, leak check</td>
+</tr>
+<tr>
+<td>A student cannot become the instructor by editing browser storage</td>
+<td>The stored instructor credential is re-checked against the password hash on every page load</td>
+<td><a href="controls.html#3-instructor-password">Controls §3</a>, unit tests</td>
+</tr>
+<tr>
+<td>Destructive actions need the instructor, now</td>
+<td>Erase All Data and Reset PIN ask for the password again</td>
+<td><a href="controls.html#3-instructor-password">Controls §3</a></td>
+</tr>
+<tr>
+<td>PINs are not stored in a usable form</td>
+<td>PBKDF2-SHA-256, per-student salt, 600,000 iterations</td>
+<td><a href="controls.html#4-student-pin">Controls §4</a></td>
+</tr>
+<tr>
+<td>A session does not pass to the next student</td>
+<td>10-minute idle timeout; logout clears the session</td>
+<td><a href="controls.html#7-data-isolation-sessions-erase">Controls §7</a></td>
+</tr>
+<tr>
+<td>An instructor can remove all class data</td>
+<td>Erase All Data clears every store and session key</td>
+<td><a href="controls.html#7-data-isolation-sessions-erase">Controls §7</a></td>
+</tr>
+<tr>
+<td>Student text cannot run as code in the instructor&#39;s view</td>
+<td>Escaped output; CSV formula injection blocked</td>
+<td><a href="controls.html#8-xss-surface">Controls §8</a></td>
+</tr>
+</tbody></table>
+<h2 id="residual-risks-a-reviewer-should-weigh">Residual risks a reviewer should weigh</h2>
+<ol>
+<li>A student who reads the script can decode published answers and stored records.</li>
+<li>A student at an unattended instructor session has full instructor powers, and can read the
+instructor password from sessionStorage until logout or the 10-minute timeout.</li>
+<li>The default instructor hash is 48 bits, which can be brute-forced offline. A publication can
+use the full 64-hex SHA-256 hash instead. Even then, a weak password can be guessed.</li>
+<li>A 4-digit PIN can be found offline by anyone holding the database, in minutes per student.</li>
+<li>Whoever first logs in with a service ID owns it, including after a PIN reset.</li>
+<li>The CSV export and the backup file are plain files in the instructor&#39;s downloads folder. The
+backup also holds every PIN verifier, which can be brute-forced offline. Both hold names, service
+IDs and answers, and is outside the system&#39;s control once written.</li>
+<li>There is no integrity protection. A student can edit their own stored results.</li>
+<li>The template ships with a public default answer key and password. A publication that keeps
+them has no answer protection at all. This depends on the author, not the code.</li>
+</ol>
+<p>The full list, with the code behind each item, is in
+<a href="controls.html#10-known-limitations">security controls §10</a>.</p>
+<h2 id="read-next">Read next</h2>
+<ol>
+<li><a href="data-inventory.html">Data inventory</a>: every item stored, where, in what form, and how it is
+removed.</li>
+<li><a href="controls.html">Security controls in detail</a>: each control, the file that implements it,
+and where it stops.</li>
+<li><a href="assurance.html">Assurance evidence</a>: the tests and CI checks behind the claims, and what is not
+tested.</li>
+</ol>
+
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/system/security/index.md"><code>docs/system/security/index.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+</main>
+</div>
+</body>
+</html>

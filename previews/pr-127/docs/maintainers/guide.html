@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintainer guide · BrowserTest system documentation</title>
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
+<div class="layout">
+<nav class="site-nav" aria-label="Documentation">
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html" aria-current="page">Maintainer guide</a></li><li><a href="technical-design.html">Technical design</a></li><li><a href="architecture-flows.html">Architecture flows</a></li><li><a href="contracts.html">Data contracts</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li><li><a href="../authors/user-guide.html">Student and instructor guide</a></li></ul>
+<h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+</nav>
+<main>
+<p class="section-label">Maintainers and developers</p>
+<h1 id="maintainer-guide">Maintainer Guide</h1>
+<p>For whoever picks this project up. It assumes you know TypeScript and have read the
+one-paragraph overview in <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/README.md">../README.md</a>. Everything here was verified against
+the code on 2026-09-05; if a statement and the code disagree, the code wins and this file
+needs a fix.</p>
+<h2 id="1-setup">1. Setup</h2>
+<pre><code class="language-bash">node -v      # &gt;= 18 (CI uses 22)
+npm ci
+npm run build             # dist/sonar-quiz.iife.js and its source map
+npm test                  # unit + integration (~30 s)
+</code></pre>
+<p>Then run <code>npm run build:dita</code> and open <code>dita-demo/index.html</code> from <code>file://</code>, or
+<code>python3 -m http.server</code> and browse to it. <code>dita-demo/</code> is the one published sample (a real
+Oxygen publish); its copy of the bundle is git-ignored, so the build step puts it there.</p>
+<h2 id="2-repository-map">2. Repository map</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What lives there</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/index.ts</code></td>
+<td>Auto-init, and the console helpers on <code>window.SonarQuiz</code></td>
+<td>Exports only <code>setDebugMode</code>, <code>VERSION</code> and <code>BUILD_ID</code>; nothing integrates through it</td>
+</tr>
+<tr>
+<td><code>src/init/</code></td>
+<td><code>bootstrap.ts</code> (startup sequence), <code>component-injector.ts</code>, <code>event-coordinator.ts</code>, <code>session-coordinator.ts</code> (10-min expiry), <code>global-styles.ts</code></td>
+<td>Read <code>bootstrap.ts</code> first</td>
+</tr>
+<tr>
+<td><code>src/enhancers/</code></td>
+<td>Table upgrades (<code>quiz-table.ts</code>, <code>analysis-table.ts</code>), persistence tails, instructor overlays, <code>home-badges.ts</code></td>
+<td><code>quiz-table-columns.ts</code> is where answers are stripped from the DOM</td>
+</tr>
+<tr>
+<td><code>src/components/</code></td>
+<td>22 Lit elements, all <code>qd-*</code></td>
+<td><code>qd-instructor/</code> holds the instructor toolbar and its sub-panels</td>
+</tr>
+<tr>
+<td><code>src/services/</code></td>
+<td>Parsers, state calculation, scores, session, <code>storage-service.ts</code></td>
+<td><code>auth/</code> = instructor password + student PIN + rate limiter</td>
+</tr>
+<tr>
+<td><code>src/services/storage/</code></td>
+<td>IndexedDB adapter, connection/schema (<code>DB_VERSION = 6</code>), codec (answer encoding)</td>
+<td>Key format <code>qd/{release}/u{serviceId}</code></td>
+</tr>
+<tr>
+<td><code>src/config/</code></td>
+<td>Hidden-span config reader, feature flags, help text</td>
+<td><code>dom-config-reader.ts</code> is the config contract</td>
+</tr>
+<tr>
+<td><code>src/types/contracts.ts</code></td>
+<td>Frozen types, event names, storage keys</td>
+<td>Do not change without a schema bump</td>
+</tr>
+<tr>
+<td><code>tests/unit</code>, <code>tests/integration</code>, <code>tests/e2e</code></td>
+<td>Vitest, Vitest (separate config), Playwright</td>
+<td>E2E drives <code>dita-demo/</code> pages over <code>file://</code></td>
+</tr>
+<tr>
+<td><code>dita/</code></td>
+<td>Oxygen template + XSL that injects the config spans</td>
+<td><code>customHeader.xsl</code> is the real config source in production</td>
+</tr>
+<tr>
+<td><code>dita-demo/</code></td>
+<td>Committed DITA output used by E2E and PR previews</td>
+<td>The Oxygen scenario publishes straight into it; commit the result</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td>Bundle size, template-script, answer-leak and stale-page checks; docs site; template zip; walkthrough capture</td>
+<td>All wired into CI or <code>npm run</code></td>
+</tr>
+<tr>
+<td><code>specs/</code></td>
+<td>Feature folders 000–012</td>
+<td>The implementation history; 003/004 have a <code>STATUS.md</code> explaining their missing plan/tasks</td>
+</tr>
+<tr>
+<td><code>docs/history/</code></td>
+<td>Archived documents</td>
+<td>Not maintained; paths inside are stale</td>
+</tr>
+</tbody></table>
+<h2 id="3-where-the-truth-lives">3. Where the truth lives</h2>
+<ul>
+<li><strong>Config contract:</strong> <code>src/config/dom-config-reader.ts</code> and <code>dita/template/xslt/inc/customHeader.xsl</code>. Four spans: <code>#qd-db-name</code> (required), <code>#qd-status-container</code>, <code>#qd-title-selector</code>, <code>#qd-instructor-hash</code>.</li>
+<li><strong>Events:</strong> <code>Technical_Design.md</code> §19 lists every <code>qd:*</code> event and who emits it. All bus events go on <code>document</code>.</li>
+<li><strong>Data model:</strong> <code>src/types/contracts.ts</code>; stores and versions in <code>src/services/storage/idb-connection.ts</code>.</li>
+<li><strong>Security behaviour:</strong> <code>docs/SECURITY.md</code>.</li>
+<li><strong>Working conventions and definition of done:</strong> <code>CLAUDE.md</code>.</li>
+</ul>
+<h2 id="4-build-test-release">4. Build, test, release</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Type-check</td>
+<td><code>npm run typecheck</code></td>
+<td>CI</td>
+</tr>
+<tr>
+<td>Lint / format</td>
+<td><code>npm run lint</code>, <code>npm run format:check</code></td>
+<td>CI</td>
+</tr>
+<tr>
+<td>Unit + coverage</td>
+<td><code>npm run test:coverage:unit</code></td>
+<td>CI enforces thresholds in <code>vitest.config.ts</code></td>
+</tr>
+<tr>
+<td>Integration + coverage</td>
+<td><code>npm run test:coverage:integration</code></td>
+<td>CI enforces thresholds in <code>vitest.integration.config.ts</code></td>
+</tr>
+<tr>
+<td>Bundle size</td>
+<td><code>npm run build &amp;&amp; npm run size-check</code></td>
+<td>CI, 100 KB gzip on the IIFE (raised from 40 KB by SRD 013)</td>
+</tr>
+<tr>
+<td>Accessibility</td>
+<td><code>tests/e2e/accessibility.spec.ts</code> (axe-core, WCAG 2.1 A/AA), <code>tests/e2e/accessibility-keyboard.spec.ts</code> (focus, Escape, 320 px reflow, contrast of answered questions)</td>
+<td>CI, part of E2E</td>
+</tr>
+<tr>
+<td>Oxygen template zip</td>
+<td><code>npm run package:template</code></td>
+<td>CI artifact on every PR; attached to each release. Content authors cannot run npm, so this zip (project file, sample, template with the committed script, <code>dita/AUTHORS.md</code> as its README) is how they publish (<code>dita/README.md</code>)</td>
+</tr>
+<tr>
+<td>Published output</td>
+<td><code>npm run check:answer-leak -- dita-demo</code>, <code>npm run check:stale-pages -- dita-demo</code></td>
+<td>CI: plaintext answers, and pages left over from an earlier publish</td>
+</tr>
+<tr>
+<td>E2E</td>
+<td><code>npm run test:e2e</code></td>
+<td>CI</td>
+</tr>
+<tr>
+<td>Walkthrough slides</td>
+<td><code>npm run build:dita &amp;&amp; npm run walkthrough:capture</code></td>
+<td>Manual: re-captures the screenshots in <code>docs/walkthrough/img/</code>. Pages and PR previews publish <code>docs/walkthrough/</code> at <code>/main/walkthrough/</code> and <code>/previews/pr-&lt;n&gt;/walkthrough/</code></td>
+</tr>
+<tr>
+<td>System documentation</td>
+<td><code>npm run docs:site</code></td>
+<td>CI: assembles the site in <code>_site/</code> (demo, walkthrough, <code>docs/</code>) and fails on a broken or unreachable docs page. Pages are Markdown listed in <code>docs/system/site.json</code>; existing documents are published in place, not copied. Served at <code>/main/docs/</code> and <code>/previews/pr-&lt;n&gt;/docs/</code></td>
+</tr>
+<tr>
+<td>Release</td>
+<td>Tag <code>vX.Y.Z</code> on <code>main</code></td>
+<td><code>release.yml</code> builds and publishes; see <code>docs/RELEASE.md</code>. Last release: <code>v0.2.0</code>, 2025-11-29. Bump <code>package.json</code> first — <code>VERSION</code> in the bundle is injected from it.</td>
+</tr>
+</tbody></table>
+<p><strong>Raising the ratchets.</strong> The coverage thresholds are set to the measured
+level. When you add tests, raise them in the same PR so the improvement is locked in.</p>
+<p><strong>E2E locally.</strong> The specs open <code>dita-demo/</code> over <code>file://</code>; there is no web server to start.
+Run <code>npm run build:dita</code> first. If the installed Chromium is not the build Playwright expects
+(as in a Claude Code cloud container), point it at one with <code>PW_CHROMIUM_PATH=&lt;binary&gt;</code>.
+In CI a test that passes only on a retry fails the run (<code>failOnFlakyTests</code>).
+<code>npm run build:dita</code> builds the one bundle that releases, the Oxygen template and the E2E suite
+all use. The template&#39;s copy is committed; CI (<code>npm run check:template-script</code>) fails when it
+differs from a fresh build, so commit it with any <code>src/</code> change.</p>
+<p><strong>Version stamp.</strong> <code>VERSION</code> in the bundle comes from <code>package.json</code> at build time. Bump
+<code>package.json</code>, commit, tag; do not edit <code>src/index.ts</code>.</p>
+<h2 id="5-things-that-will-surprise-you">5. Things that will surprise you</h2>
+<ul>
+<li><strong><code>window.SonarQuiz</code> is not an API.</strong> The script initialises itself on <code>DOMContentLoaded</code>. The global holds only <code>setDebugMode</code>, <code>VERSION</code> and <code>BUILD_ID</code>, for the DevTools console.</li>
+<li><strong>Answers are removed from the DOM at load</strong>, not just hidden. Instructor reveal restores them from in-memory metadata. If a parser change moves the Detail column, fix <code>quiz-table-columns.ts</code> in the same change.</li>
+<li><strong>Obfuscation is not encryption.</strong> Encoded answers (<code>qd1:</code> in the page, <code>qs1:</code> in storage) use keys that ship with the page or the script. Say &quot;obfuscation&quot; in any user-facing text.</li>
+<li><strong>Erase All Data</strong> clears IndexedDB (both stores) and all <code>qd/*</code> and <code>qd:*</code> session keys. It asks for the typed phrase <em>and</em> the instructor password (SRD 013 SEC-03). It does not prompt to save a backup first.</li>
+<li><strong>Every change to a stored record goes through <code>updateStudentRecord</code></strong> (<code>StorageAdapter.updateStudent</code>): one read-modify-write transaction. Loading, changing and saving in separate steps loses answers when two saves are in flight (<code>tests/integration/concurrent-saves.test.ts</code>).</li>
+<li><strong>Backups are files, not a store.</strong> Save backup writes the release&#39;s decoded records, PIN verifiers included, to a JSON file (<code>src/services/backup-file.ts</code>, format <code>browsertest-backup</code> version 1). Restore checks the format and release, asks for the instructor password, and writes a record only if the file&#39;s <code>updated</code> is newer than the browser&#39;s (<code>planRestore</code>), via <code>StorageService.restoreStudentRecord</code>, which keeps the record&#39;s own time. Change the file layout only with a version bump.</li>
+<li><strong>Instructor mode is verified on every page load.</strong> <code>qd/instructor</code> holds the password the instructor typed, and <code>restoreInstructorSession()</code> re-checks it against <code>#qd-instructor-hash</code> during bootstrap. Writing <code>&#39;true&#39;</code> there by hand no longer works. Tests use <code>tests/helpers/instructor.ts</code>.</li>
+<li><strong>Two instructor unlock paths</strong> (login-modal and toolbar) share one verifier. Both read <code>#qd-instructor-hash</code>, which may be the 12-hex short form or the full 64-hex digest.</li>
+<li><strong>Sessions expire after 10 minutes idle</strong> (shared machine). Expiry sets <code>qd:session-expired</code>, fires a <code>qd:session-expired</code> event, and the login form explains what happened.</li>
+<li><strong><code>needsMigration()</code> compares with <code>PIN_SCHEMA_VERSION</code> (2), not <code>SCHEMA_VERSION</code>.</strong> Comparing with the current schema would send every PIN-bearing record back through PIN setup after a bump, letting the next person choose someone else&#39;s PIN.</li>
+<li><strong>Coverage is per suite.</strong> Unit and integration produce separate reports; there is no merged figure.</li>
+<li><strong>Instructor password lockout.</strong> Two wrong passwords are free; the third starts a 2/4/8/16/30 s backoff, reset by a correct password. Tests that retry immediately after a deliberate failure must account for this.</li>
+<li><strong><code>qd-confirm-dialog</code> renders its message with <code>unsafeHTML</code>.</strong> Escape anything user-supplied with <code>escapeHtml()</code> before passing it in.</li>
+<li><strong>The bundle ceiling is 100 KB gzip</strong> (raised from 40 KB by SRD 013). It exists to catch an accidentally bundled dependency, not to ration features.</li>
+</ul>
+<h2 id="6-known-issues-and-deferred-work">6. Known issues and deferred work</h2>
+<p>Tracked in <code>docs/PROJECT_STATE.md</code> §8. At the time of writing the open items are: <strong>no visual
+regression testing</strong> (Chromatic was dropped in September 2026; CI proves stories compile but
+nothing compares rendered output — Playwright screenshot assertions would be the replacement);
+no runtime validation banner for authoring errors; no <code>qd:storage-error</code> event; no cross-tab sync; backups depend on the instructor saving the file (the unused <code>backups</code> store was dropped in DB v5); no screen-reader testing yet (the December 2026 keyboard, focus, reflow and contrast audit and its open items are in <code>docs/system/maintainers/accessibility.md</code>).</p>
+<h2 id="7-adding-a-feature">7. Adding a feature</h2>
+<ol>
+<li>Create <code>specs/0NN-name/</code> with <code>spec.md</code>, <code>plan.md</code>, <code>tasks.md</code> (the Spec Kit skills in <code>.claude/</code> generate these).</li>
+<li>Tests first (TDD: write the test, see it fail, then implement). Put unit tests at <code>tests/unit/&lt;same path as src&gt;/&lt;name&gt;.test.ts</code>.</li>
+<li>Keep the IIFE under budget; run <code>npm run size-check</code> before pushing.</li>
+<li>If you add or rename a <code>qd:*</code> event, update <code>Technical_Design.md</code> §19 and <code>src/types/contracts.ts</code> together.</li>
+<li>Run the full definition-of-done list in <code>CLAUDE.md</code> before opening a PR.</li>
+</ol>
+
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/MAINTAINERS.md"><code>docs/MAINTAINERS.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+</main>
+</div>
+</body>
+</html>
