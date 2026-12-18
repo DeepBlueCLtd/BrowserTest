@@ -577,5 +577,16 @@
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/119",
     "state": "merged",
     "updated": "2026-12-18T16:54:33.196Z"
+  },
+  "120": {
+    "number": 120,
+    "published": "2026-12-18T17:02:24.738Z",
+    "title": "Give the instructor bar's outline buttons their own text token",
+    "author": "IanMayo",
+    "branch": "claude/project-thread-6x8bj8",
+    "sha": "77c7792b8eecfa9977d0e77be4e39e1aa0d3408a",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/120",
+    "state": "open",
+    "updated": "2026-12-18T17:02:24.738Z"
   }
 }
