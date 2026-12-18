@@ -120,7 +120,7 @@ describe('instructor components with real storage', () => {
       await waitFor(() => roles.includes('instructor'), 'instructor qd:login');
 
       expect(isInstructor()).toBe(true);
-      const session = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.SESSION) ?? '{}');
+      const session = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.SESSION) ?? '{}') as unknown;
       expect(session).toMatchObject({ serviceId: 'INSTRUCTOR', release: RELEASE });
     });
 

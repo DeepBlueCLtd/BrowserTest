@@ -114,9 +114,9 @@ describe('<qd-login> with real storage', () => {
 
   it('creates the account, stores a salted PIN and starts a session', async () => {
     const login = await mountLogin();
-    const logins: CustomEvent[] = [];
+    const logins: CustomEvent<{ role?: string }>[] = [];
     const onLogin = (e: Event): void => {
-      logins.push(e as CustomEvent);
+      logins.push(e as CustomEvent<{ role?: string }>);
     };
     document.addEventListener('qd:login', onLogin);
 
@@ -132,7 +132,7 @@ describe('<qd-login> with real storage', () => {
       role: 'student',
     });
 
-    const session = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.SESSION) ?? '{}');
+    const session = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.SESSION) ?? '{}') as unknown;
     expect(session).toMatchObject({ serviceId: 'RN1234', name: 'Alice Able', release: RELEASE });
 
     const storage = getStorageAdapter(DB_NAME);
