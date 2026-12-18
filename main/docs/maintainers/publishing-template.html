@@ -50,19 +50,24 @@ attaches it to the GitHub Release.</li>
 </ul>
 <h3 id="the-committed-quiz-script">The committed quiz script</h3>
 <p><code>template/resources/sonar-quiz.iife.js</code> is <strong>committed</strong>, so a clone publishes from Oxygen with
-no npm step, and the zip is just the tracked files. It is the obfuscated-storage build
-(SRD 013 SEC-08). Its source map is not committed.</p>
+no npm step, and the zip is just the tracked files. Its source map is not committed.</p>
 <p>After changing anything under <code>src/</code>, rebuild and commit it in the same pull request:</p>
 <pre><code class="language-bash">npm run build:dita
 git add dita/template/resources/sonar-quiz.iife.js
 </code></pre>
 <p>CI&#39;s <code>npm run check:template-script</code> builds it afresh and fails when the committed bytes differ,
-and <code>package:template</code> runs the same check, so neither a merge nor a zip can carry a stale script.
-<code>npm run build:dita:plain</code> writes a plain-storage script over it; do not commit that one (the
-check will fail if you do).</p>
+and <code>package:template</code> runs the same check, so neither a merge nor a zip can carry a stale script.</p>
 <p>The build is reproducible: the info tooltip shows the version and a <strong>build id</strong>, the first eight
-hex digits of a SHA-256 over <code>src/</code>, the build config, <code>package-lock.json</code> (version and locked dependencies) and the storage flag
-(<code>vite.config.ts</code>), rather than a build date, which would make every rebuild differ.</p>
+hex digits of a SHA-256 over the finished bundle (<code>vite.config.ts</code>), rather than a build date,
+which would make every rebuild differ. A change that leaves the bundle&#39;s bytes alone, such as a
+test-only dependency update, leaves the id and the committed script alone too.</p>
+<h3 id="theme-tokens">Theme tokens</h3>
+<p>The script draws its panels in Shadow DOM, where page CSS cannot reach, and takes every colour
+and its font from a <code>--qd-*</code> custom property with the built-in value as fallback
+(<code>var(--qd-color-danger, #d32f2f)</code>). Custom properties do cross into Shadow DOM, so
+<code>template/browsertest-theme.css</code>, loaded last by <code>browsertest-quiz.opt</code>, restyles them with no
+rebuild. Add a property there whenever a component gains one: <code>tests/unit/styles/theme-tokens.test.ts</code>
+fails on a bare colour in <code>src/</code> and on a property the theme file does not list.</p>
 <h3 id="how-the-template-protects-answers-srd-013-wp3">How the template protects answers (SRD 013 WP3)</h3>
 <ul>
 <li><code>template/xslt/inc/quizAnswerEncoding.xsl</code> rewrites each <code>qd-quiz</code> Answer cell, and each
@@ -95,11 +100,6 @@ project file are public defaults.</p>
 <p>Publish in Oxygen (above) and commit <code>dita-demo/</code>. No npm step: CI&#39;s E2E tests, the PR
 previews and the Pages deploy use it as committed. Oxygen does not empty the folder first, so
 when a topic is renamed or removed, delete its old page; the stale-page check in CI names it.</p>
-<p>Without Oxygen, <code>npm run protect-dita-demo</code> applies the template&#39;s protection to the existing
-<code>dita-demo/</code> output instead: it encodes answers and tolerances with the default key, adds the
-<code>#qd-answer-key</code> and <code>#qd-question-total</code> spans, removes search and its index, and turns off
-search autocomplete. It follows the template&#39;s rules (<code>scripts/protect-demo-output.js</code>), but it
-is a stand-in: a real Oxygen publish is still the check that the template works.</p>
 
 <footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/dita/README.md"><code>dita/README.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
 </main>

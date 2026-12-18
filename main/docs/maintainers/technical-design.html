@@ -41,7 +41,7 @@ resolve. Where something was designed but not built, this document says so.</p>
 </ul>
 <h2 id="3-ui-technology-decisions">3. UI Technology Decisions</h2>
 <ul>
-<li><strong>Framework:</strong> Lit 3 custom elements, all prefixed <code>qd-</code>. 22 elements are registered (<code>src/components/</code>): <code>qd-login</code>, <code>qd-status</code>, <code>qd-instructor</code> and its four sub‑panels (<code>-unlock</code>, <code>-scores</code>, <code>-export</code>, <code>-manage</code>), <code>qd-instructor-login</code>, <code>qd-modal</code>, <code>qd-password-modal</code>, <code>qd-confirm-dialog</code>, <code>qd-scores-modal</code>, <code>qd-student-table</code>, <code>qd-student-answers</code>, <code>qd-student-entries</code>, <code>qd-pin-reset-dialog</code>, <code>qd-lockout-banner</code>, <code>qd-migration-dialog</code>, <code>qd-help-trigger</code>, <code>qd-help-popup</code>, <code>qd-build-info</code>, <code>qd-spinner</code>.</li>
+<li><strong>Framework:</strong> Lit 3 custom elements, all prefixed <code>qd-</code>. 21 elements are registered (<code>src/components/</code>): <code>qd-login</code>, <code>qd-status</code>, <code>qd-instructor</code> and its five sub‑panels (<code>-unlock</code>, <code>-scores</code>, <code>-export</code>, <code>-backup</code>, <code>-manage</code>), <code>qd-instructor-login</code>, <code>qd-modal</code>, <code>qd-password-modal</code>, <code>qd-confirm-dialog</code>, <code>qd-scores-modal</code>, <code>qd-student-table</code>, <code>qd-student-answers</code>, <code>qd-student-entries</code>, <code>qd-pin-reset-dialog</code>, <code>qd-lockout-banner</code>, <code>qd-help-trigger</code>, <code>qd-help-popup</code>, <code>qd-build-info</code>. Dialogs are built on <code>qd-modal</code>, a native <code>&lt;dialog&gt;</code> opened with <code>showModal()</code> (top layer, inert page, native focus handling); <code>qd-help-popup</code> and the PIN-creation overlay are still hand-built overlays.</li>
 <li><strong>Why Lit:</strong> Small runtime, clean reactivity, strong encapsulation.</li>
 <li><strong>Injection:</strong> <code>qd-login</code>, <code>qd-status</code> and <code>qd-instructor</code> are appended as children of the container matched by the <code>#qd-status-container</code> selector (default <code>.wh_top_menu_and_indexterms_link</code>). There is no <code>#qd-status</code> placeholder; if the selector matches nothing, nothing is injected and a warning is logged.</li>
 <li><strong>Styling:</strong> Component styles live in Shadow DOM; a shared <code>sharedStyles</code> module covers the instructor sub‑panels. CSS variables are not used for theming.</li>
@@ -49,17 +49,17 @@ resolve. Where something was designed but not built, this document says so.</p>
 </ul>
 <h2 id="4-packaging-and-distribution">4. Packaging and Distribution</h2>
 <ul>
-<li><strong>Bundles:</strong> IIFE <code>dist/sonar-quiz.iife.js</code> (global <code>window.SonarQuiz</code>, auto‑init) and ESM <code>dist/sonar-quiz.esm.js</code> with <code>index.d.ts</code>.</li>
-<li><strong>Byte budget:</strong> IIFE ≤ 100 KB min+gzip, enforced by <code>npm run size-check</code> in CI. Raised from 40 KB by SRD 013 (NFR-01) because content runs from local disk; the ceiling remains to catch an accidentally bundled dependency. The ESM build is <strong>not budgeted</strong>; it is for integrators who tree‑shake.</li>
+<li><strong>Bundle:</strong> one IIFE, <code>dist/sonar-quiz.iife.js</code> (global <code>window.SonarQuiz</code>, auto‑init), with its source map. There is no ESM build: nothing integrates with the script except the Oxygen template&#39;s <code>&lt;script&gt;</code> tag.</li>
+<li><strong>Byte budget:</strong> IIFE ≤ 100 KB min+gzip, enforced by <code>npm run size-check</code> in CI. Raised from 40 KB by SRD 013 (NFR-01) because content runs from local disk; the ceiling remains to catch an accidentally bundled dependency.</li>
 <li><strong>Assets:</strong> No external CSS or fonts.</li>
 <li><strong>Release artifacts:</strong> <code>release.yml</code> runs on a <code>v*</code> tag and attaches the built bundle to a GitHub Release (see <code>docs/RELEASE.md</code>). There is no CHANGELOG file; release notes are generated from commits.</li>
-<li><strong>Version stamp:</strong> <code>VERSION</code> is injected from <code>package.json</code> at build time (<code>__APP_VERSION__</code>), alongside <code>BUILD_ID</code> (a fingerprint of the source, not a date, so builds are reproducible), and both are shown by <code>&lt;qd-build-info&gt;</code>.</li>
+<li><strong>Version stamp:</strong> <code>VERSION</code> is injected from <code>package.json</code> at build time (<code>__APP_VERSION__</code>), alongside <code>BUILD_ID</code> (the first 8 hex digits of a SHA-256 over the finished bundle, not a date, so builds are reproducible and a change that leaves the bundle alone leaves the id alone), and both are shown by <code>&lt;qd-build-info&gt;</code>.</li>
 </ul>
 <h2 id="5-build-strategy">5. Build Strategy</h2>
 <ul>
-<li><strong>Tooling:</strong> Vite (library mode) + Rollup; TypeScript 5; <code>vite-plugin-dts</code> for typings.</li>
-<li><strong>Build‑time defines:</strong> <code>__BUILD_ID__</code>, <code>__APP_VERSION__</code>, <code>__ENCRYPT_STORAGE__</code> (from the <code>ENCRYPT_STORAGE</code> env var).</li>
-<li><strong>CI (<code>.github/workflows/ci.yml</code>):</strong> lint + format; unit and integration tests with coverage thresholds (a ratchet, raised as tests are added); test‑gap ratchet (<code>scripts/check-test-gaps.js --max-gaps N</code>); build + bundle size; Playwright E2E in default and encrypted modes; Storybook build.</li>
+<li><strong>Tooling:</strong> Vite (library mode) + Rollup; TypeScript 5.</li>
+<li><strong>Build‑time defines:</strong> <code>__BUILD_ID__</code>, <code>__APP_VERSION__</code>.</li>
+<li><strong>CI (<code>.github/workflows/ci.yml</code>):</strong> lint + format; unit and integration tests with coverage thresholds (a ratchet, raised as tests are added); build + bundle size; Playwright E2E.</li>
 </ul>
 <h2 id="6-integration-with-dita--oxygen">6. Integration with DITA / Oxygen</h2>
 <ul>
@@ -78,8 +78,8 @@ resolve. Where something was designed but not built, this document says so.</p>
 <h2 id="7-data-and-session-model">7. Data and Session Model</h2>
 <ul>
 <li><strong>Record key:</strong> <code>qd/{release}/u{serviceId}</code> (<code>src/services/storage/adapter-utils.ts</code>).</li>
-<li><strong>Object stores:</strong> <code>students</code> (no indexes since v4), <code>auditLog</code>; <code>DB_VERSION = 5</code> (<code>src/services/storage/idb-connection.ts</code>). Missing stores trigger a delete‑and‑recreate recovery. v5 dropped the <code>backups</code> store, which nothing ever wrote: a copy in the same database is lost with it, so backup is to be a file the instructor saves to disk.</li>
-<li><strong>Schema:</strong> <code>SCHEMA_VERSION = 2</code>; v1 records are migrated lazily on read (<code>migration.ts</code>).</li>
+<li><strong>Object store:</strong> <code>students</code>, with no indexes (reads scan it); <code>DB_VERSION = 6</code> (<code>src/services/storage/idb-connection.ts</code>). An upgrade drops anything else an earlier version created (the <code>backups</code> and <code>auditLog</code> stores, which nothing read). A missing store triggers a delete‑and‑recreate recovery. Backup is a file the instructor saves to disk.</li>
+<li><strong>Schema:</strong> <code>SCHEMA_VERSION = 3</code>. There is no migration of older records: the system is not yet in use.</li>
 <li><strong>Page object:</strong> <code>answers[]</code>, <code>firstAttempted</code>, <code>lastAttempted</code>, <code>state</code>, optional <code>analysis{tableId, cells, firstEdited, lastEdited}</code> (<code>src/types/contracts.ts</code>).</li>
 <li><strong>Persistence:</strong> Atomic read‑modify‑write per save through <code>StorageService</code> → <code>IndexedDBStorageAdapter</code>.</li>
 <li><strong>Session (<code>sessionStorage</code>):</strong> <code>qd/session</code> (active user), <code>qd/state</code> (R/A/G cache), <code>qd/instructor</code> (unlock flag), <code>qd:pin-attempts:*</code> (PIN rate limiting).</li>
@@ -91,7 +91,7 @@ resolve. Where something was designed but not built, this document says so.</p>
 <li><strong>Instructor unlock:</strong> Password hashed client‑side (SHA‑256, truncated to 12 hex chars) and compared with <code>#qd-instructor-hash</code>. Two UI paths (the login‑modal and the toolbar button) share <code>src/services/auth/instructor-auth.ts</code>.</li>
 <li><strong>Student PIN:</strong> 4‑digit PIN hashed with Web Crypto; 3 failed attempts → 30 s lockout.</li>
 <li><strong>Answer hiding:</strong> On load the Answer column text is deleted from the DOM and the Detail column (options, tolerances) is stripped and held in memory; both are restored only on the instructor reveal path.</li>
-<li><strong>Storage obfuscation:</strong> Optional, build‑time (<code>ENCRYPT_STORAGE=true</code>). XOR + base64 keyed by the release string only. This is obfuscation, not encryption; it deters casual DevTools inspection and nothing more.</li>
+<li><strong>Stored data:</strong> Records are stored as JSON in every build; each quiz answer is encoded (<code>qs1:</code>, a letter substitution keyed in the script). This is obfuscation, not encryption; it stops answers being read at a glance in DevTools and nothing more.</li>
 <li><strong>Data residency:</strong> All data stays in the browser profile.</li>
 <li><strong>PII:</strong> Name and service ID only.</li>
 </ul>
@@ -125,8 +125,8 @@ resolve. Where something was designed but not built, this document says so.</p>
 <ul>
 <li><strong>Unit (Vitest, jsdom, fake‑indexeddb):</strong> parsers, state calculation, services, components, init layer. <code>tests/unit/</code>.</li>
 <li><strong>Integration (Vitest, separate config):</strong> DOM upgrade flows, storage round‑trips, instructor reveal. <code>tests/integration/</code>.</li>
-<li><strong>E2E (Playwright, Chromium):</strong> Drives the committed DITA output under <code>dita-demo/</code> over <code>file://</code>; Storybook is started as the Playwright web server. Runs in default and <code>ENCRYPT_STORAGE=true</code> modes. <code>tests/e2e/</code>.</li>
-<li><strong>Visual regression:</strong> none. Chromatic was removed in September 2026 when the account lapsed; CI proves every story still compiles (<code>npm run build-storybook</code>) but nothing compares rendered output. Playwright screenshot assertions are the obvious replacement if visual coverage is wanted again.</li>
+<li><strong>E2E (Playwright, Chromium):</strong> Drives the committed DITA output under <code>dita-demo/</code> over <code>file://</code>, with no web server. <code>tests/e2e/</code>.</li>
+<li><strong>Visual regression:</strong> none. Chromatic was removed in September 2026 when the account lapsed; nothing compares rendered output. Playwright screenshot assertions are the obvious replacement if visual coverage is wanted again.</li>
 <li><strong>Coverage:</strong> Thresholds in the two Vitest configs are enforced in CI and raised as coverage improves.</li>
 </ul>
 <h2 id="14-browser-and-platform-support">14. Browser and Platform Support</h2>
@@ -148,14 +148,14 @@ resolve. Where something was designed but not built, this document says so.</p>
 </ul>
 <h2 id="17-feature-flags">17. Feature Flags</h2>
 <ul>
-<li><strong>Build‑time only:</strong> <code>ENCRYPT_STORAGE</code> (<code>src/config/feature-flags.ts</code>). There are no runtime flags; the <code>data-qd-*</code> mechanism in the original design was not implemented.</li>
+<li><strong>None.</strong> There are no build or runtime feature flags; the <code>data-qd-*</code> mechanism in the original design was not implemented.</li>
 </ul>
 <h2 id="18-instructor-operations">18. Instructor Operations</h2>
 <ul>
 <li><strong>Unlock:</strong> Via the &quot;Instructor&quot; button in <code>qd-login</code> (password modal) or the <code>qd-instructor</code> toolbar; both verify against <code>#qd-instructor-hash</code>. Unlock is session‑scoped (<code>qd/instructor</code>).</li>
 <li><strong>Reveal answers:</strong> <code>src/enhancers/instructor-answer-reveal.ts</code> restores the Answer and Detail columns from in‑memory data. This is the only place correct answers are re‑injected into the DOM.</li>
 <li><strong>Per‑student views:</strong> Toggle overlays on the current page for quiz answers and analysis cell entries (<code>quiz-instructor-overlay.ts</code>, <code>analysis-instructor-overlay.ts</code>).</li>
-<li><strong>Scores / export:</strong> <code>qd-scores-modal</code> and CSV export (<code>qd-instructor-export</code>) read decoded records via <code>getStudentsByRelease()</code>, so they work with obfuscation on.</li>
+<li><strong>Scores / export:</strong> <code>qd-scores-modal</code> and CSV export (<code>qd-instructor-export</code>) read decoded records via <code>getStudentsByRelease()</code>, which decodes the stored answers.</li>
 <li><strong>Erase all data:</strong> Requires typing <code>DELETE ALL DATA</code>; clears the three IndexedDB stores and all <code>qd/*</code> and <code>qd:*</code> <code>sessionStorage</code> keys, then emits <code>qd:data-cleared</code>. There is no automatic CSV‑export prompt before erasing; export is a separate button.</li>
 </ul>
 <h2 id="19-extensibility">19. Extensibility</h2>
@@ -165,11 +165,11 @@ resolve. Where something was designed but not built, this document says so.</p>
 <li>Quiz/analysis activity: <code>qd:answer-saved</code>, <code>qd:state-changed</code>, <code>qd:analysis-saved</code></li>
 <li>Cache/UI coordination (emitted by <code>EventCoordinator</code>): <code>qd:cache-rebuild</code>, <code>qd:cache-update</code>, <code>qd:cache-clear</code>, <code>qd:badge-update</code></li>
 <li>Instructor: <code>qd:instructor-show-answers</code>, <code>qd:instructor-hide-answers</code>, <code>qd:data-cleared</code></li>
-<li>Component‑local (bubble from the element): <code>qd:pin-created</code>, <code>qd:pin-verified</code>, <code>qd:pin-reset</code>, <code>qd:lockout-expired</code>, <code>qd:help-open</code>, <code>qd:modal-close</code>, <code>qd:confirm</code>, <code>qd:cancel</code>, <code>qd:password-submit</code>, <code>qd:migration-complete</code>, <code>qd:migration-cancel</code></li>
+<li>Component‑local (bubble from the element): <code>qd:pin-created</code>, <code>qd:pin-verified</code>, <code>qd:pin-reset</code>, <code>qd:lockout-expired</code>, <code>qd:help-open</code>, <code>qd:modal-close</code>, <code>qd:confirm</code>, <code>qd:cancel</code>, <code>qd:password-submit</code></li>
 <li>Declared but never dispatched: <code>qd:session-expired</code>, <code>qd:storage-error</code>.</li>
 </ul>
 </li>
-<li><strong>Public API (<code>window.SonarQuiz</code>, the IIFE namespace of <code>src/index.ts</code>):</strong> <code>bootstrap(config)</code>, <code>cleanup()</code>, <code>isInitialized()</code>, <code>injectComponents()</code>, the enhancer functions, parsers, <code>migrateObfuscation()</code>, <code>setDebugMode()</code>, <code>VERSION</code>, <code>BUILD_ID</code>, and the contract types. There is no <code>init()</code>; <code>bootstrap()</code> is guarded and is a no‑op if already initialised.</li>
+<li><strong><code>window.SonarQuiz</code></strong> (the IIFE namespace of <code>src/index.ts</code>): <code>setDebugMode()</code>, <code>VERSION</code> and <code>BUILD_ID</code>, for the DevTools console. The script initialises itself; there is no integration API.</li>
 <li><strong>Add‑ons:</strong> New UI islands can be added as Lit elements without touching the upgrade logic.</li>
 </ul>
 <h2 id="20-risks-and-mitigations">20. Risks and Mitigations</h2>
@@ -186,7 +186,7 @@ resolve. Where something was designed but not built, this document says so.</p>
 <li>Enhancements are idempotent on re‑init (<code>bootstrap()</code> guard; per‑table <code>WeakMap</code> metadata).</li>
 <li>IndexedDB writes are atomic; the session cache reflects saved state.</li>
 <li>Instructor unlock, reveal and erase‑all work without leaving stale UI or stale data.</li>
-<li>Unit, integration and both E2E modes pass in CI; Storybook builds.</li>
+<li>Unit, integration and E2E pass in CI.</li>
 </ul>
 
 <footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/Technical_Design.md"><code>Technical_Design.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>

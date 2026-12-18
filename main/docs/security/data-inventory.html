@@ -37,10 +37,6 @@ nothing over a network.</p>
 <td>Readable as written, in the browser&#39;s developer tools</td>
 </tr>
 <tr>
-<td>Obfuscated (<code>OBF:</code>)</td>
-<td>The whole record XOR-ed with a key derived from the publication title, then base64. Applied to student records in release builds, which include the script shipped in the Oxygen template. Anyone with the page and the script can reverse it.</td>
-</tr>
-<tr>
 <td>Encoded (<code>qs1:</code>)</td>
 <td>Each stored quiz answer, letter-substituted with a key fixed in the script. Applied in every build. Reversible by anyone who reads the script.</td>
 </tr>
@@ -66,7 +62,7 @@ publication title.</p>
 <td><code>students</code></td>
 <td>One record per student per publication</td>
 <td>Name, service ID, release, totals answered and correct, last-updated time</td>
-<td>Obfuscated in release builds, plain otherwise</td>
+<td>Plain</td>
 </tr>
 <tr>
 <td></td>
@@ -84,13 +80,7 @@ publication title.</p>
 <td></td>
 <td>PIN</td>
 <td>Verifier, salt, iteration count, algorithm name</td>
-<td>PBKDF2 verifier. Records from before October 2026 may hold an unsalted SHA-256 hash until the student next logs in</td>
-</tr>
-<tr>
-<td><code>auditLog</code></td>
-<td>One entry per instructor PIN reset</td>
-<td>Event id, service ID, who reset it (always &quot;instructor&quot;), time, release</td>
-<td>Always plain</td>
+<td>PBKDF2 verifier</td>
 </tr>
 </tbody></table>
 <h2 id="sessionstorage">sessionStorage</h2>
@@ -211,12 +201,12 @@ publication title.</p>
 </tr>
 <tr>
 <td>Instructor Reset PIN</td>
-<td>That student&#39;s PIN verifier. Writes an <code>auditLog</code> entry</td>
+<td>That student&#39;s PIN verifier</td>
 <td>The student&#39;s answers</td>
 </tr>
 <tr>
 <td>Instructor Erase All Data</td>
-<td>Every record in both stores, and every <code>qd/</code> and <code>qd:</code> session key in that tab</td>
+<td>Every stored record, and every <code>qd/</code> and <code>qd:</code> session key in that tab</td>
 <td>The empty database itself, session keys in other open tabs, and any exported CSV or backup file</td>
 </tr>
 <tr>

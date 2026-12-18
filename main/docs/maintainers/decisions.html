@@ -94,6 +94,26 @@ that a later maintainer could otherwise undo by accident.</p>
 <td>The system is not yet in use on the target network, so no real data exists in the old format.</td>
 <td>PR #106</td>
 </tr>
+<tr>
+<td>One storage format in every build: records as JSON, answers encoded (<code>qs1:</code>). The whole-record obfuscation build flag, its migration dialog, the v1 PIN migration and the unsalted PIN upgrade are removed.</td>
+<td>The obfuscation key was on every page, so it stopped no one with DevTools open, while it doubled the builds and E2E runs and made the shipped build differ from the tested one. No record in the older forms exists. Names and scores were already meant to be readable.</td>
+<td>PR #119, <a href="../security/controls.html#6-stored-data">security controls §6</a></td>
+</tr>
+<tr>
+<td>Every change to a stored record is one read-modify-write transaction.</td>
+<td>Separate load and save steps let two saves in flight overwrite each other, losing a student&#39;s answer.</td>
+<td>PR #119</td>
+</tr>
+<tr>
+<td>The PIN-reset audit log is dropped (DB version 6).</td>
+<td>Nothing ever read it, and Erase All Data cleared it with everything else, so it recorded nothing anyone could use.</td>
+<td>PR #119</td>
+</tr>
+<tr>
+<td>Storybook is removed. End-to-end tests run against the published demo over <code>file://</code>, with the browser&#39;s default security.</td>
+<td>Only one spec used it, as a web server. Testing the real publish under real browser settings is the closer check.</td>
+<td>PR #119</td>
+</tr>
 </tbody></table>
 <h2 id="october-2026-srd-013-classroom-hardening">October 2026 (SRD 013, classroom hardening)</h2>
 <table>
@@ -135,7 +155,7 @@ that a later maintainer could otherwise undo by accident.</p>
 <td>SRD 013 Q3, SEC-03, SEC-04</td>
 </tr>
 <tr>
-<td>Release builds obfuscate stored records.</td>
+<td>Release builds obfuscate stored records. Reversed December 2026: see above.</td>
 <td>A student opening DevTools should not see names and answers at a glance.</td>
 <td>SRD 013 SEC-08</td>
 </tr>
@@ -162,7 +182,7 @@ that a later maintainer could otherwise undo by accident.</p>
 <tr>
 <td>Stored-data protection is called obfuscation everywhere a person reads it.</td>
 <td>The key is derived from the publication title, which is on every page. Calling it encryption misleads reviewers.</td>
-<td><a href="../security/controls.html#6-stored-data-obfuscation">Security controls §6</a></td>
+<td><a href="../security/controls.html#6-stored-data">Security controls §6</a></td>
 </tr>
 <tr>
 <td>Login reveals whether a service ID already has an account.</td>
@@ -182,7 +202,7 @@ that a later maintainer could otherwise undo by accident.</p>
 <tbody><tr>
 <td>Offline-first: everything runs from <code>file://</code> with no network.</td>
 <td>The target network is air-gapped.</td>
-<td>Constitution I in <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/CLAUDE.md"><code>CLAUDE.md</code></a></td>
+<td>Constitution I in <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/.specify/memory/constitution.md"><code>.specify/memory/constitution.md</code></a></td>
 </tr>
 <tr>
 <td>Progressive enhancement of unmodified DITA output.</td>
