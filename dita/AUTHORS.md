@@ -43,7 +43,7 @@ a question. If the quiz works, your setup is good.
 | `qd-answer-key` | 13 **different** capital letters, for example `RJWTQZBNMEXCA`. New for each publication. |
 | `qd-instructor-hash` | Open `generate-password-hash.html` in a browser, type the instructor password, copy the result. |
 | `qd-db-name` | Name for the browser's data store, for example `BrowserTestDB`. **Required.** |
-| `qd-question-total` | The number of quiz questions in the publication. The template is meant to count them, but in Oxygen 2026 the count currently comes out empty, so set it. Without it students see no "of N" and never get a green progress dot. |
+| `qd-question-total` | Leave empty: the template counts the questions. If the published panel shows no "of N" (step 5), set the number of quiz questions here and publish again. Without a total, students never get a green progress dot. |
 | `qd-status-container`, `qd-title-selector` | Leave empty. |
 
 Optional banner: `webhelp.show.protection` (`yes`), `webhelp.protection.text` and

@@ -22,10 +22,9 @@ releases.
 
 - **Keeping the public defaults.** The zip ships answer key `KXMQBRTLHZWDP` and instructor
   password `pwd`. Both are public. Set a new key and a new password hash for every publication.
-- **No "of N" in the progress panel.** The template is meant to count the quiz questions. In
-  Oxygen 2026 the count currently comes out empty. Until that is fixed, set the
-  `qd-question-total` parameter to the number of quiz questions in the publication. Without it,
-  students never see a green progress dot.
+- **No "of N" in the progress panel.** The template counts the quiz questions during the
+  publish. If a publication shows no total, set the `qd-question-total` parameter to the number of
+  quiz questions and publish again. Without a total, students never see a green progress dot.
 - **The build stops on an answer.** A quiz answer may hold only digits, a minus or plus sign and
   a decimal point. For multiple choice, the answer is the option's number, not its text.
 - **A table is not interactive.** Check the output class (`qd-quiz` or `qd-analysis`), that a
