@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data inventory · BrowserTest system documentation</title>
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
+<div class="layout">
+<nav class="site-nav" aria-label="Documentation">
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/technical-design.html">Technical design</a></li><li><a href="../maintainers/architecture-flows.html">Architecture flows</a></li><li><a href="../maintainers/contracts.html">Data contracts</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li><li><a href="../authors/user-guide.html">Student and instructor guide</a></li></ul>
+<h2>Security reviewers</h2><ul><li><a href="index.html">Reviewer summary</a></li><li><a href="data-inventory.html" aria-current="page">Data inventory</a></li><li><a href="controls.html">Security controls in detail</a></li><li><a href="assurance.html">Assurance evidence</a></li></ul>
+</nav>
+<main>
+<p class="section-label">Security reviewers</p>
+<h1 id="data-inventory">Data inventory</h1>
+<p>Every item of data BrowserTest stores or writes, where it lives, in what form, and how it goes
+away. Checked against <code>src/types/contracts.ts</code>, <code>src/services/storage/</code> and
+<code>src/utils/storage-helpers.ts</code> on 18 December 2026.</p>
+<p>Nothing is stored anywhere except the browser profile on the classroom machine and, if the
+instructor exports or saves a backup, a CSV or backup file. The script uses no cookies and no <code>localStorage</code>, and sends
+nothing over a network.</p>
+<h2 id="forms-of-storage">Forms of storage</h2>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Plain</td>
+<td>Readable as written, in the browser&#39;s developer tools</td>
+</tr>
+<tr>
+<td>Encoded (<code>qs1:</code>)</td>
+<td>Each stored quiz answer, letter-substituted with a key fixed in the script. Applied in every build. Reversible by anyone who reads the script.</td>
+</tr>
+<tr>
+<td>PBKDF2 verifier</td>
+<td>A one-way hash: PBKDF2-SHA-256, 16-byte random salt, 600,000 iterations. The PIN cannot be read back, only guessed.</td>
+</tr>
+</tbody></table>
+<h2 id="indexeddb">IndexedDB</h2>
+<p>Database name: the publication&#39;s <code>qd-db-name</code> parameter. One database can hold several
+publications, kept apart by the key <code>qd/{release}/u{serviceId}</code>, where the release is the
+publication title.</p>
+<table>
+<thead>
+<tr>
+<th>Store</th>
+<th>Item</th>
+<th>Holds</th>
+<th>Form</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>students</code></td>
+<td>One record per student per publication</td>
+<td>Name, service ID, release, totals answered and correct, last-updated time</td>
+<td>Plain</td>
+</tr>
+<tr>
+<td></td>
+<td>Quiz answers, per page</td>
+<td>The answer given, whether it was right, time, number of attempts, whether the first was right</td>
+<td>The answer is also encoded (<code>qs1:</code>). The rest as the record</td>
+</tr>
+<tr>
+<td></td>
+<td>Analysis-table entries, per page</td>
+<td>The text the student typed in each cell, row labels, first and last edit times</td>
+<td>As the record. Not separately encoded</td>
+</tr>
+<tr>
+<td></td>
+<td>PIN</td>
+<td>Verifier, salt, iteration count, algorithm name</td>
+<td>PBKDF2 verifier</td>
+</tr>
+</tbody></table>
+<h2 id="sessionstorage">sessionStorage</h2>
+<p>Per browser tab. It is removed when the tab closes.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Holds</th>
+<th>Form</th>
+<th>Removed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>qd/session</code></td>
+<td>The logged-in user: service ID, name, release, login time, last activity, expiry</td>
+<td>Plain</td>
+<td>Logout, 10-minute idle timeout, tab close</td>
+</tr>
+<tr>
+<td><code>qd/state</code></td>
+<td>The logged-in student&#39;s own answers and right/wrong flags, as a progress cache</td>
+<td>Plain, by decision</td>
+<td>Logout, timeout, tab close</td>
+</tr>
+<tr>
+<td><code>qd/instructor</code></td>
+<td><strong>The instructor password as typed</strong>, re-checked on every page load</td>
+<td>Plain</td>
+<td>Logout, timeout, tab close</td>
+</tr>
+<tr>
+<td><code>qd/instructor/showAnswers</code></td>
+<td>Whether &quot;Show current answers&quot; is on</td>
+<td>Plain</td>
+<td>Logout, tab close</td>
+</tr>
+<tr>
+<td><code>qd:pin-attempts:{serviceId}</code></td>
+<td>Failed PIN attempts and lockout time</td>
+<td>Plain</td>
+<td>Successful login, Erase All Data, tab close</td>
+</tr>
+<tr>
+<td><code>qd:session-expired</code></td>
+<td>A flag so the login form can explain a timeout</td>
+<td>Plain</td>
+<td>Read once by the login form</td>
+</tr>
+</tbody></table>
+<h2 id="outside-the-browser">Outside the browser</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Holds</th>
+<th>Form</th>
+<th>Removed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CSV export, <code>quiz-data-&lt;timestamp&gt;.csv</code></td>
+<td>Every student&#39;s name, service ID, answers, results, attempts, times, and analysis text</td>
+<td>Plain text, decoded</td>
+<td>Only by whoever holds the file. It is saved to the instructor&#39;s downloads folder and is then outside the system&#39;s control</td>
+</tr>
+<tr>
+<td>Backup file, <code>browsertest-backup-&lt;release&gt;-&lt;timestamp&gt;.json</code></td>
+<td>Every student record for the publication, <strong>decoded, with PIN verifiers</strong>, so a restore lets students log in again</td>
+<td>Plain JSON. PIN verifiers stay PBKDF2, but a 4-digit PIN can be found from them offline</td>
+<td>Only by whoever holds the file. Restore needs the instructor password and never overwrites a newer record</td>
+</tr>
+</tbody></table>
+<h2 id="in-the-published-pages">In the published pages</h2>
+<p>Not stored data, but visible to anyone with the files:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Form</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Correct answers and numeric tolerances</td>
+<td>Encoded (<code>qd1:</code>) with the publication&#39;s answer key</td>
+</tr>
+<tr>
+<td>The answer key, <code>#qd-answer-key</code></td>
+<td>Plain, in every page</td>
+</tr>
+<tr>
+<td>The instructor password hash, <code>#qd-instructor-hash</code></td>
+<td>Plain, in every page: 12 hex characters (48 bits) by default, or the full 64</td>
+</tr>
+<tr>
+<td>Multiple-choice options</td>
+<td>Plain. Students see them anyway</td>
+</tr>
+</tbody></table>
+<h2 id="removal">Removal</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Removes</th>
+<th>Leaves</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Logout</td>
+<td>The session keys above</td>
+<td>Stored records</td>
+</tr>
+<tr>
+<td>Idle timeout (10 minutes)</td>
+<td>As logout</td>
+<td>Stored records</td>
+</tr>
+<tr>
+<td>Instructor Reset PIN</td>
+<td>That student&#39;s PIN verifier</td>
+<td>The student&#39;s answers</td>
+</tr>
+<tr>
+<td>Instructor Erase All Data</td>
+<td>Every stored record, and every <code>qd/</code> and <code>qd:</code> session key in that tab</td>
+<td>The empty database itself, session keys in other open tabs, and any exported CSV or backup file</td>
+</tr>
+<tr>
+<td>Clearing the browser&#39;s site data</td>
+<td>Everything for that origin</td>
+<td>Exported CSVs and backup files</td>
+</tr>
+</tbody></table>
+<p>There is no retention limit. Records stay until an instructor erases them or the browser&#39;s data
+is cleared. There is no way to delete one student&#39;s records alone. An instructor can save the class to a backup
+file and restore it later; the file is as sensitive as the database.</p>
+
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/system/security/data-inventory.md"><code>docs/system/security/data-inventory.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+</main>
+</div>
+</body>
+</html>

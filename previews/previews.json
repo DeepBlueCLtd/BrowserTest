@@ -588,5 +588,16 @@
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/120",
     "state": "open",
     "updated": "2026-12-18T18:00:09.379Z"
+  },
+  "125": {
+    "number": 125,
+    "published": "2026-12-18T19:58:02.587Z",
+    "title": "Stop the publish when an MCQ answer is out of range",
+    "author": "IanMayo",
+    "branch": "claude/mcq-answer-range-check",
+    "sha": "542d745e67c922d26bfa2b5c16bab651a48f4902",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/125",
+    "state": "open",
+    "updated": "2026-12-18T19:58:02.587Z"
   }
 }
