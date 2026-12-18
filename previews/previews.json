@@ -84,14 +84,14 @@
   },
   "113": {
     "number": 113,
-    "published": "2026-12-18T13:31:00.100Z",
+    "published": "2026-12-18T13:37:19.028Z",
     "title": "Keep one published sample, published straight from Oxygen",
     "author": "IanMayo",
     "branch": "claude/project-thread-sq6zga",
-    "sha": "29cb08d6ea969786727a19e202470780c58a79ad",
+    "sha": "c24e7f505fe010975168a56d0a886c0a3c24cb52",
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/113",
     "state": "open",
-    "updated": "2026-12-18T13:31:00.100Z"
+    "updated": "2026-12-18T13:37:19.028Z"
   },
   "114": {
     "number": 114,
