@@ -196,6 +196,23 @@ async function main() {
     quiz: page.locator('table.qd-quiz'),
   });
 
+  // A gram page: the GramFrame viewer, with one cross-cursor marker placed
+  await open(page, 'Pages/gram-1.html');
+  const gram = page.locator('.gram-frame-container').first();
+  await gram.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.locator('.gram-frame-mode-btn', { hasText: 'Cross Cursor' }).click();
+  const svg = gram.locator('svg.gram-frame-svg');
+  const svgBox = await svg.boundingBox();
+  if (!svgBox) throw new Error('Gram SVG not visible');
+  await page.mouse.click(svgBox.x + svgBox.width * 0.45, svgBox.y + svgBox.height * 0.35);
+  await page.waitForTimeout(400);
+  await shot(page, '21-gram', {
+    modes: gram.locator('.gram-frame-mode-btn').first().locator('..'),
+    readout: gram.locator('.gram-frame-led-value').first(),
+    gram: svg,
+    markers: gram.locator('.gram-frame-table-container').first(),
+  });
+
   await open(page, 'page-index.html');
   await shot(page, '08-badges', {
     amber: page.locator('a.quizPageBtn[href*="quiz-mcq"]'),
