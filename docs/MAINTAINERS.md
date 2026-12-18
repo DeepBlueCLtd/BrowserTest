@@ -33,7 +33,7 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 | `tests/unit`, `tests/integration`, `tests/e2e` | Vitest, Vitest (separate config), Playwright | E2E drives `dita-demo/` pages over `file://` |
 | `dita/` | Oxygen template + XSL that injects the config spans | `customHeader.xsl` is the real config source in production |
 | `dita-demo/` | Committed DITA output used by E2E and PR previews | The Oxygen scenario publishes straight into it; commit the result |
-| `scripts/` | Bundle size check, test-gap check, E2E gap report | All wired into CI or `npm run` |
+| `scripts/` | Bundle size, template-script, answer-leak and stale-page checks; docs site; template zip; walkthrough capture | All wired into CI or `npm run` |
 | `specs/` | Feature folders 000–012 | The implementation history; 003/004 have a `STATUS.md` explaining their missing plan/tasks |
 | `docs/history/` | Archived documents | Not maintained; paths inside are stale |
 
@@ -53,18 +53,16 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 | Lint / format | `npm run lint`, `npm run format:check` | CI |
 | Unit + coverage | `npm run test:coverage:unit` | CI enforces thresholds in `vitest.config.ts` |
 | Integration + coverage | `npm run test:coverage:integration` | CI enforces thresholds in `vitest.integration.config.ts` |
-| Untested-file ratchet | `npm run test:gaps -- --max-gaps N` | CI (`N` set in `ci.yml`) |
 | Bundle size | `npm run build && npm run size-check` | CI, 100 KB gzip on the IIFE (raised from 40 KB by SRD 013) |
 | Accessibility | `tests/e2e/accessibility.spec.ts` (axe-core, WCAG 2.1 A/AA) | CI, part of E2E |
 | Oxygen template zip | `npm run package:template` | CI artifact on every PR; attached to each release. Content authors cannot run npm, so this zip (project file, sample, template with the committed script, `dita/AUTHORS.md` as its README) is how they publish (`dita/README.md`) |
-| Demo output without Oxygen | `npm run protect-dita-demo` | Manual: applies the template's answer encoding, question total and search removal to `dita-demo/` (`dita/README.md`) |
 | Published output | `npm run check:answer-leak -- dita-demo`, `npm run check:stale-pages -- dita-demo` | CI: plaintext answers, and pages left over from an earlier publish |
 | E2E | `npm run test:e2e` | CI |
 | Walkthrough slides | `npm run build:dita && npm run walkthrough:capture` | Manual: re-captures the screenshots in `docs/walkthrough/img/`. Pages and PR previews publish `docs/walkthrough/` at `/main/walkthrough/` and `/previews/pr-<n>/walkthrough/` |
 | System documentation | `npm run docs:site` | CI: assembles the site in `_site/` (demo, walkthrough, `docs/`) and fails on a broken or unreachable docs page. Pages are Markdown listed in `docs/system/site.json`; existing documents are published in place, not copied. Served at `/main/docs/` and `/previews/pr-<n>/docs/` |
 | Release | Tag `vX.Y.Z` on `main` | `release.yml` builds and publishes; see `docs/RELEASE.md`. Last release: `v0.2.0`, 2025-11-29. Bump `package.json` first — `VERSION` in the bundle is injected from it. |
 
-**Raising the ratchets.** The coverage thresholds and `--max-gaps` value are set to the measured
+**Raising the ratchets.** The coverage thresholds are set to the measured
 level. When you add tests, raise them in the same PR so the improvement is locked in.
 
 **E2E locally.** The specs open `dita-demo/` over `file://`; there is no web server to start.
@@ -91,7 +89,6 @@ differs from a fresh build, so commit it with any `src/` change.
 - **Sessions expire after 10 minutes idle** (shared machine). Expiry sets `qd:session-expired`, fires a `qd:session-expired` event, and the login form explains what happened.
 - **`needsMigration()` compares with `PIN_SCHEMA_VERSION` (2), not `SCHEMA_VERSION`.** Comparing with the current schema would send every PIN-bearing record back through PIN setup after a bump, letting the next person choose someone else's PIN.
 - **Coverage is per suite.** Unit and integration produce separate reports; there is no merged figure.
-- **`analyze:e2e-gaps` only scans `tests/e2e/workflows/`** and uses a hard-coded feature list. Treat its "100% covered" as a floor.
 - **Instructor password lockout.** Two wrong passwords are free; the third starts a 2/4/8/16/30 s backoff, reset by a correct password. Tests that retry immediately after a deliberate failure must account for this.
 - **`qd-confirm-dialog` renders its message with `unsafeHTML`.** Escape anything user-supplied with `escapeHtml()` before passing it in.
 - **The bundle ceiling is 100 KB gzip** (raised from 40 KB by SRD 013). It exists to catch an accidentally bundled dependency, not to ration features.
@@ -106,7 +103,7 @@ no runtime validation banner for authoring errors; no `qd:storage-error` event; 
 ## 7. Adding a feature
 
 1. Create `specs/0NN-name/` with `spec.md`, `plan.md`, `tasks.md` (the Spec Kit skills in `.claude/` generate these).
-2. Tests first (`CLAUDE.md` → TDD workflow). Put unit tests at `tests/unit/<same path as src>/<name>.test.ts` so the gap check finds them.
+2. Tests first (`CLAUDE.md` → TDD workflow). Put unit tests at `tests/unit/<same path as src>/<name>.test.ts`.
 3. Keep the IIFE under budget; run `npm run size-check` before pushing.
 4. If you add or rename a `qd:*` event, update `Technical_Design.md` §19 and `src/types/contracts.ts` together.
 5. Run the full definition-of-done list in `CLAUDE.md` before opening a PR.

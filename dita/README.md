@@ -102,9 +102,3 @@ project file are public defaults.
 Publish in Oxygen (above) and commit `dita-demo/`. No npm step: CI's E2E tests, the PR
 previews and the Pages deploy use it as committed. Oxygen does not empty the folder first, so
 when a topic is renamed or removed, delete its old page; the stale-page check in CI names it.
-
-Without Oxygen, `npm run protect-dita-demo` applies the template's protection to the existing
-`dita-demo/` output instead: it encodes answers and tolerances with the default key, adds the
-`#qd-answer-key` and `#qd-question-total` spans, removes search and its index, and turns off
-search autocomplete. It follows the template's rules (`scripts/protect-demo-output.js`), but it
-is a stand-in: a real Oxygen publish is still the check that the template works.

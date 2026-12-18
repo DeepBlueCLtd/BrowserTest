@@ -35,7 +35,7 @@
 ## 5. Build Strategy
 - **Tooling:** Vite (library mode) + Rollup; TypeScript 5.
 - **Build‑time defines:** `__BUILD_ID__`, `__APP_VERSION__`.
-- **CI (`.github/workflows/ci.yml`):** lint + format; unit and integration tests with coverage thresholds (a ratchet, raised as tests are added); test‑gap ratchet (`scripts/check-test-gaps.js --max-gaps N`); build + bundle size; Playwright E2E.
+- **CI (`.github/workflows/ci.yml`):** lint + format; unit and integration tests with coverage thresholds (a ratchet, raised as tests are added); build + bundle size; Playwright E2E.
 
 ## 6. Integration with DITA / Oxygen
 - **Include:** Single `<script defer src="sonar-quiz.iife.js">` in the Oxygen template footer.

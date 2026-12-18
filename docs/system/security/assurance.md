@@ -11,7 +11,6 @@ what nothing tests. Checked against `.github/workflows/` and `tests/` on 18 Dece
 |---|---|---|
 | Type check, lint, format | The code compiles under strict TypeScript and meets the style rules | `npm run typecheck`, `npm run lint`, `npm run format:check` |
 | Unit and integration tests, with coverage thresholds | Behaviour of each module, including every security control below. Coverage may not fall below the recorded level | `npm run test:coverage:unit`, `npm run test:coverage:integration` |
-| Untested-file ratchet | The number of source files with no test may not grow | `npm run test:gaps` |
 | Bundle size | The script stays under 100 KB gzip, which catches a dependency bundled by accident | `npm run size-check` |
 | Committed template script | The script authors publish with is byte-for-byte what the reviewed source builds | `npm run check:template-script` |
 | End-to-end tests | Student and instructor journeys in a real browser against the demo publication, opened from `file://` | `npm run test:e2e` |

@@ -26,7 +26,7 @@ against `specs/` and the merge history on 18 December 2026.
 | [003](../../../specs/003-instructor-mode-improvements/spec.md) | Instructor mode improvements | Answer timestamps, CSV metadata, the "show current answers" toggle, analysis entries for instructors | PRs #62, #72 | Done, built without `plan.md` (see its `STATUS.md`) |
 | [004](../../../specs/004-student-pin-auth/spec.md) | Student PIN authentication | 4-digit PIN per service ID, lockout, instructor PIN reset | PR #75 | Done, built without `plan.md`. PIN storage replaced by SRD 013 SEC-06 |
 | [005](../../../specs/005-code-reduction/spec.md) | Code reduction | Removed dead and duplicated code | PR #77 | Done |
-| [006](../../../specs/006-test-coverage-gaps/spec.md) | Test coverage gaps | Coverage reports, the untested-file ratchet, the E2E gap report | PR #80 | Done |
+| [006](../../../specs/006-test-coverage-gaps/spec.md) | Test coverage gaps | Coverage reports, the untested-file ratchet, the E2E gap report (the last two removed Dec 2026) | PR #80 | Done |
 | [007](../../../specs/007-lit-component-refactor/spec.md) | Lit component refactor | Split the instructor UI into testable Lit components | PR #81 | Done |
 | [008](../../../specs/008-user-guidance-popups/spec.md) | User guidance popups | Help popups on login, status and instructor panels | PR #84 | Done |
 | [009](../../../specs/009-encrypt-stored-data/spec.md) | Stored-data obfuscation | `OBF:` encoding of student records, with a migration dialog. Called "encrypt" in its title, but it is obfuscation | PR #86 | Removed December 2026 (PR #119): one storage format, answers encoded only |
