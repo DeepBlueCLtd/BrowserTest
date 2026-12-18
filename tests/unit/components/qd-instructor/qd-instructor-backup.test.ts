@@ -206,4 +206,169 @@ describe('qd-instructor-backup', () => {
     expect(dialog(element).open).toBe(false);
     expect(restoreMock).not.toHaveBeenCalled();
   });
+  describe('error and edge paths', () => {
+    function message(el: QdInstructorBackup): string {
+      return (dialog(el) as unknown as { message: string }).message;
+    }
+
+    it('refuses to save without an instructor session', async () => {
+      sessionStorage.clear();
+      element.students = [student('A1', '2026-12-01T10:00:00.000Z')];
+      await element.updateComplete;
+      button(element, 0).click();
+      await settle(element);
+      expect(getStudentsMock).not.toHaveBeenCalled();
+      expect(notice(element)).toBe('Log in as instructor again to save a backup.');
+    });
+
+    it('saves nothing when the records cannot be read', async () => {
+      getStudentsMock.mockRejectedValue(new Error('idb down'));
+      const create = vi.spyOn(URL, 'createObjectURL');
+      element.students = [student('A1', '2026-12-01T10:00:00.000Z')];
+      await element.updateComplete;
+      button(element, 0).click();
+      await settle(element);
+      expect(create).not.toHaveBeenCalled();
+      expect(notice(element)).toBe('The student records could not be read. No backup was saved.');
+    });
+
+    it('counts several students in the saved message', async () => {
+      getStudentsMock.mockResolvedValue([
+        student('A1', '2026-12-01T10:00:00.000Z'),
+        student('B2', '2026-12-01T10:00:00.000Z'),
+      ]);
+      vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+      vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+      element.students = [student('A1', '2026-12-01T10:00:00.000Z')];
+      await element.updateComplete;
+      button(element, 0).click();
+      await settle(element);
+      expect(notice(element)).toContain('Backup of 2 students saved');
+    });
+
+    it('opens the file picker from Restore backup, cleared each time', () => {
+      const input = element.shadowRoot?.querySelector('input[type="file"]') as HTMLInputElement;
+      const pick = vi.spyOn(input, 'click').mockImplementation(() => {});
+      button(element, 1).click();
+      expect(pick).toHaveBeenCalledTimes(1);
+      expect(input.value).toBe('');
+    });
+
+    it('reads the chosen file and asks for the password', async () => {
+      const input = element.shadowRoot?.querySelector('input[type="file"]') as HTMLInputElement;
+      const text = JSON.stringify(buildBackup(RELEASE, []));
+      Object.defineProperty(input, 'files', {
+        configurable: true,
+        value: [{ text: () => Promise.resolve(text) }],
+      });
+      input.dispatchEvent(new Event('change'));
+      await settle(element);
+      expect(dialog(element).open).toBe(true);
+    });
+
+    it('does nothing when the picker is closed without a file', async () => {
+      const input = element.shadowRoot?.querySelector('input[type="file"]') as HTMLInputElement;
+      Object.defineProperty(input, 'files', { configurable: true, value: [] });
+      input.dispatchEvent(new Event('change'));
+      await settle(element);
+      expect(dialog(element).open).toBe(false);
+      expect(notice(element)).toBe('');
+    });
+
+    it('refuses to read a backup without an instructor session', async () => {
+      sessionStorage.clear();
+      element.readBackup(JSON.stringify(buildBackup(RELEASE, [])));
+      await settle(element);
+      expect(dialog(element).open).toBe(false);
+      expect(notice(element)).toBe('Log in as instructor again to restore a backup.');
+    });
+
+    it('states when the backup was saved, and omits it when the file has no time', async () => {
+      element.readBackup(JSON.stringify(buildBackup(RELEASE, [])));
+      await settle(element);
+      expect(message(element)).toContain('Restore 0 students from this backup saved ');
+
+      const noTime: Record<string, unknown> = { ...buildBackup(RELEASE, []) };
+      delete noTime.savedAt;
+      element.readBackup(JSON.stringify(noTime));
+      await settle(element);
+      expect(message(element)).toContain('Restore 0 students from this backup?');
+    });
+
+    it('ignores a confirm with no backup waiting', async () => {
+      confirmWith(element, TEST_INSTRUCTOR_PASSWORD);
+      await settle(element);
+      expect(getStudentsMock).not.toHaveBeenCalled();
+      expect(notice(element)).toBe('');
+    });
+
+    it('restores several students and says nothing about kept ones', async () => {
+      getStudentsMock.mockResolvedValue([]);
+      element.readBackup(
+        JSON.stringify(
+          buildBackup(RELEASE, [
+            student('A1', '2026-12-05T10:00:00.000Z'),
+            student('B2', '2026-12-05T10:00:00.000Z'),
+          ]),
+        ),
+      );
+      await settle(element);
+      confirmWith(element, TEST_INSTRUCTOR_PASSWORD);
+      await settle(element);
+      expect(restoreMock).toHaveBeenCalledTimes(2);
+      expect(notice(element)).toBe('Restored 2 students.');
+    });
+
+    it('fires no event when every student in the browser is newer', async () => {
+      getStudentsMock.mockResolvedValue([
+        student('A1', '2026-12-10T10:00:00.000Z'),
+        student('B2', '2026-12-10T10:00:00.000Z'),
+      ]);
+      const restored = vi.fn();
+      element.addEventListener('qd:data-restored', restored);
+      element.readBackup(
+        JSON.stringify(
+          buildBackup(RELEASE, [
+            student('A1', '2026-12-05T10:00:00.000Z'),
+            student('B2', '2026-12-05T10:00:00.000Z'),
+          ]),
+        ),
+      );
+      await settle(element);
+      confirmWith(element, TEST_INSTRUCTOR_PASSWORD);
+      await settle(element);
+      expect(restoreMock).not.toHaveBeenCalled();
+      expect(restored).not.toHaveBeenCalled();
+      expect(notice(element)).toContain('Restored 0 students. 2 already had newer work');
+      expect(notice(element)).toContain('were left as they are.');
+    });
+
+    it('reports a storage failure during restore', async () => {
+      getStudentsMock.mockRejectedValue(new Error('idb down'));
+      element.readBackup(
+        JSON.stringify(buildBackup(RELEASE, [student('A1', '2026-12-05T10:00:00.000Z')])),
+      );
+      await settle(element);
+      confirmWith(element, TEST_INSTRUCTOR_PASSWORD);
+      await settle(element);
+      expect(notice(element)).toBe(
+        'The backup could not be restored. The browser data was not changed.',
+      );
+    });
+
+    it('clears the message after a few seconds', async () => {
+      vi.useFakeTimers();
+      try {
+        element.readBackup('not json');
+        await element.updateComplete;
+        expect(notice(element)).not.toBe('');
+        vi.advanceTimersByTime(5000);
+        await element.updateComplete;
+        expect(notice(element)).toBe('');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
 });
