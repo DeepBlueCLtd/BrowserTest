@@ -43,6 +43,16 @@ reviewed source builds. The build tools (npm packages, pinned in <code>package-l
 the classroom machine, but a compromised build tool could alter the script it builds.</p>
 <p>The assets, in order: the correct quiz answers, other students&#39; answers and names, and the
 instructor role, which unlocks both and can erase the class&#39;s data.</p>
+<h2 id="intended-use-practice-not-formal-assessment">Intended use: practice, not formal assessment</h2>
+<p>BrowserTest is a <strong>formative practice tool</strong>. It helps students check their understanding and
+helps instructors see who needs help. It is not designed for exams or for any assessment whose
+result counts. Two properties make that so, by design:</p>
+<ul>
+<li>The answers are on the student&#39;s machine, obfuscated with a key that is also on the page.</li>
+<li>Students may retry a question as many times as they like. The instructor sees each student&#39;s
+attempts and whether they were right first time, which is the honest measure of what they knew.</li>
+</ul>
+<p>A reviewer asked to accredit it for formal assessment should treat it as unsuitable.</p>
 <h2 id="the-central-limitation">The central limitation</h2>
 <p><strong>Every control is client-side.</strong> The student controls the machine, the browser and the files.
 Anyone willing to read the script, edit the HTML or use developer tools can get round any control
