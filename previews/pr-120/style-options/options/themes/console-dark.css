@@ -5,7 +5,7 @@
  * does), with its --wh-* colours and BrowserTest's --qd-* tokens set to the
  * GramFrame control-row palette, so the page, the quiz panels and the gram
  * tool read as one instrument. Then a few overrides for the hard-coded
- * colours in f13ldman.css. CSS only: no script rebuild.
+ * colours in f13ldman.css (dark-base.css). CSS only: no script rebuild.
  *
  * Contrast (WCAG AA, 4.5:1): body text #dcdce6 on #12131f is 13.9:1; muted
  * #a9aabb on #171926 is 7.7:1; button text #0d0e18 on the lightest button
@@ -74,101 +74,23 @@
   --qd-color-warning-tint: #33260f;
 }
 
-/* ---------- Page content ---------- */
-:root[data-wh-theme="dark"] body {
-  font-family: var(--qd-font-family);
-}
-
-/* Section rules: GramFrame accent instead of #448 */
-:root[data-wh-theme="dark"] .section {
-  border-top: 2px solid #433a71;
-  padding-top: 0.5em;
-}
-:root[data-wh-theme="dark"] .section > .sectiontitle {
-  color: #c9c2f0;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.85em;
-}
-
-/* Tables: hairlines, not black boxes */
-:root[data-wh-theme="dark"] table.simpletable,
-:root[data-wh-theme="dark"] table.table {
-  border-color: #3a3c4a !important;
-  background: #171926;
-  border-radius: 6px;
-}
-:root[data-wh-theme="dark"] .simpletable .stentry,
-:root[data-wh-theme="dark"] .table .entry {
-  border-color: #2a2d3a !important;
-  color: #dcdce6;
-}
-:root[data-wh-theme="dark"] .simpletable .sthead .stentry {
-  background: #1f2233;
-  color: #a9aabb;
-  font-size: 0.85em;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  text-align: left;
-}
-
-/* Analysis fields: a recessed input, not khaki */
-:root[data-wh-theme="dark"] td.interactive {
-  background-color: #0d0e18;
-  box-shadow: inset 0 0 0 1px #3a3c4a;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
-}
-:root[data-wh-theme="dark"] td.interactive:focus {
-  outline: 2px solid #aca2e5;
-  outline-offset: -2px;
-}
-
-/* Quiz answer controls */
-:root[data-wh-theme="dark"] .qd-quiz-interactive .qd-quiz-input {
-  background: #0d0e18;
-  color: #dcdce6;
-  border-color: #3a3c4a;
-}
-/* Numbers read like the gram tool's readouts */
-:root[data-wh-theme="dark"] .qd-quiz-interactive input.qd-quiz-input {
-  font-family: ui-monospace, Menlo, Consolas, monospace;
-}
-:root[data-wh-theme="dark"] .qd-quiz-interactive .qd-quiz-input:focus {
-  outline: 2px solid #aca2e5;
-  outline-offset: 1px;
-}
-
-/* Home page tiles */
-:root[data-wh-theme="dark"] .wh_tile {
-  background-color: #171926;
-  border: 1px solid #2a2d3a;
-  border-radius: 8px;
-}
-:root[data-wh-theme="dark"] .wh_tile:hover {
-  border-color: #7768c4;
-}
-
-/* Header: one dark bar, flush with the gram tool */
-:root[data-wh-theme="dark"] header.wh_header,
-:root[data-wh-theme="dark"] .wh_header {
-  background-color: #0d0e18;
-  border-bottom: 1px solid #2a2d3a;
-}
-
-/* Related links panel */
-:root[data-wh-theme="dark"] .related-links {
-  background: transparent;
-}
-
-/* f13ldman.css paints the floating related-links panel #EFEFFA */
-:root[data-wh-theme="dark"] .wh_related_links,
-:root[data-wh-theme="dark"] .rh_notes,
-:root[data-wh-theme="dark"] .relinfo,
-:root[data-wh-theme="dark"] .relref {
-  background-color: #171926;
-  border-left: 1px solid #2a2d3a;
-}
-:root[data-wh-theme="dark"] .wh_related_links .relinfo strong,
-:root[data-wh-theme="dark"] .related-links .linklist .relinfotitle {
-  color: #a9aabb;
+/* ---------- Palette for dark-base.css and question-cards.css ---------- */
+:root {
+  --sx-recess: #0d0e18;
+  --sx-surface: #171926;
+  --sx-surface-alt: #1f2233;
+  --sx-line: #2a2d3a;
+  --sx-border: #3a3c4a;
+  --sx-accent-dim: #433a71;
+  --sx-accent-hover: #7768c4;
+  --sx-accent: #aca2e5;
+  --sx-accent-text: #c9c2f0;
+  --sx-text: #dcdce6;
+  --sx-muted: #a9aabb;
+  --sx-ok: #8fe0b0;
+  --sx-mono: ui-monospace, Menlo, Consolas, monospace;
+  --sx-heading-font: inherit;
+  --sx-label-font: inherit;
+  --sx-badge-font: var(--sx-mono);
+  --sx-radius: 6px;
 }
