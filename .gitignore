@@ -148,3 +148,6 @@ test-results/
 dita/template/resources/sonar-quiz.iife.js.map
 dita-demo/oxygen-webhelp/template/resources/sonar-quiz.iife.js
 dita-demo/oxygen-webhelp/template/resources/sonar-quiz.iife.js.map
+
+# Assembled Pages site (scripts/assemble-site.sh)
+_site/

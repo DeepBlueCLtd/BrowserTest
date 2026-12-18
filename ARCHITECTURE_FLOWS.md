@@ -3,11 +3,11 @@
 This document captures the deep architectural patterns, event flows, and DOM manipulation strategies used in the Sonar Quiz System.
 
 ## Table of Contents
-1. [Event System Architecture](#event-system-architecture)
-2. [Login Process Flows](#login-process-flows)
-3. [DOM Class Identification Strategy](#dom-class-identification-strategy)
-4. [Data Flow Sequences](#data-flow-sequences)
-5. [Service Layer Interactions](#service-layer-interactions)
+1. [Event System Architecture](#1-event-system-architecture)
+2. [Login Process Flows](#2-login-process-flows)
+3. [DOM Class Identification Strategy](#3-dom-class-identification-strategy)
+4. [Data Flow Sequences](#4-data-flow-sequences)
+5. [Service Layer Interactions](#5-service-layer-interactions)
 
 ---
 

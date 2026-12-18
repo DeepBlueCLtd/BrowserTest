@@ -43,7 +43,7 @@ a question. If the quiz works, your setup is good.
 | `qd-answer-key` | 13 **different** capital letters, for example `RJWTQZBNMEXCA`. New for each publication. |
 | `qd-instructor-hash` | Open `generate-password-hash.html` in a browser, type the instructor password, copy the result. |
 | `qd-db-name` | Name for the browser's data store, for example `BrowserTestDB`. **Required.** |
-| `qd-question-total` | Leave empty: the template counts the questions. Set a number only if students see the wrong total. |
+| `qd-question-total` | The number of quiz questions in the publication. The template is meant to count them, but in Oxygen 2026 the count currently comes out empty, so set it. Without it students see no "of N" and never get a green progress dot. |
 | `qd-status-container`, `qd-title-selector` | Leave empty. |
 
 Optional banner: `webhelp.show.protection` (`yes`), `webhelp.protection.text` and
@@ -56,7 +56,7 @@ The template hides each quiz answer and numeric tolerance in the published pages
 questions, and leaves out full-text search (its results used to show answers).
 
 **If the build stops** with a message about a quiz answer, the answer holds something other than
-digits, a minus sign and a decimal point; fix it in the DITA source. A message about
+digits, a minus or plus sign and a decimal point; fix it in the DITA source. A message about
 `qd-answer-key` means the key is not 13 different capital letters.
 
 ## 5. Check the result

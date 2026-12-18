@@ -1,0 +1,56 @@
+# Decision log
+
+The choices that shaped BrowserTest, newest first, each with its reason and where it was made.
+Before reversing one, read why it was taken. Add a row when the project owner makes a decision
+that a later maintainer could otherwise undo by accident.
+
+Sources: owner answers recorded in
+[SRD 013](../../../specs/013-classroom-hardening/srd.md) §2.2 and §8, the
+[security controls](../../SECURITY.md), the
+[September 2026 audit](../../PROJECT_STATE.md), and the merged pull requests named in each row.
+
+## December 2026
+
+| Decision | Why | Where |
+|---|---|---|
+| System documentation is Markdown in the repository, rendered by CI and published on the Pages site beside the demo. | It is rebuilt on every merge with no manual step. Oxygen needs a licence, so it cannot publish in CI. | This package |
+| The public demo keeps the template's default answer key and instructor password, and says so. | The demo exists to show the system, and the defaults are already public in this repository. A warning is honest and needs no extra Oxygen publish. | [Start here](../index.md) |
+| Quizzes are published only from the BrowserTest template. They are not added to existing Pub-9 content. | One template to maintain. No CSS differences to carry into another publication. | Issue #36 (closed) |
+| Authors publish with Oxygen alone: no npm, no build step. The quiz script is committed in the template, and authors receive the template as a zip. | Authors have Oxygen XML Author or Editor and nothing else. They do not clone the repository. | PR #108, [publishing template](../../../dita/README.md) |
+| The build id is a hash of the source, not a build date. | The same source must give the same bytes, so CI can check the committed script against a fresh build. | PR #108 |
+| The publishing template is rebuilt on stock Oxygen 2026 (28.1) WebHelp Responsive. | The old template was a 25.x fork that hard-coded files Oxygen 28 moved. A stock base makes the next Oxygen upgrade cheap. Ported from the Fi3ldMan template. | PR #104 |
+| Stored quiz answers are encoded (`qs1:`) in every build, with a key fixed in the bundle. Whole-record obfuscation is not made the default. | A trainee could read others' correct answers in plain builds. The page key can change on a republish, and decoding with the wrong key gives wrong digits without an error. Names and right/wrong flags stay readable on purpose. | PR #106, [security controls §6a](../../SECURITY.md#6a-stored-answers) |
+| The sessionStorage cache `qd/state` stays readable. | It holds only the logged-in student's own answers and results, which the page already shows them. | [Security controls §6a](../../SECURITY.md#6a-stored-answers) |
+| No conversion of old stored records. | The system is not yet in use on the target network, so no real data exists in the old format. | PR #106 |
+
+## October 2026 (SRD 013, classroom hardening)
+
+| Decision | Why | Where |
+|---|---|---|
+| Students share the instructor's machine. | That is how the classroom works. One browser holds the whole class, so protecting students and the instructor from one another comes first. | SRD 013 D1 |
+| The bundle ceiling is raised from 40 KB to 100 KB gzip. A ceiling stays. | Content runs from local disk, so size does not matter. The ceiling still catches an accidentally bundled dependency. | SRD 013 D2, NFR-01 |
+| Full-text search is removed from the template. | Search results showed quiz answers, and testing content does not need search. | SRD 013 D3, ANS-01 |
+| Answers are encoded at publish time (`qd1:`), with the key in the page. | Plain answers were readable in view-source and in a text editor. This is obfuscation, not secrecy, and the docs say so. | SRD 013 WP3 |
+| The idle timeout is 10 minutes, not 30. | The next student at a shared machine must not inherit a session. | SRD 013 SEC-09 |
+| Export CSV does not ask for the password again. Erase All Data and Reset PIN do. | Export is routine and harmless to the data. The two destructive actions are not. | SRD 013 Q3, SEC-03, SEC-04 |
+| Release builds obfuscate stored records. | A student opening DevTools should not see names and answers at a glance. | SRD 013 SEC-08 |
+| Authors cannot run commands, so nothing in the publish path may need one. | Authors only have Oxygen. | SRD 013 §10 |
+
+## September 2026 (consolidation)
+
+| Decision | Why | Where |
+|---|---|---|
+| Visual regression testing (Chromatic) is dropped. | It had been silently broken since the June 2026 refactor, with its failures masked in CI. CI still proves the stories compile. Playwright screenshot checks are the suggested replacement, not yet built. | [Audit §6](../../PROJECT_STATE.md) |
+| Stored-data protection is called obfuscation everywhere a person reads it. | The key is derived from the publication title, which is on every page. Calling it encryption misleads reviewers. | [Security controls §6](../../SECURITY.md#6-stored-data-obfuscation) |
+| Login reveals whether a service ID already has an account. | A first-time user faced a Login button that could never work. Anyone at the keyboard can read the database anyway. | [Security controls, account enumeration](../../SECURITY.md#account-enumeration) |
+
+## November 2025 (original design)
+
+| Decision | Why | Where |
+|---|---|---|
+| Offline-first: everything runs from `file://` with no network. | The target network is air-gapped. | Constitution I in [`CLAUDE.md`](../../../CLAUDE.md) |
+| Progressive enhancement of unmodified DITA output. | Authors keep their normal workflow, and pages still read without JavaScript. | Constitution II |
+| Lit 3 web components in Shadow DOM. | Small runtime, and no style leaks into or out of the WebHelp page. | [Architecture flows](../../../ARCHITECTURE_FLOWS.md#why-shadow-dom-for-components) |
+| IndexedDB for records, sessionStorage for the session and cache. | Both work from `file://` with no setup. sessionStorage ends with the tab. | [Technical design §7](../../../Technical_Design.md#7-data-and-session-model) |
+| Configuration through hidden `<span>` elements written by the template. | One plain `<script>` tag with no attributes, and settings an author can change per publication. | Constitution VII |
+| Identity is claimed, not verified: a service ID plus a 4-digit PIN. | There is no directory to check against offline. The PIN stops casual impersonation. | [Spec 004](../../../specs/004-student-pin-auth/spec.md) |

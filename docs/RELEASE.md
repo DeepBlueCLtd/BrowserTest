@@ -43,11 +43,11 @@ This project uses [Semantic Versioning](https://semver.org/):
    ```
 
 3. **Monitor the release workflow:**
-   - Go to the [Actions tab](../../actions)
+   - Go to the [Actions tab](https://github.com/DeepBlueCLtd/BrowserTest/actions)
    - Watch the "Release" workflow complete (~3-5 minutes)
 
 4. **Verify the release:**
-   - Go to the [Releases page](../../releases)
+   - Go to the [Releases page](https://github.com/DeepBlueCLtd/BrowserTest/releases)
    - Confirm the new release exists with:
      - Correct version number
      - Auto-generated release notes

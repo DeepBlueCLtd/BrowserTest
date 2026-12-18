@@ -33,20 +33,12 @@ jobs:
       - name: Build bundle
         run: npm run build:dita
 
-      - name: Create demo site directory
+      - name: Assemble site (demo, walkthrough, system documentation)
+        # Demo publication at main/, walkthrough at main/walkthrough/,
+        # documentation at main/docs/. Fails on a broken docs link.
         run: |
-          mkdir -p _site
-          if [ -d "dita-demo" ]; then
-            cp -r dita-demo/* _site/
-            echo "✅ DITA demo copied to _site/"
-          else
-            echo "❌ Error: dita-demo directory not found"
-            exit 1
-          fi
+          npm run docs:site
           cp -r dist _site/
-          # Slide walkthrough of the application, served at main/walkthrough/
-          mkdir -p _site/walkthrough
-          cp -r docs/walkthrough/* _site/walkthrough/
 
       - name: Checkout gh-pages branch
         uses: actions/checkout@v4

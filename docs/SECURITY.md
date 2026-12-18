@@ -138,7 +138,7 @@ unequal strength:
 
 Instructor reveal (`src/enhancers/instructor-answer-reveal.ts`) is the single place that writes
 `correctAnswer` back into the DOM; it runs on `qd:login` with `role: 'instructor'` and on page
-load when `qd/instructor` is `'true'`.
+load once `restoreInstructorSession()` has verified the stored instructor password (§3).
 
 4. **Encoding at publish time** (SRD 013 WP3, October 2026). Until then the published `.html`
    files held every answer in plain text, and WebHelp's full-text search showed them: searching
