@@ -61,10 +61,13 @@ jobs:
             echo "⚠️ Warning: dita-demo not found, skipping DITA deployment"
           fi
 
-          # Slide walkthrough of the application
+          # Slide walkthrough and system documentation
           mkdir -p _site/pr-${PR_NUMBER}/walkthrough
           cp -r docs/walkthrough/* _site/pr-${PR_NUMBER}/walkthrough/
           echo "✅ Walkthrough copied to _site/pr-${PR_NUMBER}/walkthrough/"
+          node scripts/build-docs.mjs _site/pr-${PR_NUMBER}
+          node scripts/check-docs.mjs _site/pr-${PR_NUMBER}
+          echo "✅ Documentation built at _site/pr-${PR_NUMBER}/docs/"
 
           # Copy Storybook build to PR directory
           if [ -d "storybook-static" ]; then

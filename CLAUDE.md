@@ -514,6 +514,7 @@ diagnostic display, and no `data-qd-debug` attribute is read (see Constitution V
 
 ## Key Documentation
 
+- **docs/system/**: The published documentation package (maintainers, authors, security reviewers); page list in `docs/system/site.json`, built by `npm run docs:site`, served at `main/docs/`. Update the page that describes any behaviour you change
 - **docs/PROJECT_STATE.md**: Consolidation audit (2026-09-05): verification results, design drift, doc audit, restart backlog
 - **System_Requirements.md**: Functional requirements, data model, authoring rules
 - **Technical_Design.md**: Architecture, packaging, integration patterns

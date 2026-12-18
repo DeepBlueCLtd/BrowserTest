@@ -6,6 +6,7 @@ Which documents to trust, and for what. Updated 2026-09-05.
 
 | Document | Use it for |
 |---|---|
+| [system/](./system/index.md) | The published system documentation package: one section each for maintainers, quiz authors and security reviewers. Built by `npm run docs:site` and served at `main/docs/` on the Pages site. Its page list is `system/site.json` |
 | [MAINTAINERS.md](./MAINTAINERS.md) | Setting up, building, testing, releasing; repo map; known issues |
 | [PROJECT_STATE.md](./PROJECT_STATE.md) | The September 2026 audit: what was found, what was fixed, what remains |
 | [FEATURE_IDEAS.md](./FEATURE_IDEAS.md) | Unscheduled feature ideas (November 2026 brainstorm), with value, cost and a recommended order |

@@ -1,0 +1,110 @@
+{
+  "title": "BrowserTest system documentation",
+  "repoUrl": "https://github.com/DeepBlueCLtd/BrowserTest",
+  "branch": "main",
+  "mounts": {
+    "dita-demo/": "",
+    "docs/walkthrough/": "walkthrough/"
+  },
+  "sections": [
+    {
+      "title": "Overview",
+      "pages": [{ "src": "docs/system/index.md", "out": "docs/index.html", "title": "Start here" }]
+    },
+    {
+      "title": "Maintainers and developers",
+      "pages": [
+        {
+          "src": "docs/system/maintainers/index.md",
+          "out": "docs/maintainers/index.html",
+          "title": "Maintainer overview"
+        },
+        {
+          "src": "docs/MAINTAINERS.md",
+          "out": "docs/maintainers/guide.html",
+          "title": "Maintainer guide"
+        },
+        {
+          "src": "Technical_Design.md",
+          "out": "docs/maintainers/technical-design.html",
+          "title": "Technical design"
+        },
+        {
+          "src": "ARCHITECTURE_FLOWS.md",
+          "out": "docs/maintainers/architecture-flows.html",
+          "title": "Architecture flows"
+        },
+        {
+          "src": "Contracts.md",
+          "out": "docs/maintainers/contracts.html",
+          "title": "Data contracts"
+        },
+        {
+          "src": "dita/README.md",
+          "out": "docs/maintainers/publishing-template.html",
+          "title": "Publishing template"
+        },
+        {
+          "src": "docs/RELEASE.md",
+          "out": "docs/maintainers/release.html",
+          "title": "Release process"
+        },
+        {
+          "src": "docs/system/maintainers/decisions.md",
+          "out": "docs/maintainers/decisions.html",
+          "title": "Decision log"
+        },
+        {
+          "src": "docs/system/maintainers/traceability.md",
+          "out": "docs/maintainers/traceability.html",
+          "title": "Requirements traceability"
+        }
+      ]
+    },
+    {
+      "title": "Quiz authors",
+      "pages": [
+        {
+          "src": "docs/system/authors/index.md",
+          "out": "docs/authors/index.html",
+          "title": "Author overview"
+        },
+        {
+          "src": "dita/AUTHORS.md",
+          "out": "docs/authors/publishing.html",
+          "title": "Publishing from Oxygen"
+        },
+        {
+          "src": "docs/system/authors/user-guide.md",
+          "out": "docs/authors/user-guide.html",
+          "title": "Student and instructor guide"
+        }
+      ]
+    },
+    {
+      "title": "Security reviewers",
+      "pages": [
+        {
+          "src": "docs/system/security/index.md",
+          "out": "docs/security/index.html",
+          "title": "Reviewer summary"
+        },
+        {
+          "src": "docs/system/security/data-inventory.md",
+          "out": "docs/security/data-inventory.html",
+          "title": "Data inventory"
+        },
+        {
+          "src": "docs/SECURITY.md",
+          "out": "docs/security/controls.html",
+          "title": "Security controls in detail"
+        },
+        {
+          "src": "docs/system/security/assurance.md",
+          "out": "docs/security/assurance.html",
+          "title": "Assurance evidence"
+        }
+      ]
+    }
+  ]
+}
