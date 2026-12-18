@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release process · BrowserTest system documentation</title>
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
+<div class="layout">
+<nav class="site-nav" aria-label="Documentation">
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="technical-design.html">Technical design</a></li><li><a href="architecture-flows.html">Architecture flows</a></li><li><a href="contracts.html">Data contracts</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="release.html" aria-current="page">Release process</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li><li><a href="../authors/user-guide.html">Student and instructor guide</a></li></ul>
+<h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+</nav>
+<main>
+<p class="section-label">Maintainers and developers</p>
+<h1 id="release-process">Release Process</h1>
+<p>This document describes how to create releases for the BrowserTest (Sonar Quiz System) project.</p>
+<h2 id="overview">Overview</h2>
+<p>Releases are automated via GitHub Actions. When you push a version tag to the main branch, a workflow automatically:</p>
+<ol>
+<li>Runs all CI checks (lint, tests, build)</li>
+<li>Builds the production bundle</li>
+<li>Creates a GitHub Release with release notes</li>
+<li>Attaches the bundle artifacts</li>
+</ol>
+<h2 id="versioning">Versioning</h2>
+<p>This project uses <a href="https://semver.org/">Semantic Versioning</a>:</p>
+<ul>
+<li><strong>MAJOR</strong> (<code>X.0.0</code>): Breaking changes</li>
+<li><strong>MINOR</strong> (<code>0.X.0</code>): New features (backward-compatible)</li>
+<li><strong>PATCH</strong> (<code>0.0.X</code>): Bug fixes (backward-compatible)</li>
+</ul>
+<h2 id="how-to-create-a-release">How to Create a Release</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>You must have push access to the repository</li>
+<li>The main branch must be in a passing CI state</li>
+</ul>
+<h3 id="steps">Steps</h3>
+<ol>
+<li><p><strong>Ensure you&#39;re on the latest main branch:</strong></p>
+<pre><code class="language-bash">git checkout main
+git pull origin main
+</code></pre>
+</li>
+<li><p><strong>Create and push a version tag:</strong></p>
+<pre><code class="language-bash">git tag v0.2.0
+git push origin v0.2.0
+</code></pre>
+</li>
+<li><p><strong>Monitor the release workflow:</strong></p>
+<ul>
+<li>Go to the <a href="https://github.com/DeepBlueCLtd/BrowserTest/actions">Actions tab</a></li>
+<li>Watch the &quot;Release&quot; workflow complete (~3-5 minutes)</li>
+</ul>
+</li>
+<li><p><strong>Verify the release:</strong></p>
+<ul>
+<li>Go to the <a href="https://github.com/DeepBlueCLtd/BrowserTest/releases">Releases page</a></li>
+<li>Confirm the new release exists with:<ul>
+<li>Correct version number</li>
+<li>Auto-generated release notes</li>
+<li>Attached <code>sonar-quiz.iife.js</code> bundle</li>
+<li>Attached <code>sonar-quiz.iife.js.map</code> source map</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="using-github-cli">Using GitHub CLI</h3>
+<pre><code class="language-bash"># Create tag and release in one command
+gh release create v0.2.0 --generate-notes
+</code></pre>
+<h2 id="version-tag-format">Version Tag Format</h2>
+<p>Tags <strong>must</strong> follow semantic versioning format: <code>vX.Y.Z</code></p>
+<table>
+<thead>
+<tr>
+<th>Valid Tags</th>
+<th>Invalid Tags</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>v0.1.0</code></td>
+<td><code>0.1.0</code> (missing &#39;v&#39; prefix)</td>
+</tr>
+<tr>
+<td><code>v1.0.0</code></td>
+<td><code>v1.0</code> (missing patch number)</td>
+</tr>
+<tr>
+<td><code>v10.20.30</code></td>
+<td><code>release-1.0.0</code> (wrong prefix)</td>
+</tr>
+<tr>
+<td><code>v2.0.0-beta.1</code></td>
+<td>N/A (pre-release not currently supported)</td>
+</tr>
+</tbody></table>
+<h2 id="whats-included-in-a-release">What&#39;s Included in a Release</h2>
+<p>Each release includes:</p>
+<ul>
+<li><strong>sonar-quiz.iife.js</strong> - The production bundle (IIFE format)</li>
+<li><strong>sonar-quiz.iife.js.map</strong> - Source map for debugging</li>
+<li><strong>Source code</strong> - Automatically generated zip and tar.gz archives</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3 id="tag-pushed-but-no-release-created">Tag pushed but no release created</h3>
+<ol>
+<li><strong>Check tag format</strong> - Must match <code>vX.Y.Z</code> pattern exactly</li>
+<li><strong>Verify tag was pushed:</strong><pre><code class="language-bash">git ls-remote --tags origin | grep v0.2.0
+</code></pre>
+</li>
+<li><strong>Check Actions tab</strong> - Look for workflow failures</li>
+<li><strong>Review CI status</strong> - Release won&#39;t be created if lint/tests/build fail</li>
+</ol>
+<h3 id="ci-checks-failing-after-tag-push">CI checks failing after tag push</h3>
+<p>The release workflow runs the full CI suite. If it fails:</p>
+<ol>
+<li>Fix the issues on main branch</li>
+<li>Delete the failed tag:<pre><code class="language-bash">git push --delete origin v0.2.0
+git tag -d v0.2.0
+</code></pre>
+</li>
+<li>Create the tag again after fixes are merged</li>
+</ol>
+<h3 id="re-releasing-the-same-version">Re-releasing the same version</h3>
+<p>If you need to re-release (e.g., release was incomplete):</p>
+<pre><code class="language-bash"># Delete the existing release
+gh release delete v0.2.0 --yes
+
+# Delete the remote tag
+git push --delete origin v0.2.0
+
+# Delete local tag
+git tag -d v0.2.0
+
+# Create new tag and push
+git tag v0.2.0
+git push origin v0.2.0
+</code></pre>
+<h3 id="packagejson-version-mismatch">Package.json version mismatch</h3>
+<p>The release workflow automatically updates <code>package.json</code> to match the tag version. If there&#39;s a mismatch, the tag version is the source of truth.</p>
+<h2 id="related-documentation">Related Documentation</h2>
+<ul>
+<li><a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/CLAUDE.md">CLAUDE.md</a> - Development guidelines and project architecture</li>
+<li><a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/README.md">README.md</a> - Project overview and quick start</li>
+</ul>
+
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/RELEASE.md"><code>docs/RELEASE.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+</main>
+</div>
+</body>
+</html>
