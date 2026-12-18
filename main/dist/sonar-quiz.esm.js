@@ -4370,7 +4370,7 @@ var __decorateClass$k = (decorators, target, key, kind) => {
 let QdBuildInfo = class extends i$1 {
   render() {
     const version = "0.2.0";
-    const buildId = "330f17cc";
+    const buildId = "a5a3ee22";
     return x`
       <span class="info-icon" tabindex="0" role="button" aria-label="Build information">i</span>
       <div class="tooltip" role="tooltip">
@@ -7938,14 +7938,14 @@ let QdInstructorBackup = class extends i$1 {
       <button
         @click=${this.handleSave}
         ?disabled=${this.students.length === 0}
-        class="secondary compact"
+        class="primary compact"
         title=${this.students.length === 0 ? "No students to back up" : "Save every student record to a file, to restore after the browser is cleared"}
       >
         Save backup
       </button>
       <button
         @click=${this.handleRestoreRequest}
-        class="secondary compact"
+        class="primary compact"
         title="Load student records from a backup file"
       >
         Restore backup
@@ -9378,7 +9378,7 @@ function isInitialized() {
   return state.initialized;
 }
 const VERSION = "0.2.0";
-const BUILD_ID = "330f17cc";
+const BUILD_ID = "a5a3ee22";
 if (typeof window !== "undefined") {
   const init = () => {
     info("Auto-initializing Sonar Quiz System");
