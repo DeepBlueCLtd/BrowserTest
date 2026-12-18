@@ -44,8 +44,8 @@ jobs:
             **🧪 Testing Locally:**
             \`\`\`bash
             npm install
-            npm run build
-            # Open demo/quiz-index.html in your browser (use file:// or http-server)
+            npm run build:dita:plain
+            # Open dita-demo/index.html in your browser (use file:// or http-server)
             \`\`\`
 
             ---

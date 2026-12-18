@@ -12,7 +12,7 @@
  * This is a developer check; content authors do not need to run it.
  *
  * Usage:
- *   npm run check:answer-leak -- dita/out/oxygen
+ *   npm run check:answer-leak -- dita-demo
  *   node scripts/check-answer-leak.js <output-dir>
  *
  * Exit code 1 when anything leaks, so it can gate a release.

@@ -82,25 +82,19 @@ No npm step: the quiz script is committed (above).
 2. Open `index.ditamap` from the Project view.
 3. Run the **BrowserTest Quiz WebHelp Responsive** scenario (template `browsertest-quiz.opt`).
    If Oxygen offers a scenario from another project, it is not this one.
-4. The output goes to `dita/out/oxygen/`. If you have npm, check no answer leaked:
-
-   ```bash
-   npm run check:answer-leak -- dita/out/oxygen
-   ```
+4. The output goes straight into `dita-demo/` at the repository root, the committed demo
+   publication. Commit it; CI checks it for plaintext answers and for pages left over from an
+   earlier publish (`npm run check:answer-leak -- dita-demo`, `npm run check:stale-pages --
+   dita-demo`). The author zip rewrites this folder to `dita/out/oxygen/`.
 
 For a real publication, first change `qd-answer-key` and `qd-instructor-hash`: the values in the
 project file are public defaults.
 
 ### Updating the demo output
 
-After publishing the demo content in Oxygen:
-
-```bash
-npm run check:answer-leak -- dita/out/oxygen   # fails on any plaintext answer
-npm run update-dita-demo                       # copies the output into dita-demo/
-```
-
-Then commit `dita-demo/`. CI's E2E tests and the PR previews use it.
+Publish in Oxygen (above) and commit `dita-demo/`. No npm step: CI's E2E tests, the PR
+previews and the Pages deploy use it as committed. Oxygen does not empty the folder first, so
+when a topic is renamed or removed, delete its old page; the stale-page check in CI names it.
 
 Without Oxygen, `npm run protect-dita-demo` applies the template's protection to the existing
 `dita-demo/` output instead: it encodes answers and tolerances with the default key, adds the

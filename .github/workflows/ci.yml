@@ -72,6 +72,12 @@ jobs:
       # clone) publish without npm. Fail when it no longer matches the source.
       - name: Check committed template script matches the source
         run: npm run check:template-script
+      # Oxygen publishes straight into dita-demo/ (no npm step for authors),
+      # so check the committed publication here instead.
+      - name: Check dita-demo/ holds no plaintext answers
+        run: npm run check:answer-leak -- dita-demo
+      - name: Check dita-demo/ holds no pages left over from an earlier publish
+        run: npm run check:stale-pages -- dita-demo
       # The zip a content author uses in Oxygen without a command line
       # (SRD 013). Built on every PR so a change can be tried in Oxygen
       # before it is released.
