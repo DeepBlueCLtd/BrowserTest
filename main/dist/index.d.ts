@@ -31,7 +31,7 @@ export declare interface BootstrapConfig extends ComponentInjectorConfig {
     autoEnhanceHomeBadges?: boolean;
 }
 
-export declare const BUILD_DATE: string;
+export declare const BUILD_ID: string;
 
 export declare function calculateCompletionState(answers: AnswerRecord[], totalQuestions: number): CompletionState;
 

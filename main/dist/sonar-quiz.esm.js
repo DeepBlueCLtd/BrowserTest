@@ -4396,12 +4396,13 @@ var __decorateClass$j = (decorators, target, key, kind) => {
 };
 let QdBuildInfo = class extends i$1 {
   render() {
-    const buildDate = "17/Dec/2026";
+    const version = "0.2.0";
+    const buildId = "27abf010";
     return x`
       <span class="info-icon" tabindex="0" role="button" aria-label="Build information">i</span>
       <div class="tooltip" role="tooltip">
         <span class="tooltip-line">BrowserTest, from Deep Blue C Ltd</span>
-        <span class="tooltip-line">Built ${buildDate}</span>
+        <span class="tooltip-line">Version ${version}, build ${buildId}</span>
       </div>
     `;
   }
@@ -9142,7 +9143,7 @@ function isInitialized() {
   return state.initialized;
 }
 const VERSION = "0.2.0";
-const BUILD_DATE = "17/Dec/2026";
+const BUILD_ID = "27abf010";
 if (typeof window !== "undefined") {
   const init = () => {
     info("Auto-initializing Sonar Quiz System");
@@ -9164,7 +9165,7 @@ if (typeof window !== "undefined") {
   }
 }
 export {
-  BUILD_DATE,
+  BUILD_ID,
   DEFAULT_CONTAINERS,
   Debouncer,
   OBFUSCATION_PREFIX,
