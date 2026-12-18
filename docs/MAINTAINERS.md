@@ -10,7 +10,7 @@ needs a fix.
 ```bash
 node -v      # >= 18 (CI uses 22)
 npm ci
-npm run build             # dist/sonar-quiz.iife.js + esm + typings
+npm run build             # dist/sonar-quiz.iife.js and its source map
 npm test                  # unit + integration (~30 s)
 ```
 
@@ -22,7 +22,7 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 
 | Path | What lives there | Notes |
 |---|---|---|
-| `src/index.ts` | Public exports and auto-init | Everything exported here is `window.SonarQuiz.*` |
+| `src/index.ts` | Auto-init, and the console helpers on `window.SonarQuiz` | Exports only `setDebugMode`, `VERSION` and `BUILD_ID`; nothing integrates through it |
 | `src/init/` | `bootstrap.ts` (startup sequence), `component-injector.ts`, `event-coordinator.ts`, `session-coordinator.ts` (10-min expiry), `global-styles.ts` | Read `bootstrap.ts` first |
 | `src/enhancers/` | Table upgrades (`quiz-table.ts`, `analysis-table.ts`), persistence tails, instructor overlays, `home-badges.ts` | `quiz-table-columns.ts` is where answers are stripped from the DOM |
 | `src/components/` | 22 Lit elements, all `qd-*` | `qd-instructor/` holds the instructor toolbar and its sub-panels |
@@ -81,7 +81,7 @@ differs from a fresh build, so commit it with any `src/` change.
 
 ## 5. Things that will surprise you
 
-- **`window.SonarQuiz` has no `init()`.** Use `bootstrap(config)`; it is a guarded no-op after the first call. `cleanup()` tears down.
+- **`window.SonarQuiz` is not an API.** The script initialises itself on `DOMContentLoaded`. The global holds only `setDebugMode`, `VERSION` and `BUILD_ID`, for the DevTools console.
 - **Answers are removed from the DOM at load**, not just hidden. Instructor reveal restores them from in-memory metadata. If a parser change moves the Detail column, fix `quiz-table-columns.ts` in the same change.
 - **Obfuscation is not encryption.** Encoded answers (`qd1:` in the page, `qs1:` in storage) use keys that ship with the page or the script. Say "obfuscation" in any user-facing text.
 - **Erase All Data** clears IndexedDB (both stores) and all `qd/*` and `qd:*` session keys. It asks for the typed phrase *and* the instructor password (SRD 013 SEC-03). It does not prompt to save a backup first.
@@ -102,8 +102,7 @@ differs from a fresh build, so commit it with any `src/` change.
 Tracked in `docs/PROJECT_STATE.md` §8. At the time of writing the open items are: **no visual
 regression testing** (Chromatic was dropped in September 2026; CI proves stories compile but
 nothing compares rendered output — Playwright screenshot assertions would be the replacement);
-no runtime validation banner for authoring errors; no `qd:storage-error` event; no cross-tab sync; backups depend on the instructor saving the file (the unused `backups` store was dropped in DB v5); no formal WCAG audit (an automated axe-core check of the demo pages runs in E2E since SRD 013, `tests/e2e/accessibility.spec.ts`); ESM bundle
-unbudgeted.
+no runtime validation banner for authoring errors; no `qd:storage-error` event; no cross-tab sync; backups depend on the instructor saving the file (the unused `backups` store was dropped in DB v5); no formal WCAG audit (an automated axe-core check of the demo pages runs in E2E since SRD 013, `tests/e2e/accessibility.spec.ts`).
 
 ## 7. Adding a feature
 

@@ -26,14 +26,14 @@
 - **Author‑visible contracts:** At most one `table.qd-quiz` and one `table.qd-analysis` per page. All matching tables are enhanced; the "one per page" rule is a documented authoring constraint, not enforced at runtime.
 
 ## 4. Packaging and Distribution
-- **Bundles:** IIFE `dist/sonar-quiz.iife.js` (global `window.SonarQuiz`, auto‑init) and ESM `dist/sonar-quiz.esm.js` with `index.d.ts`.
-- **Byte budget:** IIFE ≤ 100 KB min+gzip, enforced by `npm run size-check` in CI. Raised from 40 KB by SRD 013 (NFR-01) because content runs from local disk; the ceiling remains to catch an accidentally bundled dependency. The ESM build is **not budgeted**; it is for integrators who tree‑shake.
+- **Bundle:** one IIFE, `dist/sonar-quiz.iife.js` (global `window.SonarQuiz`, auto‑init), with its source map. There is no ESM build: nothing integrates with the script except the Oxygen template's `<script>` tag.
+- **Byte budget:** IIFE ≤ 100 KB min+gzip, enforced by `npm run size-check` in CI. Raised from 40 KB by SRD 013 (NFR-01) because content runs from local disk; the ceiling remains to catch an accidentally bundled dependency.
 - **Assets:** No external CSS or fonts.
 - **Release artifacts:** `release.yml` runs on a `v*` tag and attaches the built bundle to a GitHub Release (see `docs/RELEASE.md`). There is no CHANGELOG file; release notes are generated from commits.
-- **Version stamp:** `VERSION` is injected from `package.json` at build time (`__APP_VERSION__`), alongside `BUILD_ID` (a fingerprint of the source, not a date, so builds are reproducible), and both are shown by `<qd-build-info>`.
+- **Version stamp:** `VERSION` is injected from `package.json` at build time (`__APP_VERSION__`), alongside `BUILD_ID` (the first 8 hex digits of a SHA-256 over the finished bundle, not a date, so builds are reproducible and a change that leaves the bundle alone leaves the id alone), and both are shown by `<qd-build-info>`.
 
 ## 5. Build Strategy
-- **Tooling:** Vite (library mode) + Rollup; TypeScript 5; `vite-plugin-dts` for typings.
+- **Tooling:** Vite (library mode) + Rollup; TypeScript 5.
 - **Build‑time defines:** `__BUILD_ID__`, `__APP_VERSION__`.
 - **CI (`.github/workflows/ci.yml`):** lint + format; unit and integration tests with coverage thresholds (a ratchet, raised as tests are added); test‑gap ratchet (`scripts/check-test-gaps.js --max-gaps N`); build + bundle size; Playwright E2E; Storybook build.
 
@@ -125,9 +125,9 @@ See `docs/SECURITY.md` for the full description and known limitations. In brief:
   - Quiz/analysis activity: `qd:answer-saved`, `qd:state-changed`, `qd:analysis-saved`
   - Cache/UI coordination (emitted by `EventCoordinator`): `qd:cache-rebuild`, `qd:cache-update`, `qd:cache-clear`, `qd:badge-update`
   - Instructor: `qd:instructor-show-answers`, `qd:instructor-hide-answers`, `qd:data-cleared`
-  - Component‑local (bubble from the element): `qd:pin-created`, `qd:pin-verified`, `qd:pin-reset`, `qd:lockout-expired`, `qd:help-open`, `qd:modal-close`, `qd:confirm`, `qd:cancel`, `qd:password-submit`, `qd:migration-complete`, `qd:migration-cancel`
+  - Component‑local (bubble from the element): `qd:pin-created`, `qd:pin-verified`, `qd:pin-reset`, `qd:lockout-expired`, `qd:help-open`, `qd:modal-close`, `qd:confirm`, `qd:cancel`, `qd:password-submit`
   - Declared but never dispatched: `qd:session-expired`, `qd:storage-error`.
-- **Public API (`window.SonarQuiz`, the IIFE namespace of `src/index.ts`):** `bootstrap(config)`, `cleanup()`, `isInitialized()`, `injectComponents()`, the enhancer functions, parsers, `setDebugMode()`, `VERSION`, `BUILD_ID`, and the contract types. There is no `init()`; `bootstrap()` is guarded and is a no‑op if already initialised.
+- **`window.SonarQuiz`** (the IIFE namespace of `src/index.ts`): `setDebugMode()`, `VERSION` and `BUILD_ID`, for the DevTools console. The script initialises itself; there is no integration API.
 - **Add‑ons:** New UI islands can be added as Lit elements without touching the upgrade logic.
 
 ## 20. Risks and Mitigations

@@ -53,8 +53,9 @@ CI's `npm run check:template-script` builds it afresh and fails when the committ
 and `package:template` runs the same check, so neither a merge nor a zip can carry a stale script.
 
 The build is reproducible: the info tooltip shows the version and a **build id**, the first eight
-hex digits of a SHA-256 over `src/`, the build config, `package-lock.json` (version and locked dependencies) and the storage flag
-(`vite.config.ts`), rather than a build date, which would make every rebuild differ.
+hex digits of a SHA-256 over the finished bundle (`vite.config.ts`), rather than a build date,
+which would make every rebuild differ. A change that leaves the bundle's bytes alone, such as a
+test-only dependency update, leaves the id and the committed script alone too.
 
 ### Theme tokens
 

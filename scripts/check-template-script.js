@@ -6,7 +6,7 @@
  * and the author zip, publish from Oxygen with no npm step. This check keeps
  * it honest: it builds the bundle (the one build:dita copies in) into a
  * temporary folder and compares the bytes. The build is
- * reproducible because the tooltip's build id is a source fingerprint, not a
+ * reproducible because the tooltip's build id is a hash of the bundle, not a
  * date (vite.config.ts).
  *
  * Fix a failure with `npm run build:dita` and commit the script.

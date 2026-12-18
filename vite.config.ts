@@ -1,98 +1,78 @@
-import { defineConfig } from 'vite';
-import dts from 'vite-plugin-dts';
+import { defineConfig, type Plugin } from 'vite';
 import { resolve } from 'path';
-import { readFileSync, readdirSync } from 'fs';
+import { readFileSync } from 'fs';
 import { createHash } from 'crypto';
 
 const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8')) as {
   version: string;
 };
 
-export default defineConfig(({ command, mode }) => {
-  // Only enable dts plugin for library builds (not Storybook)
-  // Storybook sets mode to 'production' but doesn't define build.lib
-  const isLibraryBuild = command === 'build' && !process.env.STORYBOOK;
+/**
+ * Stands in for the build id until the bundle exists. Eight characters, the
+ * length of the id, so the source map's columns stay right after the swap.
+ */
+const BUILD_ID_PLACEHOLDER = 'QDBLDID0';
 
-  // The build id shown in the info tooltip is a fingerprint of the inputs, not
-  // a date: the same source always builds the same bytes, so CI can check the
-  // committed template script against a fresh build (check:template-script).
-  const buildId = sourceFingerprint();
-
-  return {
-    define: {
-      __BUILD_ID__: JSON.stringify(buildId),
-      __APP_VERSION__: JSON.stringify(pkg.version),
+export default defineConfig(({ command }) => ({
+  define: {
+    __BUILD_ID__: JSON.stringify(command === 'build' ? BUILD_ID_PLACEHOLDER : 'development'),
+    __APP_VERSION__: JSON.stringify(pkg.version),
+  },
+  plugins: [buildIdFromBundle()],
+  build: {
+    lib: {
+      entry: resolve(__dirname, 'src/index.ts'),
+      name: 'SonarQuiz',
+      // One output: the script the Oxygen template loads with a <script> tag
+      formats: ['iife'],
+      fileName: () => 'sonar-quiz.iife.js',
     },
-    plugins: [
-      // Only generate declaration files during library build, not Storybook
-      ...(isLibraryBuild
-        ? [
-            dts({
-              insertTypesEntry: true,
-              rollupTypes: true,
-            }),
-          ]
-        : []),
-    ],
-    build: {
-      lib: {
-        entry: resolve(__dirname, 'src/index.ts'),
-        name: 'SonarQuiz',
-        formats: ['iife', 'es'],
-        fileName: (format) => {
-          if (format === 'iife') return 'sonar-quiz.iife.js';
-          if (format === 'es') return 'sonar-quiz.esm.js';
-          return `sonar-quiz.${format}.js`;
-        },
+    sourcemap: true,
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: false, // Keep console for debugging
+        drop_debugger: true,
       },
-      rollupOptions: {
-        output: {
-          // Ensure clean global name for IIFE
-          name: 'SonarQuiz',
-          // Preserve exports for ESM
-          exports: 'named',
-        },
+      mangle: {
+        keep_classnames: true, // Preserve class names for custom elements
       },
-      sourcemap: true,
-      minify: 'terser',
-      terserOptions: {
-        compress: {
-          drop_console: false, // Keep console for debugging
-          drop_debugger: true,
-        },
-        mangle: {
-          keep_classnames: true, // Preserve class names for custom elements
-        },
-      },
-      target: 'es2022',
     },
-    optimizeDeps: {
-      include: ['lit'],
-    },
-    server: {
-      port: 3000,
-      open: true,
-    },
-  };
-});
+    target: 'es2022',
+  },
+  optimizeDeps: {
+    include: ['lit'],
+  },
+  server: {
+    port: 3000,
+    open: true,
+  },
+}));
 
 /**
- * First 8 hex digits of a SHA-256 over everything that decides the bundle's
- * bytes: src/, the build config and package-lock.json (which carries the
- * version and the locked dependencies, so an edit to package.json's scripts
- * does not count). Line endings are normalised so a
- * Windows checkout gets the same id.
+ * The build id in the info tooltip is the first 8 hex digits of a SHA-256 over
+ * the finished bundle, not a date and not a hash of the inputs. The same
+ * bundle always gets the same id, so CI can compare the committed template
+ * script with a fresh build (check:template-script), and a change that leaves
+ * the bundle's bytes alone, such as a test-only dependency update, leaves the
+ * id alone too.
  */
-function sourceFingerprint(): string {
-  const files = (dir: string): string[] =>
-    readdirSync(resolve(__dirname, dir), { withFileTypes: true })
-      .flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : [`${dir}/${e.name}`]))
-      .sort();
-  const hash = createHash('sha256');
-  for (const file of [...files('src'), 'package-lock.json', 'vite.config.ts', 'tsconfig.json']) {
-    hash.update(`${file}\0`);
-    hash.update(readFileSync(resolve(__dirname, file), 'utf-8').replace(/\r\n/g, '\n'));
-    hash.update('\0');
-  }
-  return hash.digest('hex').slice(0, 8);
+function buildIdFromBundle(): Plugin {
+  return {
+    name: 'qd-build-id-from-bundle',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      for (const output of Object.values(bundle)) {
+        if (output.type !== 'chunk') continue;
+        if (!output.code.includes(BUILD_ID_PLACEHOLDER)) {
+          this.error(`Build id placeholder not found in ${output.fileName}`);
+        }
+        const id = createHash('sha256')
+          .update(output.code.replace(/\r\n/g, '\n'))
+          .digest('hex')
+          .slice(0, 8);
+        output.code = output.code.split(BUILD_ID_PLACEHOLDER).join(id);
+      }
+    },
+  };
 }

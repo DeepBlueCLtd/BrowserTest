@@ -137,7 +137,7 @@ npm run test:gaps       # Structural gap analysis (files without tests)
 npm run analyze:e2e-gaps # E2E feature coverage report (docs/test-coverage-report.md)
 
 # Building
-npm run build           # Production build (IIFE + ESM)
+npm run build           # Production build (IIFE)
 npm run build:dita      # Build + copy bundle to DITA directories; commit dita/template/resources/sonar-quiz.iife.js (CI: check:template-script)
 npm run check:answer-leak -- dita-demo # Fail on plaintext answers in the published demo (CI)
 npm run check:stale-pages -- dita-demo # Fail on pages left over from an earlier publish (CI)
@@ -564,11 +564,10 @@ function getStorageKey(release: ReleaseId, serviceId: ServiceId): string {
 
 ## Build Output
 
-- **IIFE**: `dist/sonar-quiz.iife.js` (global `window.SonarQuiz`, auto-init)
-- **ESM**: `dist/sonar-quiz.esm.js` (for integrators)
-- **Size limit**: ≤100KB min+gzip for IIFE
+- **IIFE**: `dist/sonar-quiz.iife.js` (global `window.SonarQuiz`, auto-init; exports only `setDebugMode`, `VERSION`, `BUILD_ID`)
+- **Size limit**: ≤100KB min+gzip
 - **Source maps**: Generated for debugging
-- **TypeScript definitions**: For ESM consumers
+- **Build id**: first 8 hex of a SHA-256 over the finished bundle (`vite.config.ts`)
 
 ## Active Technologies
 - TypeScript 5.x / JavaScript ES2020+ + Lit 3.0 (Web Components), Vite 5.x (build), Vitest (testing) (001-security-refactor)
