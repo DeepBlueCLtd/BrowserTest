@@ -2,13 +2,16 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Playwright configuration for E2E testing
- * Special configuration for file:// protocol support
+ * The specs open the published demo (dita-demo/) over file://.
  */
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
+  // A test that passes only on a retry fails the run: retries keep one slow CI
+  // runner from failing a PR, but a flaky test is reported, not hidden.
+  failOnFlakyTests: !!process.env.CI,
   workers: process.env.CI ? 2 : undefined, // Use 2 workers in CI for faster execution
   // 'html' alone starts a report server at the end of every local run and never
   // exits, which hangs scripted/CI-style invocations. 'list' gives live output;
@@ -38,14 +41,11 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        // Enable file:// protocol access AND disable web security for Storybook testing
-        launchOptions: {
-          args: [
-            '--allow-file-access-from-files',
-            '--disable-web-security',
-            '--disable-features=IsolateOrigins,site-per-process',
-          ],
-        },
+        // Default browser security, as students and instructors run it: the
+        // specs open dita-demo/ over file:// and need no relaxed flags.
+        ...(process.env.PW_CHROMIUM_PATH
+          ? { launchOptions: { executablePath: process.env.PW_CHROMIUM_PATH } }
+          : {}),
       },
     },
   ],
