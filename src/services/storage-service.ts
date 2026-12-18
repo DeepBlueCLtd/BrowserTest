@@ -181,6 +181,23 @@ export class StorageService {
   }
 
   /**
+   * Write a student record exactly as given, keeping its `updated` time and
+   * totals. Used to restore a backup file, where the record's own time is what
+   * decides whether it is newer than the browser's copy.
+   *
+   * @param record - Student record from a backup
+   */
+  async restoreStudentRecord(record: StudentRecord): Promise<void> {
+    try {
+      await this.adapter.saveStudent(record);
+      info(`Restored student record for ${record.serviceId} from a backup`);
+    } catch (err) {
+      logError('Failed to restore student record', err as Error);
+      throw err;
+    }
+  }
+
+  /**
    * Update student record with a new answer
    *
    * @param record - Current student record
