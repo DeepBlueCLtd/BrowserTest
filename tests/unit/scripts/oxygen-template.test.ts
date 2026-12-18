@@ -52,11 +52,28 @@ describe('Oxygen template wiring', () => {
   // The project file is opened from any clone, so it may not name one
   // author's checkout; and its scenario must point at the template by name.
   it('the project file uses project-relative paths to the template', () => {
-    const xpr = readFileSync(resolve(__dirname, '../../../dita/dita/DITA_project_CSA.xpr'), 'utf8');
+    const xpr = readFileSync(resolve(__dirname, '../../../dita/dita/browsertest-quiz.xpr'), 'utf8');
     expect(xpr).not.toMatch(/\/Users\/|[A-Z]:\\|file:\//);
     expect(xpr).toContain('<String>${pd}/../template/</String>');
     expect(xpr).toContain('<String>browsertest-quiz.opt</String>');
     expect(xpr).not.toContain('f13ldMan-CSA');
+  });
+
+  // Associations and gallery folders are resolved against the project folder;
+  // ones left over from other projects only clutter an author's Oxygen.
+  it('the project file names only maps and folders that exist', () => {
+    const project = resolve(__dirname, '../../../dita/dita');
+    const xpr = readFileSync(resolve(project, 'browsertest-quiz.xpr'), 'utf8');
+    const urls = [
+      ...xpr.matchAll(/<scenarioAssociation>\s*<field name="url">\s*<String>([^<]+)<\/String>/g),
+    ].map((m) => m[1]);
+    expect(urls).toEqual(['index.ditamap']);
+    const gallery =
+      /publishing\.templates\.gallery\.directories<\/String>\s*<String-array>\s*<String>\$\{pd\}\/([^<]+)<\/String>/.exec(
+        xpr,
+      );
+    expect(gallery?.[1]).toBe('../template');
+    expect(existsSync(resolve(project, gallery?.[1] ?? '', 'browsertest-quiz.opt'))).toBe(true);
   });
 
   // Oxygen 2026 (28.x) renamed its bundles: app/commons.css and app/commons.js
@@ -161,7 +178,7 @@ describe('Publishing without npm', () => {
 
   it('the author guide names the scenario the project file defines', () => {
     const guide = readFileSync(resolve(dita, 'AUTHORS.md'), 'utf8');
-    const xpr = readFileSync(resolve(dita, 'dita/DITA_project_CSA.xpr'), 'utf8');
+    const xpr = readFileSync(resolve(dita, 'dita/browsertest-quiz.xpr'), 'utf8');
     expect(xpr).toContain('<String>BrowserTest Quiz WebHelp Responsive</String>');
     expect(guide).toContain('BrowserTest Quiz WebHelp Responsive');
     expect(xpr).toContain('<String>KXMQBRTLHZWDP</String>');

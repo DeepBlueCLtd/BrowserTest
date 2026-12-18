@@ -77,7 +77,7 @@ hex digits of a SHA-256 over `src/`, the build config, `package-lock.json` (vers
 
 No npm step: the quiz script is committed (above).
 
-1. In Oxygen: **Project → Open Project…** and choose `dita/dita/DITA_project_CSA.xpr`. It finds
+1. In Oxygen: **Project → Open Project…** and choose `dita/dita/browsertest-quiz.xpr`. It finds
    the template at `../template/` relative to itself, so it opens from any clone.
 2. Open `index.ditamap` from the Project view.
 3. Run the **BrowserTest Quiz WebHelp Responsive** scenario (template `browsertest-quiz.opt`).
