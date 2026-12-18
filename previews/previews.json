@@ -608,8 +608,8 @@
     "branch": "claude/fix-flaky-instructor-test",
     "sha": "d95bf19b60e6659c04bbbf2599bda2aa8c5c6d1c",
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/126",
-    "state": "open",
-    "updated": "2026-12-18T20:15:16.658Z"
+    "state": "merged",
+    "updated": "2026-12-18T20:43:52.954Z"
   },
   "127": {
     "number": 127,
