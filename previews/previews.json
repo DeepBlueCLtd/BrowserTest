@@ -37,13 +37,19 @@
   },
   "111": {
     "number": 111,
-    "published": "2026-12-18T11:54:55.259Z",
-    "title": "fix(pages): redirect the site root to main/ instead of 404",
+    "published": "2026-12-18T11:59:12.090Z",
+    "title": "feat(pages): stop wiping gh-pages; keep PR previews with a newest-first index",
     "author": "IanMayo",
     "branch": "claude/project-thread-i2bm4d",
-    "sha": "1aa6f020e81aacae864753eca106853e28d921c3",
+    "sha": "2a63aff38d09ac15c2e0d8c04d7e1cbdb4b54417",
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/111",
     "state": "open",
-    "updated": "2026-12-18T11:54:55.259Z"
+    "updated": "2026-12-18T11:59:12.090Z"
+  },
+  "112": {
+    "number": 112,
+    "published": "",
+    "state": "unknown",
+    "title": "(published before this index)"
   }
 }
