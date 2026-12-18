@@ -20,7 +20,7 @@ BrowserTest is an interactive quiz and analysis platform designed for offline us
 - **Framework:** Lit 3 (Web Components)
 - **Build:** Vite + TypeScript
 - **Storage:** IndexedDB (primary), sessionStorage (session cache)
-- **Testing:** Vitest (unit + integration), Playwright (E2E), Storybook (component development)
+- **Testing:** Vitest (unit + integration), Playwright (E2E, against the published demo)
 - **Target:** Chromium ≥96, Firefox ≥102, offline-capable
 
 ## Prerequisites
@@ -41,8 +41,6 @@ npm install
 # Start development server
 npm run dev
 
-# Run Storybook for component development
-npm run storybook
 
 # Run tests
 npm test
@@ -84,25 +82,13 @@ npm run test:integration # DOM upgrade integration tests
 
 ### E2E Tests (Playwright)
 ```bash
-npm run test:e2e         # Auto-starts/stops Storybook, runs E2E tests
+npm run test:e2e         # E2E tests against dita-demo/ over file://
 npm run test:e2e:headed  # Run with visible browser
 npm run test:e2e:debug   # Debug mode with Playwright Inspector
 ```
 
-**Important**: E2E tests automatically manage Storybook lifecycle:
-- Playwright starts Storybook before tests (12s timeout)
-- Tests run against `http://localhost:6006` Storybook stories
-- Storybook is automatically killed when tests complete
-- If Storybook is already running locally, tests reuse the existing instance
-- All test operations timeout after 2 seconds (local SPA, no network delays)
-
-**No manual Storybook management required** - just run `npm run test:e2e`.
-
-### Storybook
-```bash
-npm run storybook        # Start Storybook for local development
-npm run build-storybook  # Verify every story compiles (also a CI gate)
-```
+The E2E specs open the committed Oxygen output in `dita-demo/` over `file://`, so no
+server is needed. Run `npm run build:dita` first so the demo has the current bundle.
 
 ### All Tests
 ```bash

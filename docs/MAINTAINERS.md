@@ -31,7 +31,6 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 | `src/config/` | Hidden-span config reader, feature flags, help text | `dom-config-reader.ts` is the config contract |
 | `src/types/contracts.ts` | Frozen types, event names, storage keys | Do not change without a schema bump |
 | `tests/unit`, `tests/integration`, `tests/e2e` | Vitest, Vitest (separate config), Playwright | E2E drives `dita-demo/` pages over `file://` |
-| `stories/` | Storybook stories; also the Playwright web server | A story importing a deleted module breaks the Storybook build and PR previews |
 | `dita/` | Oxygen template + XSL that injects the config spans | `customHeader.xsl` is the real config source in production |
 | `dita-demo/` | Committed DITA output used by E2E and PR previews | The Oxygen scenario publishes straight into it; commit the result |
 | `scripts/` | Bundle size check, test-gap check, E2E gap report | All wired into CI or `npm run` |
@@ -61,7 +60,6 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 | Demo output without Oxygen | `npm run protect-dita-demo` | Manual: applies the template's answer encoding, question total and search removal to `dita-demo/` (`dita/README.md`) |
 | Published output | `npm run check:answer-leak -- dita-demo`, `npm run check:stale-pages -- dita-demo` | CI: plaintext answers, and pages left over from an earlier publish |
 | E2E | `npm run test:e2e` | CI |
-| Storybook build | `npm run build-storybook` | CI, on every push and PR |
 | Walkthrough slides | `npm run build:dita && npm run walkthrough:capture` | Manual: re-captures the screenshots in `docs/walkthrough/img/`. Pages and PR previews publish `docs/walkthrough/` at `/main/walkthrough/` and `/previews/pr-<n>/walkthrough/` |
 | System documentation | `npm run docs:site` | CI: assembles the site in `_site/` (demo, walkthrough, `docs/`) and fails on a broken or unreachable docs page. Pages are Markdown listed in `docs/system/site.json`; existing documents are published in place, not copied. Served at `/main/docs/` and `/previews/pr-<n>/docs/` |
 | Release | Tag `vX.Y.Z` on `main` | `release.yml` builds and publishes; see `docs/RELEASE.md`. Last release: `v0.2.0`, 2025-11-29. Bump `package.json` first — `VERSION` in the bundle is injected from it. |
@@ -69,9 +67,7 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 **Raising the ratchets.** The coverage thresholds and `--max-gaps` value are set to the measured
 level. When you add tests, raise them in the same PR so the improvement is locked in.
 
-**E2E locally.** Playwright starts Storybook as its web server. In some sandboxes the spawn
-fails with `spawn none ENOENT`; start Storybook yourself with
-`npx storybook dev -p 6006 --ci --no-open` and Playwright will reuse it.
+**E2E locally.** The specs open `dita-demo/` over `file://`; there is no web server to start.
 `npm run build:dita` builds the one bundle that releases, the Oxygen template and the E2E suite
 all use. The template's copy is committed; CI (`npm run check:template-script`) fails when it
 differs from a fresh build, so commit it with any `src/` change.
@@ -110,5 +106,4 @@ no runtime validation banner for authoring errors; no `qd:storage-error` event; 
 2. Tests first (`CLAUDE.md` → TDD workflow). Put unit tests at `tests/unit/<same path as src>/<name>.test.ts` so the gap check finds them.
 3. Keep the IIFE under budget; run `npm run size-check` before pushing.
 4. If you add or rename a `qd:*` event, update `Technical_Design.md` §19 and `src/types/contracts.ts` together.
-5. If you add a component, add a story; CI builds Storybook.
-6. Run the full definition-of-done list in `CLAUDE.md` before opening a PR.
+5. Run the full definition-of-done list in `CLAUDE.md` before opening a PR.

@@ -97,7 +97,6 @@ jobs:
     # (1.56) cannot install Chromium on. Unpin when Playwright is upgraded.
     runs-on: ubuntu-24.04
     env:
-      # Playwright's webServer starts Storybook; CI=true stops it opening a browser.
       CI: 'true'
       PLAYWRIGHT_BROWSERS_PATH: ~/.cache/ms-playwright
     steps:
@@ -122,19 +121,3 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
-
-  storybook:
-    name: Storybook Build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-      - run: npm ci
-      # Every story must compile. A story importing a deleted module used to break
-      # this silently (it was hidden behind continue-on-error on the old Chromatic
-      # job), which also took down the Storybook half of PR previews. Running it on
-      # pull requests catches that before merge.
-      - run: npm run build-storybook

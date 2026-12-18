@@ -35,7 +35,7 @@
 ## 5. Build Strategy
 - **Tooling:** Vite (library mode) + Rollup; TypeScript 5.
 - **Build‑time defines:** `__BUILD_ID__`, `__APP_VERSION__`.
-- **CI (`.github/workflows/ci.yml`):** lint + format; unit and integration tests with coverage thresholds (a ratchet, raised as tests are added); test‑gap ratchet (`scripts/check-test-gaps.js --max-gaps N`); build + bundle size; Playwright E2E; Storybook build.
+- **CI (`.github/workflows/ci.yml`):** lint + format; unit and integration tests with coverage thresholds (a ratchet, raised as tests are added); test‑gap ratchet (`scripts/check-test-gaps.js --max-gaps N`); build + bundle size; Playwright E2E.
 
 ## 6. Integration with DITA / Oxygen
 - **Include:** Single `<script defer src="sonar-quiz.iife.js">` in the Oxygen template footer.
@@ -91,8 +91,8 @@ See `docs/SECURITY.md` for the full description and known limitations. In brief:
 ## 13. Testing Strategy
 - **Unit (Vitest, jsdom, fake‑indexeddb):** parsers, state calculation, services, components, init layer. `tests/unit/`.
 - **Integration (Vitest, separate config):** DOM upgrade flows, storage round‑trips, instructor reveal. `tests/integration/`.
-- **E2E (Playwright, Chromium):** Drives the committed DITA output under `dita-demo/` over `file://`; Storybook is started as the Playwright web server. `tests/e2e/`.
-- **Visual regression:** none. Chromatic was removed in September 2026 when the account lapsed; CI proves every story still compiles (`npm run build-storybook`) but nothing compares rendered output. Playwright screenshot assertions are the obvious replacement if visual coverage is wanted again.
+- **E2E (Playwright, Chromium):** Drives the committed DITA output under `dita-demo/` over `file://`, with no web server. `tests/e2e/`.
+- **Visual regression:** none. Chromatic was removed in September 2026 when the account lapsed; nothing compares rendered output. Playwright screenshot assertions are the obvious replacement if visual coverage is wanted again.
 - **Coverage:** Thresholds in the two Vitest configs are enforced in CI and raised as coverage improves.
 
 ## 14. Browser and Platform Support
@@ -142,4 +142,4 @@ See `docs/SECURITY.md` for the full description and known limitations. In brief:
 - Enhancements are idempotent on re‑init (`bootstrap()` guard; per‑table `WeakMap` metadata).
 - IndexedDB writes are atomic; the session cache reflects saved state.
 - Instructor unlock, reveal and erase‑all work without leaving stale UI or stale data.
-- Unit, integration and both E2E modes pass in CI; Storybook builds.
+- Unit, integration and E2E pass in CI.

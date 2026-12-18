@@ -12,8 +12,6 @@ export default tseslint.config(
       'node_modules/**',
       '*.config.ts',
       '*.config.js',
-      '.storybook/**',
-      'storybook-static/**',
       'specs/**',
       'playwright-report/**',
       'test-results/**',
