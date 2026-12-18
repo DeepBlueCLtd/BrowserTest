@@ -496,9 +496,14 @@
   },
   "112": {
     "number": 112,
-    "published": "",
-    "state": "unknown",
-    "title": "(published before this index)"
+    "published": "2026-12-18T13:44:13.936Z",
+    "state": "open",
+    "title": "Publish a system documentation package on the Pages site",
+    "author": "IanMayo",
+    "branch": "claude/project-thread-nxhshv",
+    "sha": "76f6e343fc248ff1b812523ff112d57e4f8f6e1d",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/112",
+    "updated": "2026-12-18T13:44:13.936Z"
   },
   "113": {
     "number": 113,

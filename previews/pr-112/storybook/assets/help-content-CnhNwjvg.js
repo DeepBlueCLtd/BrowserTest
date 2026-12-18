@@ -2,7 +2,7 @@ import{a as d,S as i,I as g}from"./storage-helpers-h0mJMTqi.js";import{w as p,e 
       <span class="info-icon" tabindex="0" role="button" aria-label="Build information">i</span>
       <div class="tooltip" role="tooltip">
         <span class="tooltip-line">BrowserTest, from Deep Blue C Ltd</span>
-        <span class="tooltip-line">Version ${"0.2.0"}, build ${"a6e23c3c"}</span>
+        <span class="tooltip-line">Version ${"0.2.0"}, build ${"e4c4092c"}</span>
       </div>
     `}};c.styles=h`
     :host {

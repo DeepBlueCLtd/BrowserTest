@@ -1,4 +1,4 @@
-import{i as D,a as f,x as d,B as H,E as K}from"./lit-element-DR9D0stx.js";import{t as g,n as u}from"./property-BRFVFa-w.js";import{r as a}from"./state-7B7Yt9om.js";import{P as Q,g as R,S as A,d as W,I as M}from"./storage-helpers-h0mJMTqi.js";import{s as G,c as L,r as N,a as B}from"./session-state-Cbzz7Lnd.js";import{S as J,g as U}from"./help-content-Bbvlg9bK.js";import{h as z,g as I,i as F}from"./dom-helpers-DD7-pOn-.js";import{R as Y,g as X}from"./instructor-auth-z7mVUIDs.js";import{c as Z}from"./qd-scores-modal-B3L_YXXc.js";import{e as ee}from"./query-C-S87uso.js";import"./qd-confirm-dialog-CWA4vaaR.js";import{g as te,r as se}from"./migration-D6BjUxmC.js";import{b as oe,C as re}from"./dom-config-reader-DImSGrCl.js";import"./qd-modal-Co8ngVCc.js";import"./qd-help-trigger-DqOyfU8-.js";import"./qd-help-popup-DyrM3QuK.js";const $=D`
+import{i as D,a as f,x as d,B as H,E as K}from"./lit-element-DR9D0stx.js";import{t as g,n as u}from"./property-BRFVFa-w.js";import{r as a}from"./state-7B7Yt9om.js";import{P as Q,g as R,S as A,d as W,I as M}from"./storage-helpers-h0mJMTqi.js";import{s as G,c as L,r as N,a as B}from"./session-state-Cbzz7Lnd.js";import{S as J,g as U}from"./help-content-CnhNwjvg.js";import{h as z,g as I,i as F}from"./dom-helpers-DD7-pOn-.js";import{R as Y,g as X}from"./instructor-auth-z7mVUIDs.js";import{c as Z}from"./qd-scores-modal-B3L_YXXc.js";import{e as ee}from"./query-C-S87uso.js";import"./qd-confirm-dialog-CWA4vaaR.js";import{g as te,r as se}from"./migration-D6BjUxmC.js";import{b as oe,C as re}from"./dom-config-reader-DImSGrCl.js";import"./qd-modal-Co8ngVCc.js";import"./qd-help-trigger-DqOyfU8-.js";import"./qd-help-popup-DyrM3QuK.js";const $=D`
   :host {
     display: inline-block;
     font-family:
@@ -313,14 +313,14 @@ import{i as D,a as f,x as d,B as H,E as K}from"./lit-element-DR9D0stx.js";import
       <button
         @click=${this.handleSave}
         ?disabled=${this.students.length===0}
-        class="secondary compact"
+        class="primary compact"
         title=${this.students.length===0?"No students to back up":"Save every student record to a file, to restore after the browser is cleared"}
       >
         Save backup
       </button>
       <button
         @click=${this.handleRestoreRequest}
-        class="secondary compact"
+        class="primary compact"
         title="Load student records from a backup file"
       >
         Restore backup
