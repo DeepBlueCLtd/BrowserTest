@@ -54,7 +54,7 @@ export function handleCellEdit(
  * @param cell - Editable analysis cell
  * @returns The label, or undefined when the row has none
  */
-export function cellLabel(cell: HTMLTableCellElement): string | undefined {
+function cellLabel(cell: HTMLTableCellElement): string | undefined {
   const labelId = cell.getAttribute('aria-labelledby');
   const text = labelId ? document.getElementById(labelId)?.textContent : undefined;
   const label = text?.replace(/\s+/g, ' ').trim().replace(/:$/, '').trim();
@@ -68,7 +68,7 @@ export function cellLabel(cell: HTMLTableCellElement): string | undefined {
  * @param cellKey - Cell key
  * @param content - Cell content
  */
-export async function saveCellData(
+async function saveCellData(
   metadata: AnalysisTableMetadata,
   cellKey: CellKey,
   content: string,

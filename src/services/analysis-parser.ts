@@ -71,7 +71,7 @@ function hashString(input: string, length = 16): string {
  * }
  * ```
  */
-export function generateTableId(table: HTMLTableElement): TableId {
+function generateTableId(table: HTMLTableElement): TableId {
   const rows = getTableRows(table);
   const firstRow = rows[0];
   const cols = firstRow ? getRowCells(firstRow).length : 0;
@@ -101,7 +101,7 @@ export function generateTableId(table: HTMLTableElement): TableId {
  * console.log(key); // "R2C4#f:abc123de"
  * ```
  */
-export function generateCellKey(row: number, col: number, content: string): CellKey {
+function generateCellKey(row: number, col: number, content: string): CellKey {
   // Normalize content: collapse whitespace, trim
   const normalized = content.replace(/\s+/g, ' ').trim();
 

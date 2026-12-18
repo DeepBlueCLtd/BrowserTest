@@ -1,6 +1,6 @@
 /**
  * Frozen Type Contracts for Sonar Quiz System
- * Version: 1.4.0 (Removed PinResetEvent)
+ * Version: 1.4.0 (Removed PinResetEvent and unused constants)
  *
  * These types are FROZEN and must not be modified without version bump.
  * Any changes require migration strategy and backwards compatibility.
@@ -8,6 +8,8 @@
  * Changelog:
  * - 1.4.0: Removed `PinResetEvent`. The `auditLog` store it was written to had no
  *   reader; DB v6 drops it. No migration: the app is not yet in use.
+ *   Also removed `QuizExport`, `EVENT_NAMESPACE`, `CSS_CLASSES`, `ELEMENT_IDS`,
+ *   `INJECTION_SELECTORS` and `LIMITS`, which nothing used.
  * - 1.3.0: Added `StorageAdapter.updateStudent()`, a read-modify-write in one
  *   transaction. A separate get then save let two saves in flight overwrite each
  *   other. Additive: no stored data changes.
@@ -266,24 +268,6 @@ export interface StudentSummary {
   lastActive: string;
 }
 
-/** Quiz results export format */
-export interface QuizExport {
-  /** Export timestamp */
-  timestamp: string;
-  /** Release version */
-  release: ReleaseId;
-  /** Document ID */
-  docId: string;
-  /** Student results */
-  students: StudentSummary[];
-  /** Detailed answers by page */
-  details?: {
-    pageId: PageId;
-    studentId: ServiceId;
-    answers: AnswerRecord[];
-  }[];
-}
-
 // ============================================================================
 // DOM ENHANCEMENT
 // ============================================================================
@@ -351,9 +335,6 @@ export interface StorageAdapter {
 // EVENTS
 // ============================================================================
 
-/** Custom event namespace */
-export const EVENT_NAMESPACE = 'qd';
-
 /** Event type definitions */
 export interface QuizEvents {
   'qd:login': { detail: SessionData };
@@ -416,37 +397,4 @@ export const PIN_CONSTANTS = {
   KDF_ITERATIONS: 600_000,
   /** Random salt length in bytes for the PIN KDF */
   SALT_BYTES: 16,
-} as const;
-
-/** CSS classes for DOM selection */
-export const CSS_CLASSES = {
-  QUIZ_TABLE: 'qd-quiz',
-  ANALYSIS_TABLE: 'qd-analysis',
-  TEST_LINK: 'quizPageBtn',
-} as const;
-
-/** Element IDs */
-export const ELEMENT_IDS = {
-  STATUS_PANEL: 'qd-status',
-} as const;
-
-/**
- * CSS selectors for DOM injection points
- *
- * These are default/reference values. Actual selectors are configurable
- * via SonarQuizConfig.statusPanelContainer option.
- *
- * @see SonarQuizConfig in src/index.ts
- */
-export const INJECTION_SELECTORS = {
-  /** Default navbar container for Oxygen WebHelp templates */
-  NAVBAR_CONTAINER: '.wh_top_menu_and_indexterms_link',
-} as const;
-
-/** Validation limits */
-export const LIMITS = {
-  MAX_QUESTIONS_PER_PAGE: 100,
-  MAX_CELL_CONTENT_LENGTH: 500,
-  MAX_NAME_LENGTH: 100,
-  MAX_SERVICE_ID_LENGTH: 10,
 } as const;
