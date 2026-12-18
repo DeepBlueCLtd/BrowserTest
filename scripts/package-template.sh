@@ -11,7 +11,9 @@
 #   generate-password-hash.html    makes the qd-instructor-hash value
 #
 # The layout mirrors the repository's dita/ folder, because the project file
-# finds the template at ${pd}/../template/ and writes to ${pd}/../out/.
+# finds the template at ${pd}/../template/. In the repository the scenario
+# publishes straight into dita-demo/ (the committed demo); in the zip that
+# output folder is rewritten to ${pd}/../out/oxygen, beside the author's files.
 #
 # The quiz script is the committed one. It is checked against a fresh build
 # first, so a zip can never carry a stale script.
@@ -35,6 +37,16 @@ trap 'rm -rf "$STAGE"' EXIT
   | grep -v '\(^\|/\)\.[^/]*$' \
   | tar -cf - -T - | tar -xf - -C "$STAGE")
 cp dita/AUTHORS.md "$STAGE/README.md"
+
+REPO_OUTPUT='${pd}/../../dita-demo'
+AUTHOR_OUTPUT='${pd}/../out/oxygen'
+XPR="$STAGE/dita/browsertest-quiz.xpr"
+grep -F "<String>${REPO_OUTPUT}</String>" "$XPR" >/dev/null || {
+  echo "❌ dita/dita/browsertest-quiz.xpr no longer publishes to ${REPO_OUTPUT}" >&2
+  exit 1
+}
+sed -i.bak "s|<String>${REPO_OUTPUT}</String>|<String>${AUTHOR_OUTPUT}</String>|" "$XPR"
+rm -f "$XPR.bak"
 
 mkdir -p dist
 rm -f "$OUT"

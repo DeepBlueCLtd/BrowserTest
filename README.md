@@ -51,29 +51,26 @@ npm test
 npm run build
 ```
 
-## Demo Files
+## Demo
 
-The `demo/` directory contains standalone HTML test files that demonstrate the system's functionality:
-
-- **quiz-index.html** – Index page with login UI and navigation
-- **quiz-examples.html** – Interactive quiz tables (MCQ and numeric questions)
-- **analysis-examples.html** – Editable analysis tables for student work
-
-To test the demo files:
+`dita-demo/` is the one published copy of the sample publication: a real Oxygen
+WebHelp publish of `dita/dita/`. The E2E suite drives it over `file://`, and the
+Pages deploy and PR previews serve it.
 
 ```bash
-# Build the project first
-npm run build
+# Put the current bundle into dita-demo/ (the copy there is git-ignored)
+npm run build:dita:plain
 
-# Option 1: Open directly in browser (file:// protocol)
-open demo/quiz-index.html
+# Option 1: open directly in the browser (file:// protocol)
+open dita-demo/index.html
 
-# Option 2: Serve via HTTP for full functionality
+# Option 2: serve over HTTP
 python3 -m http.server 8000
-# Then visit: http://localhost:8000/demo/quiz-index.html
+# Then visit: http://localhost:8000/dita-demo/index.html
 ```
 
-See [demo/README.md](./demo/README.md) for detailed testing instructions, workflow guides, and troubleshooting tips.
+The demo instructor password is `pwd`. To refresh `dita-demo/`, publish with the
+scenario in `dita/dita/browsertest-quiz.xpr` (it writes straight into `dita-demo/`) and commit.
 
 ## Testing
 

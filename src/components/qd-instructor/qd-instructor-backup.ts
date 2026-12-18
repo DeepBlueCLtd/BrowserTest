@@ -184,7 +184,7 @@ export class QdInstructorBackup extends LitElement {
       <button
         @click=${this.handleSave}
         ?disabled=${this.students.length === 0}
-        class="secondary compact"
+        class="primary compact"
         title=${this.students.length === 0
           ? 'No students to back up'
           : 'Save every student record to a file, to restore after the browser is cleared'}
@@ -193,7 +193,7 @@ export class QdInstructorBackup extends LitElement {
       </button>
       <button
         @click=${this.handleRestoreRequest}
-        class="secondary compact"
+        class="primary compact"
         title="Load student records from a backup file"
       >
         Restore backup

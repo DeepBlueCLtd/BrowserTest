@@ -140,7 +140,8 @@ npm run analyze:e2e-gaps # E2E feature coverage report (docs/test-coverage-repor
 npm run build           # Production build (IIFE + ESM)
 npm run build:dita      # Build (storage obfuscated) + copy bundle to DITA directories; commit dita/template/resources/sonar-quiz.iife.js (CI: check:template-script)
 npm run build:dita:plain # Same, with plain storage (development and plain-mode E2E)
-npm run update-dita-demo # Sync dita/out/oxygen → dita-demo/ (for PR previews)
+npm run check:answer-leak -- dita-demo # Fail on plaintext answers in the published demo (CI)
+npm run check:stale-pages -- dita-demo # Fail on pages left over from an earlier publish (CI)
 npm run lint            # TypeScript + ESLint checks
 npm run format:check    # Prettier formatting verification
 
@@ -154,75 +155,77 @@ npm run size-check      # Verify bundle ≤100KB min+gzip
 **Branch-based**: Both workflows push to `gh-pages` branch, GitHub Pages serves from there.
 
 ### Production (Main Branch)
-Live at: `https://DeepBlueCLtd.github.io/BrowserTest/main/`
-- Deploys demo files to `main/` folder in `gh-pages` branch
+Live at: `https://DeepBlueCLtd.github.io/BrowserTest/main/` (the site root is a landing page linking it and the PR preview index)
+- Deploys demo files to `main/` folder in `gh-pages` branch, replacing `main/` only; nothing else on the branch is touched
 - Auto-deploys on every push to `main`
 - Workflow: `.github/workflows/pages.yml`
-- Content: demo HTML files + dist/ bundle
+- Content: DITA demo (`dita-demo/`) + dist/ bundle + walkthrough slides
 
 ### PR Preview Deployments
-Each PR automatically gets a preview deployment:
-- **DITA WebHelp**: `https://DeepBlueCLtd.github.io/BrowserTest/pr-{number}/`
-- **Storybook**: `https://DeepBlueCLtd.github.io/BrowserTest/pr-{number}/storybook/`
+Each PR automatically gets a preview deployment, **kept after the PR closes**:
+- **Index**: `https://DeepBlueCLtd.github.io/BrowserTest/previews/` lists every published preview, most recently published first, with its state (open/merged/closed)
+- **DITA WebHelp**: `https://DeepBlueCLtd.github.io/BrowserTest/previews/pr-{number}/`
+- **Storybook**: `https://DeepBlueCLtd.github.io/BrowserTest/previews/pr-{number}/storybook/`
 - **Auto-posted**: PR comment includes live preview links
-- **Auto-cleanup**: Preview deleted when PR closes/merges
+- **On close**: the preview stays, minus its Storybook (~6 MB, the same framework code in every PR); the index records it as merged or closed
 - **Build policy**: Requires successful compilation, ignores test failures
-- **Workflow**: `.github/workflows/pr-preview.yml`
-- Content: DITA output + Storybook static build
+- **Workflow**: `.github/workflows/pr-preview.yml`; the index is written by `scripts/preview-index.js` from `previews/previews.json`
+- Content: DITA output + Storybook static build + walkthrough
+- Both workflows share the `gh-pages-deploy` concurrency group, so only one writes to `gh-pages` at a time
+- Size: an open preview is ~14 MB and a closed one ~8 MB; GitHub Pages sites are capped at 1 GB, so old previews will eventually need pruning by hand (delete `previews/pr-N/` and its entry in `previews.json`)
 
 **Prerequisites**:
 - GitHub Pages enabled with "Deploy from a branch" → `gh-pages` branch (Settings → Pages)
 - Workflow permissions: "Read and write" (Settings → Actions → General → Workflow permissions)
-- `dita-demo/` directory populated (run `npm run update-dita-demo` after DITA builds)
+- `dita-demo/` directory populated (the Oxygen scenario publishes straight into it)
 
 **DITA Demo Sync**:
 - `dita-demo/` is version-controlled and deployed by CI
-- After building DITA output: `npm run update-dita-demo` to sync `dita/out/oxygen/` → `dita-demo/`
+- Publish with the BrowserTest Quiz scenario in `dita/dita/browsertest-quiz.xpr`: it writes straight into `dita-demo/`, no npm step
 - Commit updated `dita-demo/` before pushing PR for preview deployment
 
 **Path structure on gh-pages branch**:
 ```
 gh-pages/
+├── index.html               # Landing page
 ├── main/                    # Production demo (main branch)
-│   ├── quiz-index.html
+│   ├── index.html
 │   ├── dist/
-│   └── ...
-├── pr-123/                  # PR #123 preview
-│   ├── oxygen-webhelp/      # DITA output (from dita-demo/)
-│   └── storybook/           # Storybook static build
-├── pr-124/                  # PR #124 preview
-│   ├── oxygen-webhelp/
-│   └── storybook/
-...
+│   └── walkthrough/
+└── previews/
+    ├── index.html           # PR preview index, newest first
+    ├── previews.json        # Record of every preview published
+    ├── pr-123/              # PR #123 preview (kept after close)
+    │   ├── index.html       # DITA output (from dita-demo/)
+    │   ├── storybook/       # Storybook static build (removed on close)
+    │   └── walkthrough/
+    └── ...
 ```
 
 ## Demo & Manual Testing
 
-The `demo/` directory contains standalone HTML files for manual testing and demonstration:
-
-- **demo/quiz-index.html**: Index page with login UI, status panel, and navigation with R/A/G badges
-- **demo/quiz-examples.html**: Interactive quiz tables (MCQ and numeric questions)
-- **demo/analysis-examples.html**: Editable analysis tables for free-form student work
+`dita-demo/` is the **only** published copy of the sample publication: a real Oxygen
+WebHelp publish of `dita/dita/`. Do not add hand-built mock pages beside it; the
+hand-built `demo/` mock pages were removed (Dec 2026): no test, CI job or deploy used them.
+It is used by:
+- the Playwright E2E specs under `tests/e2e/` (over `file://`)
+- `pages.yml` (production at `main/`) and `pr-preview.yml` (PR previews)
+- `scripts/capture-walkthrough.mjs` (the `docs/walkthrough/` screenshots)
 
 ### Quick Test Workflow
 ```bash
-# 1. Build the bundle
-npm run build
+# 1. Put the current bundle into dita-demo/ (that copy is git-ignored)
+npm run build:dita:plain
 
 # 2. Test via file:// protocol (recommended for offline testing)
-open demo/quiz-index.html
+open dita-demo/index.html
 
-# 3. Or serve via HTTP for full IndexedDB support
+# 3. Or serve via HTTP
 python3 -m http.server 8000
-# Visit: http://localhost:8000/demo/quiz-index.html
+# Visit: http://localhost:8000/dita-demo/index.html
 ```
 
-All demo files load the built bundle from `dist/sonar-quiz.iife.js` with configuration provided via hidden `<span>` elements. Debug logging is off by default and can be switched on at runtime with `setDebugMode(true)` from `src/utils/logger.ts` (exported on `window.SonarQuiz`). See **demo/README.md** for:
-- Detailed test scenarios (login, quiz interaction, analysis tables, session management)
-- Browser DevTools inspection tips (IndexedDB, sessionStorage, custom events)
-- Configuration examples using hidden span elements
-- Troubleshooting common issues
-- E2E testing integration guidance
+The demo instructor password is `pwd`. Debug logging is off by default and can be switched on at runtime with `setDebugMode(true)` from `src/utils/logger.ts` (exported on `window.SonarQuiz`).
 
 ## Definition of Done
 
@@ -520,7 +523,6 @@ diagnostic display, and no `data-qd-debug` attribute is read (see Constitution V
 - **docs/MAINTAINERS.md**: Maintainer guide — setup, repo map, where the truth lives, known issues
 - **docs/SECURITY.md**: What the project actually does for security, and its limits
 - **docs/history/**: Archived design reviews and proposals (historical, not current)
-- **demo/README.md**: Demo HTML files, testing workflows, troubleshooting guide
 - **specs/001-sonar-quiz-system/**: Feature spec, plan, data model, contracts
 
 ## Common Patterns
