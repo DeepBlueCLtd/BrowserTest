@@ -30,17 +30,30 @@ the classroom machine, but a compromised build tool could alter the script it bu
 The assets, in order: the correct quiz answers, other students' answers and names, and the
 instructor role, which unlocks both and can erase the class's data.
 
-## Intended use: practice, not formal assessment
+## Intended use: real tests
 
-BrowserTest is a **formative practice tool**. It helps students check their understanding and
-helps instructors see who needs help. It is not designed for exams or for any assessment whose
-result counts. Two properties make that so, by design:
+BrowserTest is used for real classroom tests as well as practice. The project owner has accepted
+the risk that comes with that (see [the risk acceptance](#accepted-risk-obfuscated-answers)
+below). A reviewer should weigh two limits, which this section states and the author pages do
+not repeat:
 
-- The answers are on the student's machine, obfuscated with a key that is also on the page.
-- Students may retry a question as many times as they like. The instructor sees each student's
-  attempts and whether they were right first time, which is the honest measure of what they knew.
+- **Answers can be decoded by a determined student.** The answers are on the student's machine,
+  obfuscated with a key that is also in the page. Obfuscation stops a student reading answers at
+  a glance, in the page, its source or a text editor. It does not stop a student who reads the
+  script or uses the browser's developer tools to decode them. Supervising a test reduces this
+  risk; nothing in the software removes it.
+- **Questions can be retried without limit.** Retries help learning. The instructor sees each
+  student's attempts and whether the first was right, and that first-attempt figure is the fair
+  test score. A final score that counts retries overstates what a student knew.
 
-A reviewer asked to accredit it for formal assessment should treat it as unsuitable.
+### Accepted risk: obfuscated answers
+
+On 18 December 2026 the project owner accepted the risk of shipping quiz answers obfuscated rather
+than protected. Answers in the published pages are encoded with a key that is also published in
+the page, and stored answers with a key in the script. Anyone who reads the script can reverse
+both. The alternative, keeping answers off the student's machine, would need a server, which the
+air-gapped, offline design rules out. The acceptance is recorded in the
+[decision log](../maintainers/decisions.md).
 
 ## The central limitation
 
