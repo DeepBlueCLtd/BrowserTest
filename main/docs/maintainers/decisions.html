@@ -35,9 +35,14 @@ that a later maintainer could otherwise undo by accident.</p>
 </tr>
 </thead>
 <tbody><tr>
-<td>BrowserTest is a formative practice tool, not a formal assessment tool. No change to answer protection or retries.</td>
-<td>Answers can only be obfuscated while the key is in the page, and retries help learning. Scores already show &quot;right first time&quot; for an honest measure. The docs say so for authors and reviewers.</td>
-<td><a href="../security/index.html#intended-use-practice-not-formal-assessment">Reviewer summary</a></td>
+<td><strong>Risk accepted by the project owner:</strong> quiz answers ship obfuscated, with the key in the page (published answers) or the script (stored answers), not protected.</td>
+<td>Keeping answers off the student&#39;s machine needs a server, which the offline, air-gapped design rules out. Obfuscation stops a student reading answers at a glance; a student with developer tools can decode them.</td>
+<td>Project owner, 18 Dec 2026. <a href="../security/index.html#accepted-risk-obfuscated-answers">Reviewer summary</a></td>
+</tr>
+<tr>
+<td>BrowserTest supports real tests, not only practice. No change to retries. Author pages say so plainly; the limits are stated only in the reviewer pages.</td>
+<td>The owner uses it for real testing. Unlimited retries help learning, and the first-attempt figure is the fair score. Replaces the earlier &quot;practice, not exams&quot; wording, which the owner rejected the same day.</td>
+<td>Project owner, 18 Dec 2026. <a href="../security/index.html#intended-use-real-tests">Reviewer summary</a>, <a href="../authors/index.html#using-it-for-tests">author overview</a></td>
 </tr>
 <tr>
 <td>Backups are files the instructor saves and restores. The unused <code>backups</code> store is dropped (DB version 5).</td>
