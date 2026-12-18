@@ -44,8 +44,10 @@
                 <xsl:value-of select="oxyf:getParameter('qd-db-name')"/>
             </span>
             <!-- Publication question total, counted during the publish
-                 (quizQuestionTotal.xsl; SRD 013 SCO-05) -->
-            <span id="qd-question-total" style="display:none;">
+                 (quizQuestionTotal.xsl; SRD 013 SCO-05). data-qd-source says
+                 where the map was found, so an empty total can be diagnosed -->
+            <span id="qd-question-total" style="display:none;"
+                data-qd-source="{$qd:question-total-source}">
                 <xsl:value-of select="$qd:question-total"/>
             </span>
             <!-- Key the runtime uses to decode quiz answers (quizAnswerEncoding.xsl) -->

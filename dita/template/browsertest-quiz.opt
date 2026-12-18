@@ -21,6 +21,15 @@
             <fragment
                 file="page-templates-fragments/page-head.xml"
                 placeholder="webhelp.fragment.head.main.page"/>
+            <!-- Search is removed (SRD 013 ANS-01). Setting both custom-search
+                 fragments, to an empty file, stops Oxygen emitting the search
+                 scripts and building the search index. See the fragment. -->
+            <fragment
+                file="page-templates-fragments/no-search.xml"
+                placeholder="webhelp.fragment.custom.search.engine.script"/>
+            <fragment
+                file="page-templates-fragments/no-search.xml"
+                placeholder="webhelp.fragment.custom.search.engine.results"/>
         </html-fragments>
         <parameters>
             <parameter name="webhelp.show.protection" value="yes"/>
