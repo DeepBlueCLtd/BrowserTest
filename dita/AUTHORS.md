@@ -56,7 +56,9 @@ The template hides each quiz answer and numeric tolerance in the published pages
 questions, and leaves out full-text search (its results used to show answers).
 
 **If the build stops** with a message about a quiz answer, the answer holds something other than
-digits, a minus or plus sign and a decimal point; fix it in the DITA source. A message about
+digits, a minus or plus sign and a decimal point; fix it in the DITA source. A message about an
+**MCQ answer** means the answer is not a whole number from 1 to the number of options in that
+question's list; the message names the topic and the question. A message about
 `qd-answer-key` means the key is not 13 different capital letters.
 
 ## 5. Check the result

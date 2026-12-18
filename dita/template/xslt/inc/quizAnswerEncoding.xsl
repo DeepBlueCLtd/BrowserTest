@@ -98,8 +98,39 @@
         <xsl:sequence select="concat($qd:prefix, translate($value, $qd:alphabet, qd:answer-key()))"/>
     </xsl:function>
 
-    <!-- Answer column: always encoded -->
+    <!--
+        Stop the build when an MCQ answer is not a whole number from 1 to the
+        number of options in the row's Detail list (issue #121). Otherwise the
+        question publishes, but no student can ever answer it correctly.
+    -->
+    <xsl:function name="qd:check-mcq-range" as="empty-sequence()">
+        <xsl:param name="answer-text" as="node()"/>
+        <xsl:variable name="entry" select="$answer-text/ancestor::*[contains(@class, ' topic/stentry ')][1]"/>
+        <xsl:variable name="detail" select="$entry/following-sibling::*[contains(@class, ' topic/stentry ')][1]"/>
+        <xsl:variable name="list" select="($detail//*[contains(@class, ' topic/ol ')])[1]"/>
+        <xsl:variable name="option-count" select="count($list/*[contains(@class, ' topic/li ')])"/>
+        <xsl:variable name="value" select="normalize-space(string($entry))"/>
+        <xsl:if test="exists($list) and not(matches($value, '^[0-9]+$')
+            and xs:integer($value) ge 1 and xs:integer($value) le $option-count)">
+            <xsl:message terminate="yes">
+                <xsl:text>MCQ answer "</xsl:text>
+                <xsl:value-of select="$value"/>
+                <xsl:text>" in topic "</xsl:text>
+                <xsl:value-of select="($entry/ancestor::*[contains(@class, ' topic/topic ')][1]/@id, '?')[1]"/>
+                <xsl:text>", question "</xsl:text>
+                <xsl:value-of select="normalize-space(string($entry/preceding-sibling::*[contains(@class, ' topic/stentry ')][1]))"/>
+                <xsl:text>", must be a whole number from 1 to </xsl:text>
+                <xsl:value-of select="$option-count"/>
+                <xsl:text>, because the question has </xsl:text>
+                <xsl:value-of select="$option-count"/>
+                <xsl:text> options. Fix the answer or the option list in the DITA source.</xsl:text>
+            </xsl:message>
+        </xsl:if>
+    </xsl:function>
+
+    <!-- Answer column: always encoded; an MCQ answer is range-checked first -->
     <xsl:template match="text()[normalize-space(.) != ''][qd:quiz-cell-column(.) = 2]" priority="20">
+        <xsl:sequence select="qd:check-mcq-range(.)"/>
         <xsl:value-of select="qd:encode(., .)"/>
     </xsl:template>
 
