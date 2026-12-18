@@ -365,20 +365,6 @@ export class StorageService {
       throw err;
     }
   }
-
-  /**
-   * Create backup of student record
-   *
-   * @param record - Student record to backup
-   */
-  async backup(record: StudentRecord): Promise<void> {
-    try {
-      await this.adapter.backup(record);
-      info(`Created backup for ${record.serviceId}`);
-    } catch (err) {
-      warn(`Failed to create backup for ${record.serviceId}`, err);
-    }
-  }
 }
 
 // ============================================================================

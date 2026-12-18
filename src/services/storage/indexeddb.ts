@@ -5,10 +5,10 @@
  * - `idb-connection`  — open/upgrade/recovery + schema (DB_VERSION, stores)
  * - `idb-helpers`     — promisify/runTransaction scaffolding
  * - `idb-codec`       — encryption-aware encode/decode + format checks
- * - `backup-repository` / `audit-log-repository` — non-student stores
+ * - `audit-log-repository` — the PIN-reset audit log
  *
  * Database: Configured via #qd-db-name element (REQUIRED)
- * Stores: students (main data), backups (backup copies), auditLog (PIN resets)
+ * Stores: students (main data), auditLog (PIN resets)
  * Keys: qd/{release}/u{serviceId}
  */
 
@@ -23,9 +23,8 @@ import { getStorageKey, StorageNotInitializedError, StorageError } from './adapt
 import { openDatabase, STORE_STUDENTS } from './idb-connection.js';
 import { promisifyRequest, runTransaction } from './idb-helpers.js';
 import { encodeForStore, decodeStoredValue, decodeCursorValue } from './idb-codec.js';
-import { createBackup } from './backup-repository.js';
 import { saveAuditEvent as persistAuditEvent } from './audit-log-repository.js';
-import { STORE_BACKUPS, STORE_AUDIT_LOG } from './idb-connection.js';
+import { STORE_AUDIT_LOG } from './idb-connection.js';
 
 /**
  * IndexedDB implementation of StorageAdapter
@@ -34,7 +33,6 @@ import { STORE_BACKUPS, STORE_AUDIT_LOG } from './idb-connection.js';
  * - Automatic schema creation with indexes
  * - Atomic transactions
  * - Quota error handling
- * - Backup functionality
  */
 export class IndexedDBStorageAdapter implements StorageAdapter {
   private db: IDBDatabase | null = null;
@@ -185,32 +183,17 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
   /**
    * Clear all data from the database.
    *
-   * Removes students, backups, and audit-log entries in a single atomic
+   * Removes students and audit-log entries in a single atomic
    * transaction.
    */
   async clearAll(): Promise<void> {
     const db = this.ensureInitialized();
-    const transaction = db.transaction(
-      [STORE_STUDENTS, STORE_BACKUPS, STORE_AUDIT_LOG],
-      'readwrite',
-    );
+    const transaction = db.transaction([STORE_STUDENTS, STORE_AUDIT_LOG], 'readwrite');
 
     await Promise.all([
       promisifyRequest(transaction.objectStore(STORE_STUDENTS).clear(), 'clearAll'),
-      promisifyRequest(transaction.objectStore(STORE_BACKUPS).clear(), 'clearAll'),
       promisifyRequest(transaction.objectStore(STORE_AUDIT_LOG).clear(), 'clearAll'),
     ]);
-  }
-
-  /**
-   * Create a backup of a student record.
-   *
-   * @param record - Student record to backup
-   * @throws StorageQuotaError if storage quota exceeded
-   */
-  async backup(record: StudentRecord): Promise<void> {
-    const db = this.ensureInitialized();
-    await createBackup(db, record);
   }
 
   /**

@@ -250,11 +250,23 @@ describe('IndexedDB Storage Adapter', () => {
       });
     }
 
+    function storeNames(dbName: string): Promise<string[]> {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(dbName);
+        req.onsuccess = () => {
+          const names = Array.from(req.result.objectStoreNames).sort();
+          req.result.close();
+          resolve(names);
+        };
+        req.onerror = () => reject(req.error ?? new Error('open failed'));
+      });
+    }
+
     it('creates the students store without indexes', async () => {
       expect(await studentIndexNames(TEST_DB_NAME)).toEqual([]);
     });
 
-    it('drops the v3 students indexes on upgrade and keeps the records', async () => {
+    it('drops the v3 students indexes and the backups store on upgrade, keeping the records', async () => {
       const dbName = 'test-v3-upgrade';
       await new Promise<void>((resolve, reject) => {
         const req = indexedDB.open(dbName, 3);
@@ -280,6 +292,7 @@ describe('IndexedDB Storage Adapter', () => {
       upgraded.close();
 
       expect(await studentIndexNames(dbName)).toEqual([]);
+      expect(await storeNames(dbName)).toEqual(['auditLog', 'students']);
       expect(students.map((s) => s.name)).toEqual(['Kept']);
       indexedDB.deleteDatabase(dbName);
     });
@@ -389,90 +402,10 @@ describe('IndexedDB Storage Adapter', () => {
       expect(students).toEqual([]);
     });
 
-    it('should clear backups as well', async () => {
-      const record: StudentRecord = {
-        schema: 1,
-        docId: 'doc-test',
-        release: '11-2024',
-        serviceId: 'RN2344',
-        name: 'Test Student',
-        attempted: 0,
-        correct: 0,
-        updated: '2024-11-16T10:00:00Z',
-        pages: {},
-      };
-
-      await adapter.saveStudent(record);
-      await adapter.backup(record);
-
-      await adapter.clearAll();
-
-      // Both students and backups should be cleared
-      const students = await adapter.getStudentsByRelease('11-2024');
-      expect(students).toEqual([]);
-    });
-
     it('should throw error if not initialized', async () => {
       const uninitializedAdapter = new IndexedDBStorageAdapter(TEST_DB_NAME);
 
       await expect(uninitializedAdapter.clearAll()).rejects.toThrow(StorageNotInitializedError);
-
-      uninitializedAdapter.close();
-    });
-  });
-
-  describe('backup()', () => {
-    it('should create backup of student record', async () => {
-      const record: StudentRecord = {
-        schema: 1,
-        docId: 'doc-test',
-        release: '11-2024',
-        serviceId: 'RN2344',
-        name: 'Test Student',
-        attempted: 5,
-        correct: 3,
-        updated: '2024-11-16T10:00:00Z',
-        pages: {},
-      };
-
-      await expect(adapter.backup(record)).resolves.toBeUndefined();
-    });
-
-    it('should create multiple backups', async () => {
-      const record: StudentRecord = {
-        schema: 1,
-        docId: 'doc-test',
-        release: '11-2024',
-        serviceId: 'RN2344',
-        name: 'Test Student',
-        attempted: 0,
-        correct: 0,
-        updated: '2024-11-16T10:00:00Z',
-        pages: {},
-      };
-
-      await adapter.backup(record);
-      await adapter.backup(record);
-      await adapter.backup(record);
-
-      // Should not throw
-    });
-
-    it('should throw error if not initialized', async () => {
-      const uninitializedAdapter = new IndexedDBStorageAdapter(TEST_DB_NAME);
-      const record: StudentRecord = {
-        schema: 1,
-        docId: 'doc-test',
-        release: '11-2024',
-        serviceId: 'RN2344',
-        name: 'Test',
-        attempted: 0,
-        correct: 0,
-        updated: '2024-11-16T10:00:00Z',
-        pages: {},
-      };
-
-      await expect(uninitializedAdapter.backup(record)).rejects.toThrow(StorageNotInitializedError);
 
       uninitializedAdapter.close();
     });

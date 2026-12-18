@@ -26,7 +26,7 @@ The demo pages load `dist/sonar-quiz.iife.js` and provide the hidden config span
 | `src/enhancers/` | Table upgrades (`quiz-table.ts`, `analysis-table.ts`), persistence tails, instructor overlays, `home-badges.ts` | `quiz-table-columns.ts` is where answers are stripped from the DOM |
 | `src/components/` | 22 Lit elements, all `qd-*` | `qd-instructor/` holds the instructor toolbar and its sub-panels |
 | `src/services/` | Parsers, state calculation, scores, session, `storage-service.ts` | `auth/` = instructor password + student PIN + rate limiter |
-| `src/services/storage/` | IndexedDB adapter, connection/schema (`DB_VERSION = 4`), codec, obfuscation, migrations | Key format `qd/{release}/u{serviceId}` |
+| `src/services/storage/` | IndexedDB adapter, connection/schema (`DB_VERSION = 5`), codec, obfuscation, migrations | Key format `qd/{release}/u{serviceId}` |
 | `src/config/` | Hidden-span config reader, feature flags, help text | `dom-config-reader.ts` is the config contract |
 | `src/types/contracts.ts` | Frozen types, event names, storage keys | Do not change without a schema bump |
 | `tests/unit`, `tests/integration`, `tests/e2e` | Vitest, Vitest (separate config), Playwright | E2E drives `dita-demo/` pages over `file://` |
@@ -99,7 +99,7 @@ Storybook started with `ENCRYPT_STORAGE=true` and `npm run test:e2e:encrypted`. 
 Tracked in `docs/PROJECT_STATE.md` §8. At the time of writing the open items are: **no visual
 regression testing** (Chromatic was dropped in September 2026; CI proves stories compile but
 nothing compares rendered output — Playwright screenshot assertions would be the replacement);
-no runtime validation banner for authoring errors; no `qd:storage-error` event; no cross-tab sync; `backups` store never written; no formal WCAG audit (an automated axe-core check of the demo pages runs in E2E since SRD 013, `tests/e2e/accessibility.spec.ts`); ESM bundle
+no runtime validation banner for authoring errors; no `qd:storage-error` event; no cross-tab sync; no backup outside the browser (the unused `backups` store was dropped in DB v5); no formal WCAG audit (an automated axe-core check of the demo pages runs in E2E since SRD 013, `tests/e2e/accessibility.spec.ts`); ESM bundle
 unbudgeted.
 
 ## 7. Adding a feature

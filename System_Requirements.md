@@ -232,7 +232,6 @@ Author runtime validation:
 
 ## 11. Data Integrity & Safety
 - Writes to IndexedDB use atomic transactions.
-- Local backups written every 5th save.
 - Verify on reload (`schema` version check).
 - Hard refresh or reboot **does not** lose data.
 - Instructor erase is the only destructive operation.
