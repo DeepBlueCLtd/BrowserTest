@@ -242,6 +242,12 @@ is per tab and removed on logout and on the 10-minute timeout. It was left reada
   (`src/utils/storage-helpers.ts`), which removes every sessionStorage key beginning with
   `qd/` or `qd:` — the latter covers PIN lockout entries (`qd:pin-attempts:*`), which were
   previously left behind. It does not delete the database itself or touch other open tabs.
+- **Backup file**: `src/components/qd-instructor/qd-instructor-backup.ts`. Save backup writes
+  the release's student records to a JSON file, **unobfuscated and with PIN verifiers**, so a
+  restore lets students log in again. A 4-digit PIN verifier can be brute-forced offline, so the
+  file is as sensitive as the database: keep it where the class data is kept. Restore requires
+  the instructor password (SEC-03), rejects a file for another release or with a damaged
+  record, and never overwrites a record that is newer in the browser.
 - **Logging**: `src/utils/logger.ts` masks service IDs (`maskServiceId`: `RN2344` → `RN****`)
   in log output. PINs and passwords are never logged.
 

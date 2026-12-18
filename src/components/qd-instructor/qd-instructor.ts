@@ -15,6 +15,7 @@ import { getStorageService } from '../../services/storage-service.js';
 import './qd-instructor-unlock.js';
 import './qd-instructor-scores.js';
 import './qd-instructor-export.js';
+import './qd-instructor-backup.js';
 import './qd-instructor-manage.js';
 import '../qd-build-info.js';
 import '../qd-pin-reset-dialog.js';
@@ -227,6 +228,11 @@ export class QdInstructor extends LitElement {
     this.students = [];
   };
 
+  /** A backup was restored: reload the class so scores and exports see it. */
+  private handleDataRestored = (): void => {
+    void this.refreshStudents();
+  };
+
   private handleLogout = (): void => {
     const session = getJSON<SessionData>(STORAGE_KEYS.SESSION);
 
@@ -309,6 +315,11 @@ export class QdInstructor extends LitElement {
         <button @click=${this.handleViewScores} class="primary compact">View All Scores</button>
 
         <qd-instructor-export .students=${this.students}></qd-instructor-export>
+
+        <qd-instructor-backup
+          .students=${this.students}
+          @qd:data-restored=${this.handleDataRestored}
+        ></qd-instructor-backup>
 
         <span class="danger-zone" role="group" aria-label="Actions that change student data">
           <button @click=${this.handleResetPins} class="outline-danger compact">Reset PINs</button>
