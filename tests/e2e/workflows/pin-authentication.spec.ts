@@ -218,7 +218,7 @@ test.describe('PIN Authentication', () => {
       await page.evaluate(async () => {
         return new Promise<void>((resolve, reject) => {
           // Use BrowserTestDB as configured in dita-demo
-          const request = indexedDB.open('BrowserTestDB', 3);
+          const request = indexedDB.open('BrowserTestDB', 4);
           request.onupgradeneeded = () => {
             const db = request.result;
             if (!db.objectStoreNames.contains('students')) {
@@ -306,7 +306,7 @@ test.describe('PIN Authentication', () => {
       // Create plain (non-obfuscated) student data directly in IndexedDB
       await page.evaluate(async () => {
         return new Promise<void>((resolve, reject) => {
-          const request = indexedDB.open('BrowserTestDB', 3);
+          const request = indexedDB.open('BrowserTestDB', 4);
           request.onupgradeneeded = () => {
             const db = request.result;
             if (!db.objectStoreNames.contains('students')) {
@@ -374,7 +374,7 @@ test.describe('PIN Authentication', () => {
       // Create plain student data
       await page.evaluate(async () => {
         return new Promise<void>((resolve, reject) => {
-          const request = indexedDB.open('BrowserTestDB', 3);
+          const request = indexedDB.open('BrowserTestDB', 4);
           request.onupgradeneeded = () => {
             const db = request.result;
             if (!db.objectStoreNames.contains('students')) {
@@ -444,7 +444,7 @@ test.describe('PIN Authentication', () => {
       // Create plain student data
       await page.evaluate(async () => {
         return new Promise<void>((resolve, reject) => {
-          const request = indexedDB.open('BrowserTestDB', 3);
+          const request = indexedDB.open('BrowserTestDB', 4);
           request.onupgradeneeded = () => {
             const db = request.result;
             if (!db.objectStoreNames.contains('students')) {

@@ -26,7 +26,7 @@ The demo pages load `dist/sonar-quiz.iife.js` and provide the hidden config span
 | `src/enhancers/` | Table upgrades (`quiz-table.ts`, `analysis-table.ts`), persistence tails, instructor overlays, `home-badges.ts` | `quiz-table-columns.ts` is where answers are stripped from the DOM |
 | `src/components/` | 22 Lit elements, all `qd-*` | `qd-instructor/` holds the instructor toolbar and its sub-panels |
 | `src/services/` | Parsers, state calculation, scores, session, `storage-service.ts` | `auth/` = instructor password + student PIN + rate limiter |
-| `src/services/storage/` | IndexedDB adapter, connection/schema (`DB_VERSION = 3`), codec, obfuscation, migrations | Key format `qd/{release}/u{serviceId}` |
+| `src/services/storage/` | IndexedDB adapter, connection/schema (`DB_VERSION = 4`), codec, obfuscation, migrations | Key format `qd/{release}/u{serviceId}` |
 | `src/config/` | Hidden-span config reader, feature flags, help text | `dom-config-reader.ts` is the config contract |
 | `src/types/contracts.ts` | Frozen types, event names, storage keys | Do not change without a schema bump |
 | `tests/unit`, `tests/integration`, `tests/e2e` | Vitest, Vitest (separate config), Playwright | E2E drives `dita-demo/` pages over `file://` |

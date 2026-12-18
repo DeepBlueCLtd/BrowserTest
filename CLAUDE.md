@@ -27,7 +27,7 @@ User Input → DOM Handler → Service Layer → Storage Adapter
 **Storage Strategy**:
 - **IndexedDB**: Primary persistence with composite keys `qd/{release}/u{serviceId}`
   - Database name: `BrowserTest` (defined in `src/services/storage/indexeddb.ts`)
-  - Object stores: `students`, `backups`, `auditLog` (DB version 3, see `src/services/storage/idb-connection.ts`)
+  - Object stores: `students`, `backups`, `auditLog` (DB version 4, see `src/services/storage/idb-connection.ts`; `students` has no indexes, reads scan it)
 - **sessionStorage**: Active session + R/A/G cache (expires after 10 min idle; SRD 013)
 - **No network**: All data remains local, no telemetry/CDN/remote config
 

@@ -236,6 +236,55 @@ describe('IndexedDB Storage Adapter', () => {
     });
   });
 
+  describe('schema (v4)', () => {
+    function studentIndexNames(dbName: string): Promise<string[]> {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(dbName);
+        req.onsuccess = () => {
+          const db = req.result;
+          const names = Array.from(db.transaction('students').objectStore('students').indexNames);
+          db.close();
+          resolve(names);
+        };
+        req.onerror = () => reject(req.error ?? new Error('open failed'));
+      });
+    }
+
+    it('creates the students store without indexes', async () => {
+      expect(await studentIndexNames(TEST_DB_NAME)).toEqual([]);
+    });
+
+    it('drops the v3 students indexes on upgrade and keeps the records', async () => {
+      const dbName = 'test-v3-upgrade';
+      await new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open(dbName, 3);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          const students = db.createObjectStore('students', { keyPath: null });
+          students.createIndex('by-release', 'release', { unique: false });
+          students.createIndex('by-service-id', 'serviceId', { unique: false });
+          students.put({ release: 'R', serviceId: '1', name: 'Kept' }, 'qd/R/u1');
+          db.createObjectStore('backups', { keyPath: null });
+          db.createObjectStore('auditLog', { keyPath: 'eventId' });
+        };
+        req.onsuccess = () => {
+          req.result.close();
+          resolve();
+        };
+        req.onerror = () => reject(req.error ?? new Error('open failed'));
+      });
+
+      const upgraded = new IndexedDBStorageAdapter(dbName);
+      await upgraded.init();
+      const students = await upgraded.getStudentsByRelease('R');
+      upgraded.close();
+
+      expect(await studentIndexNames(dbName)).toEqual([]);
+      expect(students.map((s) => s.name)).toEqual(['Kept']);
+      indexedDB.deleteDatabase(dbName);
+    });
+  });
+
   describe('getStudentsByRelease()', () => {
     it('should return empty array for release with no students', async () => {
       const result = await adapter.getStudentsByRelease('11-2024');

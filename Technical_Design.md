@@ -50,7 +50,7 @@
 
 ## 7. Data and Session Model
 - **Record key:** `qd/{release}/u{serviceId}` (`src/services/storage/adapter-utils.ts`).
-- **Object stores:** `students`, `backups`, `auditLog`; `DB_VERSION = 3` (`src/services/storage/idb-connection.ts`). Missing stores trigger a delete‑and‑recreate recovery. `backups` is currently never written (`StorageService.backup()` has no callers).
+- **Object stores:** `students` (no indexes since v4), `backups`, `auditLog`; `DB_VERSION = 4` (`src/services/storage/idb-connection.ts`). Missing stores trigger a delete‑and‑recreate recovery. `backups` is currently never written (`StorageService.backup()` has no callers).
 - **Schema:** `SCHEMA_VERSION = 2`; v1 records are migrated lazily on read (`migration.ts`).
 - **Page object:** `answers[]`, `firstAttempted`, `lastAttempted`, `state`, optional `analysis{tableId, cells, firstEdited, lastEdited}` (`src/types/contracts.ts`).
 - **Persistence:** Atomic read‑modify‑write per save through `StorageService` → `IndexedDBStorageAdapter`.
