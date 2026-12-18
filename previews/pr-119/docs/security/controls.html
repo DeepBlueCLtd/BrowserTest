@@ -140,8 +140,8 @@ disappears when the tab closes or sessionStorage is cleared. Successful login cl
 record and sets the PIN (<code>auth-service.ts</code>, &quot;New student&quot; branch). Anyone who knows a service
 ID before its owner logs in owns that record.</li>
 <li>Instructor PIN reset (<code>src/services/pin-reset-service.ts</code>, <code>resetPin</code> in
-<code>src/services/auth/pin-record.ts</code>) sets <code>pinHash: &#39;&#39;</code> and appends a <code>PinResetEvent</code> to the
-<code>auditLog</code> object store. The next login for that ID, by whoever presents it, sets a new PIN
+<code>src/services/auth/pin-record.ts</code>) sets <code>pinHash: &#39;&#39;</code>. No record of the reset is kept (an
+<code>auditLog</code> store that nothing read was dropped in DB version 6). The next login for that ID, by whoever presents it, sets a new PIN
 (<code>!hasPinSet(existingStudent)</code> branch). The reset is applied to the stored record in one
 transaction, so answers the student saved after the instructor&#39;s list loaded are kept.</li>
 </ul>
@@ -224,8 +224,8 @@ is per tab and removed on logout and on the 10-minute timeout. It was left reada
 <h2 id="7-data-isolation-sessions-erase">7. Data isolation, sessions, erase</h2>
 <ul>
 <li><strong>Keys</strong>: <code>qd/{release}/u{serviceId}</code> (<code>getStorageKey</code> in
-<code>src/services/storage/adapter-utils.ts</code>). Stores: <code>students</code>, <code>auditLog</code>
-(<code>src/services/storage/idb-connection.ts</code>, <code>DB_VERSION = 5</code>). The database name comes from
+<code>src/services/storage/adapter-utils.ts</code>). One store, <code>students</code>
+(<code>src/services/storage/idb-connection.ts</code>, <code>DB_VERSION = 6</code>). The database name comes from
 <code>#qd-db-name</code> and is required. Isolation between releases is by key prefix inside one
 database, not by browser origin; any script that can open the database sees all releases.</li>
 <li><strong>Session</strong>: <code>SESSION_TIMEOUT_MS = 10 * 60 * 1000</code> (<code>src/types/contracts.ts</code>; 30 minutes

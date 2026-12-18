@@ -67,7 +67,7 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 </tr>
 <tr>
 <td><code>src/services/storage/</code></td>
-<td>IndexedDB adapter, connection/schema (<code>DB_VERSION = 5</code>), codec (answer encoding)</td>
+<td>IndexedDB adapter, connection/schema (<code>DB_VERSION = 6</code>), codec (answer encoding)</td>
 <td>Key format <code>qd/{release}/u{serviceId}</code></td>
 </tr>
 <tr>
@@ -97,7 +97,7 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 </tr>
 <tr>
 <td><code>scripts/</code></td>
-<td>Bundle size check, test-gap check, E2E gap report</td>
+<td>Bundle size, template-script, answer-leak and stale-page checks; docs site; template zip; walkthrough capture</td>
 <td>All wired into CI or <code>npm run</code></td>
 </tr>
 <tr>
@@ -149,11 +149,6 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 <td>CI enforces thresholds in <code>vitest.integration.config.ts</code></td>
 </tr>
 <tr>
-<td>Untested-file ratchet</td>
-<td><code>npm run test:gaps -- --max-gaps N</code></td>
-<td>CI (<code>N</code> set in <code>ci.yml</code>)</td>
-</tr>
-<tr>
 <td>Bundle size</td>
 <td><code>npm run build &amp;&amp; npm run size-check</code></td>
 <td>CI, 100 KB gzip on the IIFE (raised from 40 KB by SRD 013)</td>
@@ -167,11 +162,6 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 <td>Oxygen template zip</td>
 <td><code>npm run package:template</code></td>
 <td>CI artifact on every PR; attached to each release. Content authors cannot run npm, so this zip (project file, sample, template with the committed script, <code>dita/AUTHORS.md</code> as its README) is how they publish (<code>dita/README.md</code>)</td>
-</tr>
-<tr>
-<td>Demo output without Oxygen</td>
-<td><code>npm run protect-dita-demo</code></td>
-<td>Manual: applies the template&#39;s answer encoding, question total and search removal to <code>dita-demo/</code> (<code>dita/README.md</code>)</td>
 </tr>
 <tr>
 <td>Published output</td>
@@ -199,7 +189,7 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 <td><code>release.yml</code> builds and publishes; see <code>docs/RELEASE.md</code>. Last release: <code>v0.2.0</code>, 2025-11-29. Bump <code>package.json</code> first — <code>VERSION</code> in the bundle is injected from it.</td>
 </tr>
 </tbody></table>
-<p><strong>Raising the ratchets.</strong> The coverage thresholds and <code>--max-gaps</code> value are set to the measured
+<p><strong>Raising the ratchets.</strong> The coverage thresholds are set to the measured
 level. When you add tests, raise them in the same PR so the improvement is locked in.</p>
 <p><strong>E2E locally.</strong> The specs open <code>dita-demo/</code> over <code>file://</code>; there is no web server to start.
 Run <code>npm run build:dita</code> first. If the installed Chromium is not the build Playwright expects
@@ -223,7 +213,6 @@ differs from a fresh build, so commit it with any <code>src/</code> change.</p>
 <li><strong>Sessions expire after 10 minutes idle</strong> (shared machine). Expiry sets <code>qd:session-expired</code>, fires a <code>qd:session-expired</code> event, and the login form explains what happened.</li>
 <li><strong><code>needsMigration()</code> compares with <code>PIN_SCHEMA_VERSION</code> (2), not <code>SCHEMA_VERSION</code>.</strong> Comparing with the current schema would send every PIN-bearing record back through PIN setup after a bump, letting the next person choose someone else&#39;s PIN.</li>
 <li><strong>Coverage is per suite.</strong> Unit and integration produce separate reports; there is no merged figure.</li>
-<li><strong><code>analyze:e2e-gaps</code> only scans <code>tests/e2e/workflows/</code></strong> and uses a hard-coded feature list. Treat its &quot;100% covered&quot; as a floor.</li>
 <li><strong>Instructor password lockout.</strong> Two wrong passwords are free; the third starts a 2/4/8/16/30 s backoff, reset by a correct password. Tests that retry immediately after a deliberate failure must account for this.</li>
 <li><strong><code>qd-confirm-dialog</code> renders its message with <code>unsafeHTML</code>.</strong> Escape anything user-supplied with <code>escapeHtml()</code> before passing it in.</li>
 <li><strong>The bundle ceiling is 100 KB gzip</strong> (raised from 40 KB by SRD 013). It exists to catch an accidentally bundled dependency, not to ration features.</li>
@@ -236,7 +225,7 @@ no runtime validation banner for authoring errors; no <code>qd:storage-error</co
 <h2 id="7-adding-a-feature">7. Adding a feature</h2>
 <ol>
 <li>Create <code>specs/0NN-name/</code> with <code>spec.md</code>, <code>plan.md</code>, <code>tasks.md</code> (the Spec Kit skills in <code>.claude/</code> generate these).</li>
-<li>Tests first (<code>CLAUDE.md</code> → TDD workflow). Put unit tests at <code>tests/unit/&lt;same path as src&gt;/&lt;name&gt;.test.ts</code> so the gap check finds them.</li>
+<li>Tests first (<code>CLAUDE.md</code> → TDD workflow). Put unit tests at <code>tests/unit/&lt;same path as src&gt;/&lt;name&gt;.test.ts</code>.</li>
 <li>Keep the IIFE under budget; run <code>npm run size-check</code> before pushing.</li>
 <li>If you add or rename a <code>qd:*</code> event, update <code>Technical_Design.md</code> §19 and <code>src/types/contracts.ts</code> together.</li>
 <li>Run the full definition-of-done list in <code>CLAUDE.md</code> before opening a PR.</li>

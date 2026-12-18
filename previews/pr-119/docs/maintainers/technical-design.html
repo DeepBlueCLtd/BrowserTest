@@ -59,7 +59,7 @@ resolve. Where something was designed but not built, this document says so.</p>
 <ul>
 <li><strong>Tooling:</strong> Vite (library mode) + Rollup; TypeScript 5.</li>
 <li><strong>Build‑time defines:</strong> <code>__BUILD_ID__</code>, <code>__APP_VERSION__</code>.</li>
-<li><strong>CI (<code>.github/workflows/ci.yml</code>):</strong> lint + format; unit and integration tests with coverage thresholds (a ratchet, raised as tests are added); test‑gap ratchet (<code>scripts/check-test-gaps.js --max-gaps N</code>); build + bundle size; Playwright E2E.</li>
+<li><strong>CI (<code>.github/workflows/ci.yml</code>):</strong> lint + format; unit and integration tests with coverage thresholds (a ratchet, raised as tests are added); build + bundle size; Playwright E2E.</li>
 </ul>
 <h2 id="6-integration-with-dita--oxygen">6. Integration with DITA / Oxygen</h2>
 <ul>
@@ -78,8 +78,8 @@ resolve. Where something was designed but not built, this document says so.</p>
 <h2 id="7-data-and-session-model">7. Data and Session Model</h2>
 <ul>
 <li><strong>Record key:</strong> <code>qd/{release}/u{serviceId}</code> (<code>src/services/storage/adapter-utils.ts</code>).</li>
-<li><strong>Object stores:</strong> <code>students</code> (no indexes since v4), <code>auditLog</code>; <code>DB_VERSION = 5</code> (<code>src/services/storage/idb-connection.ts</code>). Missing stores trigger a delete‑and‑recreate recovery. v5 dropped the <code>backups</code> store, which nothing ever wrote: a copy in the same database is lost with it, so backup is to be a file the instructor saves to disk.</li>
-<li><strong>Schema:</strong> <code>SCHEMA_VERSION = 2</code>; v1 records are migrated lazily on read (<code>migration.ts</code>).</li>
+<li><strong>Object store:</strong> <code>students</code>, with no indexes (reads scan it); <code>DB_VERSION = 6</code> (<code>src/services/storage/idb-connection.ts</code>). An upgrade drops anything else an earlier version created (the <code>backups</code> and <code>auditLog</code> stores, which nothing read). A missing store triggers a delete‑and‑recreate recovery. Backup is a file the instructor saves to disk.</li>
+<li><strong>Schema:</strong> <code>SCHEMA_VERSION = 3</code>. There is no migration of older records: the system is not yet in use.</li>
 <li><strong>Page object:</strong> <code>answers[]</code>, <code>firstAttempted</code>, <code>lastAttempted</code>, <code>state</code>, optional <code>analysis{tableId, cells, firstEdited, lastEdited}</code> (<code>src/types/contracts.ts</code>).</li>
 <li><strong>Persistence:</strong> Atomic read‑modify‑write per save through <code>StorageService</code> → <code>IndexedDBStorageAdapter</code>.</li>
 <li><strong>Session (<code>sessionStorage</code>):</strong> <code>qd/session</code> (active user), <code>qd/state</code> (R/A/G cache), <code>qd/instructor</code> (unlock flag), <code>qd:pin-attempts:*</code> (PIN rate limiting).</li>

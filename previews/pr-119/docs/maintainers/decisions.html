@@ -104,6 +104,16 @@ that a later maintainer could otherwise undo by accident.</p>
 <td>Separate load and save steps let two saves in flight overwrite each other, losing a student&#39;s answer.</td>
 <td>PR #119</td>
 </tr>
+<tr>
+<td>The PIN-reset audit log is dropped (DB version 6).</td>
+<td>Nothing ever read it, and Erase All Data cleared it with everything else, so it recorded nothing anyone could use.</td>
+<td>PR #119</td>
+</tr>
+<tr>
+<td>Storybook is removed. End-to-end tests run against the published demo over <code>file://</code>, with the browser&#39;s default security.</td>
+<td>Only one spec used it, as a web server. Testing the real publish under real browser settings is the closer check.</td>
+<td>PR #119</td>
+</tr>
 </tbody></table>
 <h2 id="october-2026-srd-013-classroom-hardening">October 2026 (SRD 013, classroom hardening)</h2>
 <table>

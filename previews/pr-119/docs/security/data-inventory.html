@@ -82,12 +82,6 @@ publication title.</p>
 <td>Verifier, salt, iteration count, algorithm name</td>
 <td>PBKDF2 verifier</td>
 </tr>
-<tr>
-<td><code>auditLog</code></td>
-<td>One entry per instructor PIN reset</td>
-<td>Event id, service ID, who reset it (always &quot;instructor&quot;), time, release</td>
-<td>Always plain</td>
-</tr>
 </tbody></table>
 <h2 id="sessionstorage">sessionStorage</h2>
 <p>Per browser tab. It is removed when the tab closes.</p>
@@ -207,12 +201,12 @@ publication title.</p>
 </tr>
 <tr>
 <td>Instructor Reset PIN</td>
-<td>That student&#39;s PIN verifier. Writes an <code>auditLog</code> entry</td>
+<td>That student&#39;s PIN verifier</td>
 <td>The student&#39;s answers</td>
 </tr>
 <tr>
 <td>Instructor Erase All Data</td>
-<td>Every record in both stores, and every <code>qd/</code> and <code>qd:</code> session key in that tab</td>
+<td>Every stored record, and every <code>qd/</code> and <code>qd:</code> session key in that tab</td>
 <td>The empty database itself, session keys in other open tabs, and any exported CSV or backup file</td>
 </tr>
 <tr>
