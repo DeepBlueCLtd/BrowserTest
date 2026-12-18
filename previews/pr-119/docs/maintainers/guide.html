@@ -225,7 +225,7 @@ no runtime validation banner for authoring errors; no <code>qd:storage-error</co
 <h2 id="7-adding-a-feature">7. Adding a feature</h2>
 <ol>
 <li>Create <code>specs/0NN-name/</code> with <code>spec.md</code>, <code>plan.md</code>, <code>tasks.md</code> (the Spec Kit skills in <code>.claude/</code> generate these).</li>
-<li>Tests first (<code>CLAUDE.md</code> → TDD workflow). Put unit tests at <code>tests/unit/&lt;same path as src&gt;/&lt;name&gt;.test.ts</code>.</li>
+<li>Tests first (TDD: write the test, see it fail, then implement). Put unit tests at <code>tests/unit/&lt;same path as src&gt;/&lt;name&gt;.test.ts</code>.</li>
 <li>Keep the IIFE under budget; run <code>npm run size-check</code> before pushing.</li>
 <li>If you add or rename a <code>qd:*</code> event, update <code>Technical_Design.md</code> §19 and <code>src/types/contracts.ts</code> together.</li>
 <li>Run the full definition-of-done list in <code>CLAUDE.md</code> before opening a PR.</li>
