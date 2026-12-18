@@ -32,7 +32,8 @@ releases.
   publish. If a publication shows no total, set the `qd-question-total` parameter to the number of
   quiz questions and publish again. Without a total, students never see a green progress dot.
 - **The build stops on an answer.** A quiz answer may hold only digits, a minus or plus sign and
-  a decimal point. For multiple choice, the answer is the option's number, not its text.
+  a decimal point. For multiple choice, the answer is the option's number, not its text, and it
+  must be from 1 to the number of options in the list. The message names the topic and question.
 - **A table is not interactive.** Check the output class (`qd-quiz` or `qd-analysis`), that a
   quiz table has exactly three columns, and that the page has at most one of each kind of table.
 

@@ -26,7 +26,7 @@ assessment. Decide that first.
 | Idea | Value | Cost | Notes |
 |---|---|---|---|
 | **Per-question analytics** in the scores view: % right first time, and the wrong MCQ option chosen most often | High: shows badly worded questions and teaching gaps | Low | `attempts`, `firstSuccess` and the answers are already stored (schema v3) |
-| **Publish-time MCQ range check**: stop the build when an answer number is larger than the number of options | Medium: catches a silent authoring error | Low | Goes beside the checks in `quizAnswerEncoding.xsl`. Related open item: no runtime validation banner for authoring errors (`MAINTAINERS.md` §6) |
+| ~~**Publish-time MCQ range check**~~ **Done (issue #121).** Stop the build when an answer number is larger than the number of options | Medium: catches a silent authoring error | Low | Goes beside the checks in `quizAnswerEncoding.xsl`. Related open item: no runtime validation banner for authoring errors (`MAINTAINERS.md` §6) |
 | **Instructor backup and restore** as a JSON file the instructor saves and loads | High: clearing browser data, or Erase All Data, removes the whole cohort | Low–Medium | Offline-safe. The `backups` object store exists but is never written (`MAINTAINERS.md` §6). Use the same instructor re-authentication as Erase All Data |
 | **Printable per-student report** (print styles on the scores view) | Medium: a paper record with no network | Low | |
 

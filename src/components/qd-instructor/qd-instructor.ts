@@ -67,6 +67,9 @@ export class QdInstructor extends LitElement {
   @state()
   private helpOpen = false;
 
+  /** Deferred restore of the show-answers view; cleared if the element leaves the page */
+  private restoreAnswersTimer: ReturnType<typeof setTimeout> | undefined;
+
   connectedCallback() {
     super.connectedCallback();
     this.updateVisibility();
@@ -87,7 +90,8 @@ export class QdInstructor extends LitElement {
       // If toggle was enabled and instructor is logged in, dispatch event to show answers
       if (this.showStudentAnswers && instructorActive) {
         // Dispatch after tables are enhanced (use setTimeout to defer)
-        setTimeout(() => {
+        this.restoreAnswersTimer = setTimeout(() => {
+          this.restoreAnswersTimer = undefined;
           this.dispatchEvent(
             new CustomEvent('qd:instructor-show-answers', {
               bubbles: true,
@@ -104,6 +108,8 @@ export class QdInstructor extends LitElement {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    clearTimeout(this.restoreAnswersTimer);
+    this.restoreAnswersTimer = undefined;
     document.removeEventListener('qd:login', this.handleLoginEvent);
     document.removeEventListener('qd:logout', this.handleLogoutEvent);
   }
