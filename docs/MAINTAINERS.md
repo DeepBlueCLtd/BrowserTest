@@ -83,7 +83,7 @@ Storybook started with `ENCRYPT_STORAGE=true` and `npm run test:e2e:encrypted`. 
 - **`window.SonarQuiz` has no `init()`.** Use `bootstrap(config)`; it is a guarded no-op after the first call. `cleanup()` tears down.
 - **Answers are removed from the DOM at load**, not just hidden. Instructor reveal restores them from in-memory metadata. If a parser change moves the Detail column, fix `quiz-table-columns.ts` in the same change.
 - **Obfuscation is not encryption.** The key is the release string, which is visible on the page. Say "obfuscation" in any user-facing text.
-- **Erase All Data** clears IndexedDB (three stores) and all `qd/*` and `qd:*` session keys. It asks for the typed phrase *and* the instructor password (SRD 013 SEC-03). It does not prompt to export first.
+- **Erase All Data** clears IndexedDB (both stores) and all `qd/*` and `qd:*` session keys. It asks for the typed phrase *and* the instructor password (SRD 013 SEC-03). It does not prompt to export first.
 - **Instructor mode is verified on every page load.** `qd/instructor` holds the password the instructor typed, and `restoreInstructorSession()` re-checks it against `#qd-instructor-hash` during bootstrap. Writing `'true'` there by hand no longer works. Tests use `tests/helpers/instructor.ts`.
 - **Two instructor unlock paths** (login-modal and toolbar) share one verifier. Both read `#qd-instructor-hash`, which may be the 12-hex short form or the full 64-hex digest.
 - **Sessions expire after 10 minutes idle** (shared machine). Expiry sets `qd:session-expired`, fires a `qd:session-expired` event, and the login form explains what happened.

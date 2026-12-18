@@ -237,8 +237,8 @@ is per tab and removed on logout and on the 10-minute timeout. It was left reada
   sessionStorage.
 - **Erase all**: `src/components/qd-instructor/qd-instructor-manage.ts` requires the
   instructor to type `DELETE ALL DATA` and to re-enter the instructor password (SEC-03), then calls `StorageService.clearAll()` →
-  `IndexedDBStorageAdapter.clearAll` (`src/services/storage/indexeddb.ts` line 215), which
-  clears all three object stores in one read-write transaction, and then `clearQuizData()`
+  `IndexedDBStorageAdapter.clearAll` (`src/services/storage/indexeddb.ts`), which
+  clears both object stores in one read-write transaction, and then `clearQuizData()`
   (`src/utils/storage-helpers.ts`), which removes every sessionStorage key beginning with
   `qd/` or `qd:` — the latter covers PIN lockout entries (`qd:pin-attempts:*`), which were
   previously left behind. It does not delete the database itself or touch other open tabs.
