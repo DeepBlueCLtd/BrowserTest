@@ -143,8 +143,8 @@ test-results/
 # Rewrite reference (old implementation backup)
 .rewrite-reference/
 
-# copied version of dist, used in Oxygen publishing
-dita/template/resources/sonar-quiz.iife.js
+# Copies of dist used in Oxygen publishing. The template's sonar-quiz.iife.js
+# itself is committed (see .gitattributes); only its source map is ignored.
 dita/template/resources/sonar-quiz.iife.js.map
 dita-demo/oxygen-webhelp/template/resources/sonar-quiz.iife.js
 dita-demo/oxygen-webhelp/template/resources/sonar-quiz.iife.js.map

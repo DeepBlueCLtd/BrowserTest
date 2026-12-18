@@ -90,11 +90,12 @@ export type { ComponentInjectorConfig } from './init/component-injector.js';
  * Version information
  */
 export const VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'development';
-export const BUILD_DATE = typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : 'development';
+/** Fingerprint of the source the bundle was built from (see vite.config.ts). */
+export const BUILD_ID = typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'development';
 
 // Declared globals injected by Vite `define` at build time (see vite.config.ts).
 // VERSION comes from package.json so it cannot drift from the release tag.
-declare const __BUILD_DATE__: string;
+declare const __BUILD_ID__: string;
 declare const __APP_VERSION__: string;
 
 /**

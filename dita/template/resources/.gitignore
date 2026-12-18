@@ -1,3 +1,4 @@
-# Sonar Quiz System bundle (copied from dist/ via npm run copy-to-dita)
-sonar-quiz.iife.js
+# Source map of the quiz bundle (copied from dist/ by npm run copy-to-dita).
+# sonar-quiz.iife.js itself is committed: CI checks it matches the source
+# (npm run check:template-script). See dita/README.md.
 sonar-quiz.iife.js.map
