@@ -11,6 +11,13 @@ permissions:
   id-token: write
   pull-requests: write
 
+# One writer to gh-pages at a time, shared with pages.yml, so two deploys
+# never race on the same push. Queued, never cancelled: a cancelled run
+# would leave a preview missing from the index.
+concurrency:
+  group: gh-pages-deploy
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
     name: Build and Deploy PR Preview
@@ -97,55 +104,77 @@ jobs:
           fi
 
       - name: Deploy PR preview to gh-pages
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_STATE: open
+          PUBLISHED: 'true'
         run: |
-          PR_NUMBER=${{ github.event.pull_request.number }}
-
           cd gh-pages-repo
 
-          # Configure git if not already done
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          # Pull latest changes
           git pull origin gh-pages || echo "No remote changes"
 
-          # Copy new PR preview
-          mkdir -p pr-${PR_NUMBER}
-          cp -r ../_site/pr-${PR_NUMBER}/* pr-${PR_NUMBER}/
+          # Previews are kept after the PR closes, under previews/pr-N/.
+          # Replace this PR's folder whole, so a file the PR deleted goes too.
+          rm -rf "previews/pr-${PR_NUMBER}"
+          mkdir -p "previews/pr-${PR_NUMBER}"
+          cp -r "../_site/pr-${PR_NUMBER}/." "previews/pr-${PR_NUMBER}/"
 
-          # Add and commit
-          git add pr-${PR_NUMBER}
+          # Record it and rewrite previews/index.html (newest first)
+          node ../scripts/preview-index.js .
+
+          git add -A
           git commit -m "Deploy preview for PR #${PR_NUMBER}" || echo "No changes to commit"
+          for i in 1 2 3 4; do
+            git push origin gh-pages && break
+            sleep $((i * 5)); git pull --rebase origin gh-pages
+          done
 
-          # Push to gh-pages
-          git push origin gh-pages
-
-  cleanup:
-    name: Clean up PR Preview
-    # Only cleanup when PR is closed or merged
+  record-closed:
+    name: Record PR preview as closed
+    # The preview stays published, minus Storybook; the index records how the
+    # PR ended
     if: github.event.action == 'closed'
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout code (for the index script)
+        uses: actions/checkout@v4
+
       - name: Checkout gh-pages branch
         uses: actions/checkout@v4
         with:
           ref: gh-pages
-          fetch-depth: 0
+          path: gh-pages-repo
 
-      - name: Remove PR preview directory
+      - name: Mark the preview merged or closed
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_STATE: ${{ github.event.pull_request.merged && 'merged' || 'closed' }}
         run: |
-          PR_NUMBER=${{ github.event.pull_request.number }}
-
-          # Configure git
+          cd gh-pages-repo
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          # Remove PR directory if it exists
-          if [ -d "pr-${PR_NUMBER}" ]; then
-            git rm -rf pr-${PR_NUMBER}
-            git commit -m "Clean up preview for PR #${PR_NUMBER}"
-            git push origin gh-pages
-            echo "✅ Removed pr-${PR_NUMBER}/ from gh-pages"
-          else
-            echo "ℹ️ No preview directory found for PR #${PR_NUMBER}"
+          if [ ! -d "previews/pr-${PR_NUMBER}" ] && [ ! -d "pr-${PR_NUMBER}" ]; then
+            echo "ℹ️ No preview published for PR #${PR_NUMBER}"
+            exit 0
           fi
+
+          # Keep the demo and walkthrough; Storybook (~6 MB of framework
+          # code, the same in every PR) is only kept while the PR is open
+          rm -rf "previews/pr-${PR_NUMBER}/storybook" "pr-${PR_NUMBER}/storybook"
+
+          node ../scripts/preview-index.js .
+          git add -A
+          git commit -m "Record PR #${PR_NUMBER} as ${PR_STATE}" || echo "No changes to commit"
+          for i in 1 2 3 4; do
+            git push origin gh-pages && break
+            sleep $((i * 5)); git pull --rebase origin gh-pages
+          done
