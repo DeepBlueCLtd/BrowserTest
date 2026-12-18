@@ -3,12 +3,15 @@
 For people who write the training content in Oxygen and publish it. You need Oxygen XML Author
 or Editor and nothing else: no command line, no npm, no network.
 
-## Use it for practice, not exams
+## Using it for tests
 
-The quizzes are for students to practise and check their understanding. Do not use them for
-exams or any assessment whose result counts. A student who reads the page's files can find the
-answers, and every question can be retried. Instructors can see who was right first time, which
-is the figure to use when judging what a student knew.
+You can use the quizzes for real tests as well as practice. Two rules make the results fair:
+
+- **Score on "right first time".** Students can retry any question, so the instructor's scores
+  show whether each answer was right at the first attempt. Use that figure as the test result.
+- **Supervise the test.** The answers are hidden from students reading the page, but a student
+  who knows how to use the browser's developer tools could decode them. Watching the class while
+  they take the test closes that gap.
 
 ## What you receive
 
