@@ -14,6 +14,7 @@ Sources: owner answers recorded in
 | Decision | Why | Where |
 |---|---|---|
 | BrowserTest is a formative practice tool, not a formal assessment tool. No change to answer protection or retries. | Answers can only be obfuscated while the key is in the page, and retries help learning. Scores already show "right first time" for an honest measure. The docs say so for authors and reviewers. | [Reviewer summary](../security/index.md#intended-use-practice-not-formal-assessment) |
+| Backups are files the instructor saves and restores. The unused `backups` store is dropped (DB version 5). | A browser profile can be cleared or lost, and an in-browser store would go with it. The file holds PIN verifiers so a restore lets students log in. | PRs #115, #116, [security controls §7](../../SECURITY.md#7-data-isolation-sessions-erase) |
 | System documentation is Markdown in the repository, rendered by CI and published on the Pages site beside the demo. | It is rebuilt on every merge with no manual step. Oxygen needs a licence, so it cannot publish in CI. | This package |
 | The public demo keeps the template's default answer key and instructor password, and says so. | The demo exists to show the system, and the defaults are already public in this repository. A warning is honest and needs no extra Oxygen publish. | [Start here](../index.md) |
 | Quizzes are published only from the BrowserTest template. They are not added to existing Pub-9 content. | One template to maintain. No CSS differences to carry into another publication. | Issue #36 (closed) |

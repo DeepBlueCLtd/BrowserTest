@@ -83,7 +83,8 @@ In particular:
    use the full 64-hex SHA-256 hash instead. Even then, a weak password can be guessed.
 4. A 4-digit PIN can be found offline by anyone holding the database, in minutes per student.
 5. Whoever first logs in with a service ID owns it, including after a PIN reset.
-6. The CSV export is a plain file in the instructor's downloads folder. It holds names, service
+6. The CSV export and the backup file are plain files in the instructor's downloads folder. The
+   backup also holds every PIN verifier, which can be brute-forced offline. Both hold names, service
    IDs and answers, and is outside the system's control once written.
 7. There is no integrity protection. A student can edit their own stored results.
 8. The template ships with a public default answer key and password. A publication that keeps

@@ -182,8 +182,7 @@ Spec: `specs/009-encrypt-stored-data/spec.md`. Code: `src/services/storage/obfus
   plain-storage E2E job. It cannot be changed per deployment without rebuilding.
 - Scope: only values in the `students` object store go through `encodeForStore` /
   `decodeStoredValue`. `auditLog` entries (service ID, timestamps) are always stored plain.
-  The `backups` store would also be plain, but `StorageService.backup()` has no callers, so it
-  is empty in practice. sessionStorage (session, R/A/G cache including per-page answers,
+  sessionStorage (session, R/A/G cache including per-page answers,
   instructor flag) is never obfuscated.
 - Format mismatch is fatal by design (FR-009): reading a plain record with the flag on, or
   vice versa, throws `StorageFormatError`; the login flow surfaces this as `needs-migration`
@@ -225,8 +224,8 @@ is per tab and removed on logout and on the 10-minute timeout. It was left reada
 ## 7. Data isolation, sessions, erase
 
 - **Keys**: `qd/{release}/u{serviceId}` (`getStorageKey` in
-  `src/services/storage/adapter-utils.ts`). Stores: `students`, `backups`, `auditLog`
-  (`src/services/storage/idb-connection.ts`, `DB_VERSION = 4`). The database name comes from
+  `src/services/storage/adapter-utils.ts`). Stores: `students`, `auditLog`
+  (`src/services/storage/idb-connection.ts`, `DB_VERSION = 5`). The database name comes from
   `#qd-db-name` and is required. Isolation between releases is by key prefix inside one
   database, not by browser origin; any script that can open the database sees all releases.
 - **Session**: `SESSION_TIMEOUT_MS = 10 * 60 * 1000` (`src/types/contracts.ts`; 30 minutes
@@ -238,11 +237,17 @@ is per tab and removed on logout and on the 10-minute timeout. It was left reada
   sessionStorage.
 - **Erase all**: `src/components/qd-instructor/qd-instructor-manage.ts` requires the
   instructor to type `DELETE ALL DATA` and to re-enter the instructor password (SEC-03), then calls `StorageService.clearAll()` →
-  `IndexedDBStorageAdapter.clearAll` (`src/services/storage/indexeddb.ts` line 215), which
-  clears all three object stores in one read-write transaction, and then `clearQuizData()`
+  `IndexedDBStorageAdapter.clearAll` (`src/services/storage/indexeddb.ts`), which
+  clears both object stores in one read-write transaction, and then `clearQuizData()`
   (`src/utils/storage-helpers.ts`), which removes every sessionStorage key beginning with
   `qd/` or `qd:` — the latter covers PIN lockout entries (`qd:pin-attempts:*`), which were
   previously left behind. It does not delete the database itself or touch other open tabs.
+- **Backup file**: `src/components/qd-instructor/qd-instructor-backup.ts`. Save backup writes
+  the release's student records to a JSON file, **unobfuscated and with PIN verifiers**, so a
+  restore lets students log in again. A 4-digit PIN verifier can be brute-forced offline, so the
+  file is as sensitive as the database: keep it where the class data is kept. Restore requires
+  the instructor password (SEC-03), rejects a file for another release or with a damaged
+  record, and never overwrites a record that is newer in the browser.
 - **Logging**: `src/utils/logger.ts` masks service IDs (`maskServiceId`: `RN2344` → `RN****`)
   in log output. PINs and passwords are never logged.
 

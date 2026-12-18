@@ -5,7 +5,7 @@ away. Checked against `src/types/contracts.ts`, `src/services/storage/` and
 `src/utils/storage-helpers.ts` on 18 December 2026.
 
 Nothing is stored anywhere except the browser profile on the classroom machine and, if the
-instructor exports, a CSV file. The script uses no cookies and no `localStorage`, and sends
+instructor exports or saves a backup, a CSV or backup file. The script uses no cookies and no `localStorage`, and sends
 nothing over a network.
 
 ## Forms of storage
@@ -30,7 +30,6 @@ publication title.
 | | Analysis-table entries, per page | The text the student typed in each cell, row labels, first and last edit times | As the record. Not separately encoded |
 | | PIN | Verifier, salt, iteration count, algorithm name | PBKDF2 verifier. Records from before October 2026 may hold an unsalted SHA-256 hash until the student next logs in |
 | `auditLog` | One entry per instructor PIN reset | Event id, service ID, who reset it (always "instructor"), time, release | Always plain |
-| `backups` | Nothing | The store is created but no code writes to it | — |
 
 ## sessionStorage
 
@@ -50,6 +49,7 @@ Per browser tab. It is removed when the tab closes.
 | Item | Holds | Form | Removed |
 |---|---|---|---|
 | CSV export, `quiz-data-<timestamp>.csv` | Every student's name, service ID, answers, results, attempts, times, and analysis text | Plain text, decoded | Only by whoever holds the file. It is saved to the instructor's downloads folder and is then outside the system's control |
+| Backup file, `browsertest-backup-<release>-<timestamp>.json` | Every student record for the publication, **decoded, with PIN verifiers**, so a restore lets students log in again | Plain JSON. PIN verifiers stay PBKDF2, but a 4-digit PIN can be found from them offline | Only by whoever holds the file. Restore needs the instructor password and never overwrites a newer record |
 
 ## In the published pages
 
@@ -69,8 +69,9 @@ Not stored data, but visible to anyone with the files:
 | Logout | The session keys above | Stored records |
 | Idle timeout (10 minutes) | As logout | Stored records |
 | Instructor Reset PIN | That student's PIN verifier. Writes an `auditLog` entry | The student's answers |
-| Instructor Erase All Data | Every record in all three stores, and every `qd/` and `qd:` session key in that tab | The empty database itself, session keys in other open tabs, and any exported CSV |
-| Clearing the browser's site data | Everything for that origin | Exported CSVs |
+| Instructor Erase All Data | Every record in both stores, and every `qd/` and `qd:` session key in that tab | The empty database itself, session keys in other open tabs, and any exported CSV or backup file |
+| Clearing the browser's site data | Everything for that origin | Exported CSVs and backup files |
 
 There is no retention limit. Records stay until an instructor erases them or the browser's data
-is cleared. There is no way to delete one student's records alone.
+is cleared. There is no way to delete one student's records alone. An instructor can save the class to a backup
+file and restore it later; the file is as sensitive as the database.

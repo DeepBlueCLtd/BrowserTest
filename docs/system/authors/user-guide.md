@@ -92,6 +92,15 @@ your powers, and could read your password from the browser's developer tools.
 - **Export to CSV** downloads every answer and analysis entry, one row each, for a spreadsheet.
   Text that could run as a spreadsheet formula is made safe.
 
+### Backups
+
+- **Save backup** downloads one file holding every student's records for this course, PINs
+  included, so they can log in again after a restore. Save one at the end of each session.
+- **Restore backup** reads a saved file back. It asks for the instructor password, refuses a file
+  from another course, and never replaces a record that is newer in the browser.
+- Keep backup files where you keep other class records. Anyone with one can see every answer and,
+  with some effort, work out the PINs.
+
 ### Actions that change student data
 
 These are grouped apart in the toolbar, and each asks for the instructor password again.
@@ -101,12 +110,13 @@ These are grouped apart in the toolbar, and each asks for the instructor passwor
 - **Erase All Data** deletes every student's records in this course's data store on this browser,
   and in any other course published with the same `qd-db-name`. You type
   `DELETE ALL DATA` and the password. It cannot be undone, and it does not offer an export first,
-  so export the CSV before you erase.
+  so save a backup (and export the CSV if you need one) before you erase.
 
 ## Limits to know
 
 - The data lives only in this browser on this machine. Clearing the browser's data, or using a
-  different browser or machine, starts again from nothing. There is no backup.
+  different browser or machine, starts again from nothing, unless the instructor has saved a
+  backup file to restore.
 - Two tabs open at once do not update each other until the page is reloaded.
 - A determined student with the browser's developer tools can get round any of these controls. The
   [reviewer summary](../security/index.md) says how far each one goes.

@@ -40,6 +40,7 @@ releases.
 ## What students' data means for you
 
 Everything students type stays in the browser on the classroom machine. Nothing is sent
-anywhere. If the browser profile is cleared, the work is gone, and there is no backup. If you
+anywhere. If the browser profile is cleared, the work is gone unless the instructor has saved a backup
+file. If you
 change a publication's title, the quiz treats it as a new release, and students start again. The
 [reviewer summary](../security/index.md) explains what is stored and how well it is protected.

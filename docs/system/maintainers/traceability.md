@@ -55,7 +55,6 @@ encoding) was done as pull requests without a spec. Its decisions are in the
 |---|---|
 | Constitution III: visual regression in exit gates | None since Chromatic was dropped (September 2026). |
 | Accessibility: WCAG 2.1 AA | An automated axe-core check runs in E2E. No manual audit has been done. |
-| `backups` object store | Created, but nothing writes to it. |
 
 The full list of known issues is in the [maintainer guide](../../MAINTAINERS.md#6-known-issues-and-deferred-work).
 
