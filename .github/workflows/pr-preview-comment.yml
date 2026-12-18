@@ -46,7 +46,7 @@ jobs:
             **🧪 Testing Locally:**
             \`\`\`bash
             npm install
-            npm run build:dita:plain
+            npm run build:dita
             # Open dita-demo/index.html in your browser (use file:// or http-server)
             \`\`\`
 

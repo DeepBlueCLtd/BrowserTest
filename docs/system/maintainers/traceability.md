@@ -29,7 +29,7 @@ against `specs/` and the merge history on 18 December 2026.
 | [006](../../../specs/006-test-coverage-gaps/spec.md) | Test coverage gaps | Coverage reports, the untested-file ratchet, the E2E gap report | PR #80 | Done |
 | [007](../../../specs/007-lit-component-refactor/spec.md) | Lit component refactor | Split the instructor UI into testable Lit components | PR #81 | Done |
 | [008](../../../specs/008-user-guidance-popups/spec.md) | User guidance popups | Help popups on login, status and instructor panels | PR #84 | Done |
-| [009](../../../specs/009-encrypt-stored-data/spec.md) | Stored-data obfuscation | `OBF:` encoding of student records, with a migration dialog. Called "encrypt" in its title, but it is obfuscation | PR #86 | Done. On in release builds since SRD 013 SEC-08 |
+| [009](../../../specs/009-encrypt-stored-data/spec.md) | Stored-data obfuscation | `OBF:` encoding of student records, with a migration dialog. Called "encrypt" in its title, but it is obfuscation | PR #86 | Removed December 2026 (PR #119): one storage format, answers encoded only |
 | [010](../../../specs/010-css-answer-hiding/spec.md) | CSS answer hiding | Hides answer columns before JavaScript runs | PR #87 | Done |
 | [011](../../../specs/011-release-automation/spec.md) | Release automation | Tag-driven GitHub releases | PR #89 | Done. Only one release so far (v0.2.0, Nov 2025) |
 | [012](../../../specs/012-code-review/spec.md) | Architectural hot-spots | Split oversized modules, removed duplicated security logic | PR #92 | Done |

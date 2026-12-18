@@ -13,7 +13,6 @@ nothing over a network.
 | Form | Meaning |
 |---|---|
 | Plain | Readable as written, in the browser's developer tools |
-| Obfuscated (`OBF:`) | The whole record XOR-ed with a key derived from the publication title, then base64. Applied to student records in release builds, which include the script shipped in the Oxygen template. Anyone with the page and the script can reverse it. |
 | Encoded (`qs1:`) | Each stored quiz answer, letter-substituted with a key fixed in the script. Applied in every build. Reversible by anyone who reads the script. |
 | PBKDF2 verifier | A one-way hash: PBKDF2-SHA-256, 16-byte random salt, 600,000 iterations. The PIN cannot be read back, only guessed. |
 
@@ -25,10 +24,10 @@ publication title.
 
 | Store | Item | Holds | Form |
 |---|---|---|---|
-| `students` | One record per student per publication | Name, service ID, release, totals answered and correct, last-updated time | Obfuscated in release builds, plain otherwise |
+| `students` | One record per student per publication | Name, service ID, release, totals answered and correct, last-updated time | Plain |
 | | Quiz answers, per page | The answer given, whether it was right, time, number of attempts, whether the first was right | The answer is also encoded (`qs1:`). The rest as the record |
 | | Analysis-table entries, per page | The text the student typed in each cell, row labels, first and last edit times | As the record. Not separately encoded |
-| | PIN | Verifier, salt, iteration count, algorithm name | PBKDF2 verifier. Records from before October 2026 may hold an unsalted SHA-256 hash until the student next logs in |
+| | PIN | Verifier, salt, iteration count, algorithm name | PBKDF2 verifier |
 | `auditLog` | One entry per instructor PIN reset | Event id, service ID, who reset it (always "instructor"), time, release | Always plain |
 
 ## sessionStorage

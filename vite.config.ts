@@ -13,19 +13,15 @@ export default defineConfig(({ command, mode }) => {
   // Storybook sets mode to 'production' but doesn't define build.lib
   const isLibraryBuild = command === 'build' && !process.env.STORYBOOK;
 
-  // Read ENCRYPT_STORAGE from environment (default: false)
-  const encryptStorage = process.env.ENCRYPT_STORAGE === 'true';
-
   // The build id shown in the info tooltip is a fingerprint of the inputs, not
   // a date: the same source always builds the same bytes, so CI can check the
   // committed template script against a fresh build (check:template-script).
-  const buildId = sourceFingerprint(encryptStorage);
+  const buildId = sourceFingerprint();
 
   return {
     define: {
       __BUILD_ID__: JSON.stringify(buildId),
       __APP_VERSION__: JSON.stringify(pkg.version),
-      __ENCRYPT_STORAGE__: JSON.stringify(encryptStorage),
     },
     plugins: [
       // Only generate declaration files during library build, not Storybook
@@ -84,10 +80,10 @@ export default defineConfig(({ command, mode }) => {
  * First 8 hex digits of a SHA-256 over everything that decides the bundle's
  * bytes: src/, the build config and package-lock.json (which carries the
  * version and the locked dependencies, so an edit to package.json's scripts
- * does not count), plus the storage flag. Line endings are normalised so a
+ * does not count). Line endings are normalised so a
  * Windows checkout gets the same id.
  */
-function sourceFingerprint(encryptStorage: boolean): string {
+function sourceFingerprint(): string {
   const files = (dir: string): string[] =>
     readdirSync(resolve(__dirname, dir), { withFileTypes: true })
       .flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : [`${dir}/${e.name}`]))
@@ -98,6 +94,5 @@ function sourceFingerprint(encryptStorage: boolean): string {
     hash.update(readFileSync(resolve(__dirname, file), 'utf-8').replace(/\r\n/g, '\n'));
     hash.update('\0');
   }
-  hash.update(`encrypt=${encryptStorage}`);
   return hash.digest('hex').slice(0, 8);
 }

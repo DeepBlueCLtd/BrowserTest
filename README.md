@@ -59,7 +59,7 @@ Pages deploy and PR previews serve it.
 
 ```bash
 # Put the current bundle into dita-demo/ (the copy there is git-ignored)
-npm run build:dita:plain
+npm run build:dita
 
 # Option 1: open directly in the browser (file:// protocol)
 open dita-demo/index.html

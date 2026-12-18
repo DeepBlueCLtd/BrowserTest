@@ -40,8 +40,7 @@ publication that keeps them.
 ### The committed quiz script
 
 `template/resources/sonar-quiz.iife.js` is **committed**, so a clone publishes from Oxygen with
-no npm step, and the zip is just the tracked files. It is the obfuscated-storage build
-(SRD 013 SEC-08). Its source map is not committed.
+no npm step, and the zip is just the tracked files. Its source map is not committed.
 
 After changing anything under `src/`, rebuild and commit it in the same pull request:
 
@@ -52,8 +51,6 @@ git add dita/template/resources/sonar-quiz.iife.js
 
 CI's `npm run check:template-script` builds it afresh and fails when the committed bytes differ,
 and `package:template` runs the same check, so neither a merge nor a zip can carry a stale script.
-`npm run build:dita:plain` writes a plain-storage script over it; do not commit that one (the
-check will fail if you do).
 
 The build is reproducible: the info tooltip shows the version and a **build id**, the first eight
 hex digits of a SHA-256 over `src/`, the build config, `package-lock.json` (version and locked dependencies) and the storage flag

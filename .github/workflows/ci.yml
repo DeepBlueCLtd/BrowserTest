@@ -92,14 +92,10 @@ jobs:
           path: dist/oxygen-template-*.zip
 
   e2e:
-    name: E2E Tests (${{ matrix.mode }})
+    name: E2E Tests
     # Pinned: ubuntu-latest moved to 26.04, which the pinned Playwright
     # (1.56) cannot install Chromium on. Unpin when Playwright is upgraded.
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        mode: [default, encrypted]
     env:
       # Playwright's webServer starts Storybook; CI=true stops it opening a browser.
       CI: 'true'
@@ -114,26 +110,16 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install chromium --with-deps
       # The E2E pages under dita-demo/ load the bundle from the copied resources, so build
-      # and copy the bundle for the mode under test (the copy is not committed back).
-      - name: Build bundle (default)
-        if: matrix.mode == 'default'
-        # build:dita now produces the obfuscated release bundle (SRD 013 SEC-08),
-        # so the plain-storage E2E mode builds the plain variant explicitly
-        run: npm run build:dita:plain
-      - name: Build bundle (encrypted)
-        if: matrix.mode == 'encrypted'
-        run: npm run build:dita:encrypted
-      - name: Run Playwright (default)
-        if: matrix.mode == 'default'
+      # and copy the bundle (the dita-demo copy is not committed back).
+      - name: Build bundle
+        run: npm run build:dita
+      - name: Run Playwright
         run: npm run test:e2e
-      - name: Run Playwright (encrypted)
-        if: matrix.mode == 'encrypted'
-        run: npm run test:e2e:encrypted
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: playwright-report-${{ matrix.mode }}
+          name: playwright-report
           path: playwright-report/
           retention-days: 7
 

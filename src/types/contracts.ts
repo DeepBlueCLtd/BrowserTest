@@ -393,19 +393,10 @@ export interface QuizEvents {
 /**
  * Current schema version.
  *
- * v3 (SRD 013) adds only optional fields (salted PIN KDF, answer attempts,
- * analysis labels), so v2 records stay valid and are stamped v3 lazily.
+ * v3 (SRD 013) added the salted PIN KDF, answer attempts and analysis labels.
+ * The system was not in use before v3, so no earlier record is read.
  */
 export const SCHEMA_VERSION = 3;
-
-/**
- * First schema version that carries a student PIN.
- *
- * Records below this need the PIN-setup flow. Kept separate from
- * {@link SCHEMA_VERSION} so later bumps never send PIN-bearing records
- * back through PIN setup.
- */
-export const PIN_SCHEMA_VERSION = 2;
 
 /**
  * Session timeout in milliseconds (10 minutes; SRD 013 SEC-09).

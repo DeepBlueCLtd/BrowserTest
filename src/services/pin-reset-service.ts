@@ -8,7 +8,7 @@
 
 import type { StudentRecord, PinResetEvent } from '../types/contracts.js';
 import { getStorageAdapter } from './storage/indexeddb.js';
-import { resetPin } from './storage/migration.js';
+import { resetPin } from './auth/pin-record.js';
 import { readDbName, CONFIG_IDS } from '../config/dom-config-reader.js';
 
 /**

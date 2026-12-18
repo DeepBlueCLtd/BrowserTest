@@ -138,8 +138,7 @@ npm run analyze:e2e-gaps # E2E feature coverage report (docs/test-coverage-repor
 
 # Building
 npm run build           # Production build (IIFE + ESM)
-npm run build:dita      # Build (storage obfuscated) + copy bundle to DITA directories; commit dita/template/resources/sonar-quiz.iife.js (CI: check:template-script)
-npm run build:dita:plain # Same, with plain storage (development and plain-mode E2E)
+npm run build:dita      # Build + copy bundle to DITA directories; commit dita/template/resources/sonar-quiz.iife.js (CI: check:template-script)
 npm run check:answer-leak -- dita-demo # Fail on plaintext answers in the published demo (CI)
 npm run check:stale-pages -- dita-demo # Fail on pages left over from an earlier publish (CI)
 npm run lint            # TypeScript + ESLint checks
@@ -215,7 +214,7 @@ It is used by:
 ### Quick Test Workflow
 ```bash
 # 1. Put the current bundle into dita-demo/ (that copy is git-ignored)
-npm run build:dita:plain
+npm run build:dita
 
 # 2. Test via file:// protocol (recommended for offline testing)
 open dita-demo/index.html

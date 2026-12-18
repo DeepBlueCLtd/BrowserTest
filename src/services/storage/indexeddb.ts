@@ -4,7 +4,7 @@
  * Thin coordinator over the storage sub-modules:
  * - `idb-connection`  — open/upgrade/recovery + schema (DB_VERSION, stores)
  * - `idb-helpers`     — promisify/runTransaction scaffolding
- * - `idb-codec`       — encryption-aware encode/decode + format checks
+ * - `idb-codec`       — the stored form of a record (answers encoded)
  * - `audit-log-repository` — the PIN-reset audit log
  *
  * Database: Configured via #qd-db-name element (REQUIRED)
@@ -95,7 +95,7 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
    * @param release - Release identifier
    * @param serviceId - Service identifier
    * @returns Student record or null if not found
-   * @throws StorageFormatError if format mismatch detected
+   * @throws StorageError if the stored value is not a record
    */
   async getStudent(release: ReleaseId, serviceId: ServiceId): Promise<StudentRecord | null> {
     const db = this.ensureInitialized();
@@ -113,11 +113,12 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
       return null;
     }
 
-    return decodeStoredValue(rawValue, release, key);
+    return decodeStoredValue(rawValue, key);
   }
 
   /**
-   * Save a student record (encodes when encryption is enabled).
+   * Save a whole student record as given: for a new record or a restore. Use
+   * {@link updateStudent} to change an existing one.
    *
    * @param record - Student record to save
    * @throws StorageQuotaError if storage quota exceeded
@@ -171,8 +172,7 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
       request.onsuccess = () => {
         try {
           const raw: unknown = request.result;
-          const current =
-            raw === undefined || raw === null ? null : decodeStoredValue(raw, release, key);
+          const current = raw === undefined || raw === null ? null : decodeStoredValue(raw, key);
           written = mutate(current);
           store.put(encodeForStore(written), key);
         } catch (error) {
@@ -189,9 +189,8 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
   /**
    * Get all students for a specific release.
    *
-   * Scans the whole store and keeps the records of `release`, in both modes.
-   * There is no index to use: an obfuscated value has no `release` field to
-   * index, so the store has none (DB v4).
+   * Scans the whole store and keeps the records of `release`. A class holds a
+   * few dozen records, so a scan costs nothing worth an index.
    *
    * @param release - Release identifier
    * @returns Array of student records (empty if none found)
@@ -208,7 +207,7 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
       request.onsuccess = () => {
         const cursor = request.result;
         if (cursor) {
-          const record = decodeCursorValue(cursor.value, release);
+          const record = decodeCursorValue(cursor.value);
           if (record && record.release === release) {
             results.push(record);
           }

@@ -14,7 +14,11 @@ import { enhanceQuizTable, getQuizTableMetadata } from '../../src/enhancers/quiz
 import { saveAnswer } from '../../src/enhancers/quiz-answer-persistence.js';
 import type { SessionData } from '../../src/types/contracts.js';
 import { STORAGE_KEYS } from '../../src/types/contracts.js';
-import { getStorageService, resetStorageService } from '../../src/services/storage-service.js';
+import {
+  createEmptyStudentRecord,
+  getStorageService,
+  resetStorageService,
+} from '../../src/services/storage-service.js';
 import { getStorageAdapter, resetStorageAdapter } from '../../src/services/storage/indexeddb.js';
 import { resetStudentPin } from '../../src/services/pin-reset-service.js';
 
@@ -73,16 +77,7 @@ describe('concurrent saves', () => {
     const adapter = getStorageAdapter(DB);
     const bump = () =>
       adapter.updateStudent(session.release, session.serviceId, (current) => ({
-        ...(current ?? {
-          schema: 1,
-          serviceId: session.serviceId,
-          name: 'x',
-          release: session.release,
-          attempted: 0,
-          correct: 0,
-          pages: {},
-          updated: '',
-        }),
+        ...(current ?? createEmptyStudentRecord(session)),
         attempted: (current?.attempted ?? 0) + 1,
       }));
 

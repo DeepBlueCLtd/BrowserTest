@@ -22,14 +22,6 @@ export interface PinCredential {
   pinKdf: 'pbkdf2-sha256';
 }
 
-/** Result of checking a PIN against a stored record. */
-export interface StoredPinCheck {
-  /** Whether the PIN matched */
-  valid: boolean;
-  /** Present when the record held a legacy hash: the salted verifier to store instead */
-  upgrade?: PinCredential;
-}
-
 /** Hex-encode bytes. */
 function toHex(bytes: Uint8Array): string {
   return Array.from(bytes)
@@ -95,34 +87,22 @@ export async function createPinCredential(
 }
 
 /**
- * Check a PIN against whatever verifier a student record holds.
- *
- * Salted records are checked with PBKDF2. Legacy records (unsalted SHA-256)
- * still verify, and a match returns a salted replacement so the caller can
- * upgrade the record (SRD 013 SEC-07).
+ * Check a PIN against the salted verifier a student record holds.
  *
  * @param pin - PIN the student typed
  * @param record - Stored PIN fields
- * @returns Whether it matched, plus an upgrade credential for legacy records
+ * @returns Whether it matched; false for a record with no PBKDF2 verifier
  */
 export async function verifyStoredPin(
   pin: string,
   record: Pick<StudentRecord, 'pinHash' | 'pinSalt' | 'pinIterations' | 'pinKdf'>,
-): Promise<StoredPinCheck> {
+): Promise<boolean> {
   const stored = record.pinHash ?? '';
-  if (!stored) {
-    return { valid: false };
+  if (!stored || record.pinKdf !== 'pbkdf2-sha256' || !record.pinSalt || !record.pinIterations) {
+    return false;
   }
-
-  if (record.pinKdf === 'pbkdf2-sha256' && record.pinSalt && record.pinIterations) {
-    const derived = await derivePinHash(pin, record.pinSalt, record.pinIterations);
-    return { valid: constantTimeCompare(derived, stored) };
-  }
-
-  if (!(await verifyPin(pin, stored))) {
-    return { valid: false };
-  }
-  return { valid: true, upgrade: await createPinCredential(pin) };
+  const derived = await derivePinHash(pin, record.pinSalt, record.pinIterations);
+  return constantTimeCompare(derived, stored);
 }
 
 /**
@@ -131,37 +111,6 @@ export async function verifyStoredPin(
 export interface PinValidationResult {
   valid: boolean;
   error?: string;
-}
-
-/**
- * Hash a PIN using unsalted SHA-256 (legacy v2 verifier).
- *
- * Kept only to verify records written before SRD 013. New verifiers come from
- * {@link createPinCredential}.
- *
- * @param pin - 4-digit PIN to hash
- * @returns Promise resolving to hex-encoded hash
- */
-export async function hashPin(pin: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(pin);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-/**
- * Verify a PIN against a stored hash
- *
- * Uses constant-time comparison to prevent timing attacks.
- *
- * @param pin - PIN to verify
- * @param storedHash - Stored SHA-256 hash
- * @returns Promise resolving to true if PIN matches
- */
-export async function verifyPin(pin: string, storedHash: string): Promise<boolean> {
-  const inputHash = await hashPin(pin);
-  return constantTimeCompare(inputHash, storedHash);
 }
 
 /**

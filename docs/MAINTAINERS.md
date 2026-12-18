@@ -14,7 +14,7 @@ npm run build             # dist/sonar-quiz.iife.js + esm + typings
 npm test                  # unit + integration (~30 s)
 ```
 
-Then run `npm run build:dita:plain` and open `dita-demo/index.html` from `file://`, or
+Then run `npm run build:dita` and open `dita-demo/index.html` from `file://`, or
 `python3 -m http.server` and browse to it. `dita-demo/` is the one published sample (a real
 Oxygen publish); its copy of the bundle is git-ignored, so the build step puts it there.
 
@@ -27,7 +27,7 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 | `src/enhancers/` | Table upgrades (`quiz-table.ts`, `analysis-table.ts`), persistence tails, instructor overlays, `home-badges.ts` | `quiz-table-columns.ts` is where answers are stripped from the DOM |
 | `src/components/` | 22 Lit elements, all `qd-*` | `qd-instructor/` holds the instructor toolbar and its sub-panels |
 | `src/services/` | Parsers, state calculation, scores, session, `storage-service.ts` | `auth/` = instructor password + student PIN + rate limiter |
-| `src/services/storage/` | IndexedDB adapter, connection/schema (`DB_VERSION = 5`), codec, obfuscation, migrations | Key format `qd/{release}/u{serviceId}` |
+| `src/services/storage/` | IndexedDB adapter, connection/schema (`DB_VERSION = 5`), codec (answer encoding) | Key format `qd/{release}/u{serviceId}` |
 | `src/config/` | Hidden-span config reader, feature flags, help text | `dom-config-reader.ts` is the config contract |
 | `src/types/contracts.ts` | Frozen types, event names, storage keys | Do not change without a schema bump |
 | `tests/unit`, `tests/integration`, `tests/e2e` | Vitest, Vitest (separate config), Playwright | E2E drives `dita-demo/` pages over `file://` |
@@ -60,9 +60,9 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 | Oxygen template zip | `npm run package:template` | CI artifact on every PR; attached to each release. Content authors cannot run npm, so this zip (project file, sample, template with the committed script, `dita/AUTHORS.md` as its README) is how they publish (`dita/README.md`) |
 | Demo output without Oxygen | `npm run protect-dita-demo` | Manual: applies the template's answer encoding, question total and search removal to `dita-demo/` (`dita/README.md`) |
 | Published output | `npm run check:answer-leak -- dita-demo`, `npm run check:stale-pages -- dita-demo` | CI: plaintext answers, and pages left over from an earlier publish |
-| E2E | `npm run test:e2e` and `npm run test:e2e:encrypted` | CI matrix |
+| E2E | `npm run test:e2e` | CI |
 | Storybook build | `npm run build-storybook` | CI, on every push and PR |
-| Walkthrough slides | `npm run build:dita:plain && npm run walkthrough:capture` | Manual: re-captures the screenshots in `docs/walkthrough/img/`. Pages and PR previews publish `docs/walkthrough/` at `/main/walkthrough/` and `/previews/pr-<n>/walkthrough/` |
+| Walkthrough slides | `npm run build:dita && npm run walkthrough:capture` | Manual: re-captures the screenshots in `docs/walkthrough/img/`. Pages and PR previews publish `docs/walkthrough/` at `/main/walkthrough/` and `/previews/pr-<n>/walkthrough/` |
 | System documentation | `npm run docs:site` | CI: assembles the site in `_site/` (demo, walkthrough, `docs/`) and fails on a broken or unreachable docs page. Pages are Markdown listed in `docs/system/site.json`; existing documents are published in place, not copied. Served at `/main/docs/` and `/previews/pr-<n>/docs/` |
 | Release | Tag `vX.Y.Z` on `main` | `release.yml` builds and publishes; see `docs/RELEASE.md`. Last release: `v0.2.0`, 2025-11-29. Bump `package.json` first — `VERSION` in the bundle is injected from it. |
 
@@ -71,11 +71,10 @@ level. When you add tests, raise them in the same PR so the improvement is locke
 
 **E2E locally.** Playwright starts Storybook as its web server. In some sandboxes the spawn
 fails with `spawn none ENOENT`; start Storybook yourself with
-`npx storybook dev -p 6006 --ci --no-open` and Playwright will reuse it. Since SRD 013,
-`npm run build:dita` produces the obfuscated bundle that releases and the Oxygen template use. The template's copy is committed; CI (`npm run check:template-script`) fails when it differs from a fresh build, so commit it with any `src/` change.
-The plain-storage E2E mode needs `npm run build:dita:plain`; the obfuscated mode needs
-Storybook started with `ENCRYPT_STORAGE=true` and `npm run test:e2e:encrypted`. Restore
-`dita-demo/` afterwards (`git checkout -- dita-demo`) so a locally built bundle is not committed.
+`npx storybook dev -p 6006 --ci --no-open` and Playwright will reuse it.
+`npm run build:dita` builds the one bundle that releases, the Oxygen template and the E2E suite
+all use. The template's copy is committed; CI (`npm run check:template-script`) fails when it
+differs from a fresh build, so commit it with any `src/` change.
 
 **Version stamp.** `VERSION` in the bundle comes from `package.json` at build time. Bump
 `package.json`, commit, tag; do not edit `src/index.ts`.
@@ -84,8 +83,9 @@ Storybook started with `ENCRYPT_STORAGE=true` and `npm run test:e2e:encrypted`. 
 
 - **`window.SonarQuiz` has no `init()`.** Use `bootstrap(config)`; it is a guarded no-op after the first call. `cleanup()` tears down.
 - **Answers are removed from the DOM at load**, not just hidden. Instructor reveal restores them from in-memory metadata. If a parser change moves the Detail column, fix `quiz-table-columns.ts` in the same change.
-- **Obfuscation is not encryption.** The key is the release string, which is visible on the page. Say "obfuscation" in any user-facing text.
+- **Obfuscation is not encryption.** Encoded answers (`qd1:` in the page, `qs1:` in storage) use keys that ship with the page or the script. Say "obfuscation" in any user-facing text.
 - **Erase All Data** clears IndexedDB (both stores) and all `qd/*` and `qd:*` session keys. It asks for the typed phrase *and* the instructor password (SRD 013 SEC-03). It does not prompt to save a backup first.
+- **Every change to a stored record goes through `updateStudentRecord`** (`StorageAdapter.updateStudent`): one read-modify-write transaction. Loading, changing and saving in separate steps loses answers when two saves are in flight (`tests/integration/concurrent-saves.test.ts`).
 - **Backups are files, not a store.** Save backup writes the release's decoded records, PIN verifiers included, to a JSON file (`src/services/backup-file.ts`, format `browsertest-backup` version 1). Restore checks the format and release, asks for the instructor password, and writes a record only if the file's `updated` is newer than the browser's (`planRestore`), via `StorageService.restoreStudentRecord`, which keeps the record's own time. Change the file layout only with a version bump.
 - **Instructor mode is verified on every page load.** `qd/instructor` holds the password the instructor typed, and `restoreInstructorSession()` re-checks it against `#qd-instructor-hash` during bootstrap. Writing `'true'` there by hand no longer works. Tests use `tests/helpers/instructor.ts`.
 - **Two instructor unlock paths** (login-modal and toolbar) share one verifier. Both read `#qd-instructor-hash`, which may be the 12-hex short form or the full 64-hex digest.

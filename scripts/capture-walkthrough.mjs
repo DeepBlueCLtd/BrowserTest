@@ -10,7 +10,7 @@
  * a UI change. Captions live in docs/walkthrough/index.html.
  *
  * Usage:
- *   npm run build:dita:plain          # put the current bundle into dita-demo/
+ *   npm run build:dita                # put the current bundle into dita-demo/
  *   npm run walkthrough:capture
  *   git checkout -- dita-demo         # do not commit the locally built bundle
  *
