@@ -4,22 +4,30 @@ Trial looks for BrowserTest, put in front of stakeholders for feedback (December
 published with the site at `main/style-options/` (and `previews/pr-N/style-options/`): a copy of
 the demo with a switcher bar at the bottom left of every page.
 
-| Option | Files |
+| Option | Files (all but Current also load `dark-mode.css`) |
 |---|---|
 | Current | none |
-| Dark console, tables | `themes/dark-mode.css`, `themes/console-dark.css`, `themes/dark-base.css` |
-| Dark console, question cards | the three above, plus `themes/question-cards.css` |
-| Terminal | `dark-mode.css`, `terminal.css`, `dark-base.css`, `question-cards.css`, font `fonts/vt323.woff2` |
-| Arcade | `dark-mode.css`, `arcade.css`, `dark-base.css`, `question-cards.css`, font `fonts/press-start-2p.woff2` |
+| Dark console, tables | `console-dark.css`, `page-base.css` |
+| Dark console, question cards | `console-dark.css`, `page-base.css`, `question-cards.css` |
+| Terminal | `page-base.css`, `question-cards.css`, `terminal.css`; font VT323 |
+| Arcade | … `arcade.css`; font Press Start 2P |
+| Sonar plot | … `sonar.css` |
+| Blueprint | … `blueprint.css`; font Allerta Stencil |
+| Field notebook (light) | … `notebook.css`; font Patrick Hand |
+| Swiss minimal (light) | … `swiss.css` |
+| Night ops | … `night-ops.css` |
+| Neon | … `neon.css` |
 
-Each option file sets the `--qd-*`, Oxygen `--wh-*` and shared `--sx-*` colours; `dark-base.css`
-and `question-cards.css` draw from `--sx-*`. The two fonts are SIL OFL 1.1 (licences beside
-them in `fonts/`), bundled so the look works offline, and used for headings and labels only.
+Each option file sets the `--qd-*`, Oxygen `--wh-*` and shared `--sx-*` colours; `page-base.css`
+and `question-cards.css` draw from `--sx-*`; the switcher marks the page `data-sx="<option>"`.
+The fonts are SIL OFL 1.1 (licences beside them in `fonts/`), bundled so the look works
+offline, and used for headings and labels only.
 
-- **CSS only.** Each option is Oxygen's own dark theme (pinned the way pptx-legacy-transform
-  does it) with the `--qd-*` tokens and Oxygen's `--wh-*` colours set to GramFrame's palette,
-  plus overrides for the hard-coded colours in `dita/template/f13ldman.css`. The question cards
-  are CSS too: the enhancer markup is unchanged.
+- **CSS only.** The dark options pin Oxygen's own dark theme (the way pptx-legacy-transform
+  does it); the two light ones keep Oxygen's light theme. Each sets Oxygen's `--wh-*` colours
+  and the `--qd-*` tokens, and `page-base.css` overrides the hard-coded colours in
+  `dita/template/f13ldman.css`. The question cards are CSS too: the enhancer markup is
+  unchanged. GramFrame keeps its own colours in every option, since they carry the data.
 - **Not the template.** `style-switcher.js` and the copy of the demo exist only for the
   comparison. To adopt an option, move its CSS into `dita/template/` (the tokens into
   `browsertest-theme.css`), pin the dark theme there, and republish from Oxygen.

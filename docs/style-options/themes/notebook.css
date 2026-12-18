@@ -1,0 +1,149 @@
+/*
+ * Option: "Field notebook". Original to BrowserTest.
+ *
+ * Cream ruled paper, ink-blue handwriting-style headings and cards taped onto
+ * the page. Patrick Hand (SIL OFL 1.1, fonts/PatrickHand-OFL.txt) is used for
+ * headings and labels only; questions stay in a plain sans-serif. Friendly
+ * rather than formal, which suits practice more than a real test.
+ *
+ * Load after page-base.css and question-cards.css, so its overrides win.
+ */
+
+@font-face {
+  font-family: 'Patrick Hand';
+  src: url('../fonts/patrick-hand.woff2') format('woff2');
+  font-display: swap;
+}
+
+@media screen {
+  :root[data-sx] {
+    color-scheme: light;
+    --wh-primary-bg: #f6efdc;
+    --wh-primary-color: #2a2a33;
+    --wh-secondary-bg: #2d2a26;
+    --wh-secondary-color: #f6efdc;
+    --wh-subtle-color: #f1e8d0;
+    --wh-top-menu-bg: #fffaf0;
+    --wh-link-color: #1f4e9c;
+    --wh-related-links-color: #1f4e9c;
+    --wh-label-color: #57525c;
+    --wh-tile-bg: #fffaf0;
+    --wh-tile-link-color: #1f4e9c;
+    --wh-main-page-shortdesc-color: #57525c;
+    --wh-publication-toc-bg: #fffaf0;
+    --wh-publication-toc-color: #57525c;
+    --wh-publication-toc-border-color: #e2d6b8;
+    --wh-fig-border: #b8a77d;
+    --wh-footer-bg: #2d2a26;
+  }
+}
+
+:root {
+  --qd-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --qd-color-text: #2a2a33;
+  --qd-color-text-muted: #57525c;
+  --qd-color-text-subtle: #6a6470;
+  --qd-color-on-accent: #ffffff;
+  --qd-color-on-dark: #f6efdc;
+  --qd-color-divider-on-dark: rgba(246,239,220,0.35);
+  --qd-color-danger-on-dark: #ffcdc7;
+
+  --qd-color-surface: #fffaf0;
+  --qd-color-surface-alt: #f1e8d0;
+  --qd-color-surface-muted: #e6dcc2;
+  --qd-color-border: #b8a77d;
+  --qd-color-border-subtle: #e2d6b8;
+  --qd-color-border-strong: #8c7c55;
+  --qd-color-overlay: rgba(45,42,38,0.6);
+  --qd-color-shadow: rgba(60,50,30,0.25);
+
+  --qd-color-primary: #1f4e9c;
+  --qd-color-primary-strong: #163a75;
+  --qd-color-primary-tint: #e3ebf8;
+  --qd-color-focus-ring: rgba(31,78,156,0.3);
+  --qd-color-neutral: #6b6355;
+  --qd-color-neutral-strong: #574f43;
+
+  --qd-color-success: #2a7d47;
+  --qd-color-success-strong: #1d6b3a;
+  --qd-color-success-tint: #e2f2e6;
+  --qd-color-danger: #c0392b;
+  --qd-color-danger-strong: #9e2a1f;
+  --qd-color-danger-tint: #fbe4e1;
+  --qd-color-warning: #b7791f;
+  --qd-color-warning-strong: #8a5a12;
+  --qd-color-warning-tint: #fbefd9;
+
+  --sx-recess: #ffffff;
+  --sx-surface: #fffaf0;
+  --sx-surface-alt: #f1e8d0;
+  --sx-line: #e2d6b8;
+  --sx-border: #b8a77d;
+  --sx-accent-dim: #9fb6dd;
+  --sx-accent-hover: #163a75;
+  --sx-accent: #1f4e9c;
+  --sx-accent-text: #1f4e9c;
+  --sx-text: #2a2a33;
+  --sx-muted: #57525c;
+  --sx-ok: #1d6b3a;
+  --sx-mono: ui-monospace, Menlo, Consolas, monospace;
+  --sx-heading-font: 'Patrick Hand', cursive;
+  --sx-label-font: 'Patrick Hand', cursive;
+  --sx-badge-font: 'Patrick Hand', cursive;
+  --sx-radius: 2px;
+  --sx-header: #2d2a26;
+}
+
+/* Ruled paper with a margin line */
+:root[data-sx] body {
+  background-image:
+    linear-gradient(90deg, transparent 8px, rgba(200, 70, 60, 0.35) 8px 10px, transparent 10px),
+    repeating-linear-gradient(to bottom, transparent 0 27px, rgba(31, 78, 156, 0.13) 27px 28px);
+}
+
+:root[data-sx] h1,
+:root[data-sx] h1.title.topictitle1 {
+  font-size: 2.6em;
+  color: #1f4e9c;
+}
+:root[data-sx] .section > .sectiontitle {
+  font-size: 1.4em;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #1f4e9c;
+}
+:root[data-sx] .section {
+  border-top: 2px dashed #b8a77d;
+}
+
+/* Cards taped to the page, each a little askew */
+:root .qd-quiz tbody > tr {
+  position: relative;
+  box-shadow: 0 2px 6px rgba(60, 50, 30, 0.18);
+  transform: rotate(-0.4deg);
+}
+:root .qd-quiz tbody > tr:nth-child(even) {
+  transform: rotate(0.35deg);
+}
+:root .qd-quiz tbody > tr > td:first-of-type::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 90px;
+  height: 20px;
+  margin-left: -45px;
+  background: rgba(240, 220, 140, 0.7);
+  transform: rotate(-2deg);
+}
+:root .qd-quiz tbody > tr::before {
+  font-size: 1.3em;
+  border-color: #1f4e9c;
+  color: #1f4e9c;
+}
+:root .qd-analysis tbody > tr > td:first-child {
+  font-size: 1.15em;
+  text-transform: none;
+  letter-spacing: 0;
+}

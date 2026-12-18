@@ -5,7 +5,7 @@
  * does), with its --wh-* colours and BrowserTest's --qd-* tokens set to the
  * GramFrame control-row palette, so the page, the quiz panels and the gram
  * tool read as one instrument. Then a few overrides for the hard-coded
- * colours in f13ldman.css (dark-base.css). CSS only: no script rebuild.
+ * colours in f13ldman.css (page-base.css). CSS only: no script rebuild.
  *
  * Contrast (WCAG AA, 4.5:1): body text #dcdce6 on #12131f is 13.9:1; muted
  * #a9aabb on #171926 is 7.7:1; button text #0d0e18 on the lightest button
@@ -74,7 +74,7 @@
   --qd-color-warning-tint: #33260f;
 }
 
-/* ---------- Palette for dark-base.css and question-cards.css ---------- */
+/* ---------- Palette for page-base.css and question-cards.css ---------- */
 :root {
   --sx-recess: #0d0e18;
   --sx-surface: #171926;
