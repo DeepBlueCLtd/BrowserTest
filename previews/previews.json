@@ -551,7 +551,7 @@
   },
   "117": {
     "number": 117,
-    "published": "",
+    "published": "2026-12-18T13:26:25Z",
     "state": "merged",
     "title": "Fix main CI: backup button contrast and branch coverage",
     "updated": "2026-12-18T13:42:23.033Z"
