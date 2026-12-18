@@ -148,6 +148,23 @@ describe('Oxygen template wiring', () => {
       expect(read('page-templates/wt_search.html')).not.toContain('whc:webhelp_search_results');
     });
 
+    // Oxygen 2026 lists app/search/index/keywords.js among every page's
+    // scripts, and builds the search index, unless both custom-search-engine
+    // fragments are set. Setting both (to an empty fragment) drops the search
+    // scripts and the index, so pages neither 404 on nor ship a search index.
+    it.each([
+      'webhelp.fragment.custom.search.engine.script',
+      'webhelp.fragment.custom.search.engine.results',
+    ])('sets %s to an empty fragment, so no search index is built', (placeholder) => {
+      const m = opt().match(
+        new RegExp(`<fragment\\s+file="([^"]+)"\\s+placeholder="${placeholder}"`),
+      );
+      expect(m, placeholder).not.toBeNull();
+      const file = resolve(template, m?.[1] ?? '');
+      expect(existsSync(file), file).toBe(true);
+      expect(markup(file)).not.toMatch(/<script/);
+    });
+
     it('keeps the header hook the quiz config spans are written into', () => {
       expect(read('page-templates/header.xml')).toMatch(/class="[^"]*\bwh_header c-nav-bar\b/);
     });
