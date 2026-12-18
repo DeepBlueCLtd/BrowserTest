@@ -15,7 +15,7 @@ import { getJSON } from '../utils/storage-helpers.js';
 import { addClass, removeClass } from '../utils/dom-helpers.js';
 import { persistAndNotify } from './persist-and-notify.js';
 import { announce, ensureId, SR_ONLY_CLASS } from '../utils/a11y.js';
-import { info, error as logError, warn } from '../utils/logger.js';
+import { info, error as logError } from '../utils/logger.js';
 
 /**
  * Handle user answer input (debounced save).
@@ -97,46 +97,41 @@ export async function saveAnswer(
     timestamp: new Date().toISOString(),
   };
 
-  // Load student record from IndexedDB
+  // Apply the answer to the stored record, then refresh, style and notify
   const storageService = getStorageService();
-  let studentRecord;
-  try {
-    studentRecord = await storageService.loadStudentRecord(session);
-  } catch (err) {
-    warn('Failed to load student record, answer not saved', err);
-    return;
-  }
-
-  // Update record with new answer
   const totalQuestions = parsed.questions.length;
-  const updatedRecord = storageService.updateRecordWithAnswer(
-    studentRecord,
-    pageId,
-    questionIndex,
-    answerRecord,
-    totalQuestions,
-    { commit },
-  );
-
-  // Persist, refresh cache, apply validation styling, then emit events
-  const pageData = updatedRecord.pages[pageId];
-  await persistAndNotify(updatedRecord, {
-    onSavedDom: () => {
-      const row = table.querySelector(`tbody tr:nth-child(${questionIndex + 1})`);
-      const answerCell = row?.querySelector('td:nth-child(2)');
-      if (answerCell) {
-        applyValidationStyling(answerCell, success);
-      }
-      // Say the result as well as colouring it (SRD 013 A11Y-02)
-      announce(`Question ${questionIndex + 1}: ${success ? 'correct' : 'incorrect'}`);
+  await persistAndNotify(
+    session,
+    (record) =>
+      storageService.updateRecordWithAnswer(
+        record,
+        pageId,
+        questionIndex,
+        answerRecord,
+        totalQuestions,
+        { commit },
+      ),
+    {
+      onSavedDom: () => {
+        const row = table.querySelector(`tbody tr:nth-child(${questionIndex + 1})`);
+        const answerCell = row?.querySelector('td:nth-child(2)');
+        if (answerCell) {
+          applyValidationStyling(answerCell, success);
+        }
+        // Say the result as well as colouring it (SRD 013 A11Y-02)
+        announce(`Question ${questionIndex + 1}: ${success ? 'correct' : 'incorrect'}`);
+      },
+      events: (saved) => {
+        const pageData = saved.pages[pageId];
+        return [
+          { name: 'qd:answer-saved', detail: { pageId, answer: answerRecord } },
+          ...(pageData
+            ? [{ name: 'qd:state-changed' as const, detail: { pageId, state: pageData.state } }]
+            : []),
+        ];
+      },
     },
-    events: [
-      { name: 'qd:answer-saved', detail: { pageId, answer: answerRecord } },
-      ...(pageData
-        ? [{ name: 'qd:state-changed' as const, detail: { pageId, state: pageData.state } }]
-        : []),
-    ],
-  });
+  );
 
   info(
     `Answer saved for question ${questionIndex + 1} on page ${pageId}: ${success ? 'correct' : 'incorrect'}`,

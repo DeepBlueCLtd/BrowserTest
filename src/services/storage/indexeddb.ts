@@ -21,7 +21,7 @@ import type {
 } from '../../types/contracts.js';
 import { getStorageKey, StorageNotInitializedError, StorageError } from './adapter-utils.js';
 import { openDatabase, STORE_STUDENTS } from './idb-connection.js';
-import { promisifyRequest, runTransaction } from './idb-helpers.js';
+import { promisifyRequest, runTransaction, toStorageError } from './idb-helpers.js';
 import { encodeForStore, decodeStoredValue, decodeCursorValue } from './idb-codec.js';
 import { saveAuditEvent as persistAuditEvent } from './audit-log-repository.js';
 import { STORE_AUDIT_LOG } from './idb-connection.js';
@@ -134,6 +134,56 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
       (store) => store.put(valueToStore, key),
       'saveStudent',
     );
+  }
+
+  /**
+   * Read, change and write one student record in a single readwrite
+   * transaction. IndexedDB runs overlapping readwrite transactions one after
+   * another, also across tabs, so every update starts from the last one's
+   * result and none is lost.
+   *
+   * @param release - Release identifier
+   * @param serviceId - Service identifier
+   * @param mutate - Synchronous change; receives null for a new student
+   * @returns The record as written
+   */
+  async updateStudent(
+    release: ReleaseId,
+    serviceId: ServiceId,
+    mutate: (current: StudentRecord | null) => StudentRecord,
+  ): Promise<StudentRecord> {
+    const db = this.ensureInitialized();
+    const key = getStorageKey(release, serviceId);
+
+    return new Promise<StudentRecord>((resolve, reject) => {
+      let written: StudentRecord | undefined;
+      let failure: Error | undefined;
+      let transaction: IDBTransaction;
+      try {
+        transaction = db.transaction(STORE_STUDENTS, 'readwrite');
+      } catch (error) {
+        reject(new StorageError('Failed during updateStudent', 'updateStudent', error as Error));
+        return;
+      }
+      const store = transaction.objectStore(STORE_STUDENTS);
+      const request = store.get(key);
+
+      request.onsuccess = () => {
+        try {
+          const raw: unknown = request.result;
+          const current =
+            raw === undefined || raw === null ? null : decodeStoredValue(raw, release, key);
+          written = mutate(current);
+          store.put(encodeForStore(written), key);
+        } catch (error) {
+          failure = error instanceof Error ? error : new Error(String(error));
+          transaction.abort();
+        }
+      };
+      transaction.oncomplete = () => resolve(written as StudentRecord);
+      transaction.onabort = () =>
+        reject(failure ?? toStorageError(transaction.error, 'updateStudent'));
+    });
   }
 
   /**

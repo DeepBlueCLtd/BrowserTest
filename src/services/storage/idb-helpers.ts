@@ -60,7 +60,7 @@ export function runTransaction<T>(
 /**
  * Convert a DOMException from IndexedDB into the appropriate storage error.
  */
-function toStorageError(error: DOMException | null, op: string): Error {
+export function toStorageError(error: DOMException | null, op: string): Error {
   if (error?.name === 'QuotaExceededError') {
     return new StorageQuotaError(op);
   }

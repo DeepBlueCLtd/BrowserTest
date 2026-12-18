@@ -1,11 +1,14 @@
 /**
  * Frozen Type Contracts for Sonar Quiz System
- * Version: 1.2.0 (Removed StorageAdapter.backup)
+ * Version: 1.3.0 (Added StorageAdapter.updateStudent)
  *
  * These types are FROZEN and must not be modified without version bump.
  * Any changes require migration strategy and backwards compatibility.
  *
  * Changelog:
+ * - 1.3.0: Added `StorageAdapter.updateStudent()`, a read-modify-write in one
+ *   transaction. A separate get then save let two saves in flight overwrite each
+ *   other. Additive: no stored data changes.
  * - 1.2.0: Removed `StorageAdapter.backup()`. Nothing called it; the `backups`
  *   store it wrote is dropped in DB v5. No migration: nothing was ever stored.
  * - 1.1.0: Added missing `answers` field to PageCache (fixes 78 eslint-disable comments)
@@ -337,6 +340,17 @@ export interface StorageAdapter {
 
   /** Save student record */
   saveStudent(record: StudentRecord): Promise<void>;
+
+  /**
+   * Read, change and write one student record in a single transaction, so two
+   * updates in flight (in one tab or two) cannot overwrite each other. `mutate`
+   * must be synchronous; it receives null when the record does not exist yet.
+   */
+  updateStudent(
+    release: ReleaseId,
+    serviceId: ServiceId,
+    mutate: (current: StudentRecord | null) => StudentRecord,
+  ): Promise<StudentRecord>;
 
   /** Get all students for a release */
   getStudentsByRelease(release: ReleaseId): Promise<StudentRecord[]>;

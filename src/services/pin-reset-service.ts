@@ -41,8 +41,11 @@ export async function resetStudentPin(student: StudentRecord): Promise<PinResetR
     const storage = getStorageAdapter(dbName);
     await storage.init();
 
-    const updated = resetPin(student);
-    await storage.saveStudent(updated);
+    // Reset the stored record, not the instructor's copy: the student may have
+    // answered more since the instructor's list was loaded
+    const updated = await storage.updateStudent(student.release, student.serviceId, (current) =>
+      resetPin(current ?? student),
+    );
 
     const auditEvent: PinResetEvent = {
       eventId: crypto.randomUUID(),

@@ -107,8 +107,8 @@ describe('Quiz instructor answer overlay', () => {
 
   it('renders a student-answer overlay with name, masked id, answer and timestamp (T012)', async () => {
     const storageService = getStorageService();
-    await storageService.saveStudentRecord(makeStudent('Alice Smith', 'RN2344', '1', true));
-    await storageService.saveStudentRecord(makeStudent('Bob Jones', 'RN9876', '2', false));
+    await storageService.restoreStudentRecord(makeStudent('Alice Smith', 'RN2344', '1', true));
+    await storageService.restoreStudentRecord(makeStudent('Bob Jones', 'RN9876', '2', false));
 
     const table = createMCQTable();
     container.appendChild(table);
@@ -140,7 +140,7 @@ describe('Quiz instructor answer overlay', () => {
 
   it('removes the overlay on hide', async () => {
     const storageService = getStorageService();
-    await storageService.saveStudentRecord(makeStudent('Alice Smith', 'RN2344', '1', true));
+    await storageService.restoreStudentRecord(makeStudent('Alice Smith', 'RN2344', '1', true));
 
     const table = createMCQTable();
     container.appendChild(table);
@@ -157,7 +157,7 @@ describe('Quiz instructor answer overlay', () => {
     const storageService = getStorageService();
     const maliciousName = '<img src=x onerror="window.__xss=1">Mallory';
     const maliciousAnswer = '<script>window.__xss=1</script>';
-    await storageService.saveStudentRecord(
+    await storageService.restoreStudentRecord(
       makeStudent(maliciousName, 'RN0001', maliciousAnswer, false),
     );
 
