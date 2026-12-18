@@ -185,31 +185,28 @@ gh-pages/
 
 ## Demo & Manual Testing
 
-The `demo/` directory contains standalone HTML files for manual testing and demonstration:
-
-- **demo/quiz-index.html**: Index page with login UI, status panel, and navigation with R/A/G badges
-- **demo/quiz-examples.html**: Interactive quiz tables (MCQ and numeric questions)
-- **demo/analysis-examples.html**: Editable analysis tables for free-form student work
+`dita-demo/` is the **only** published copy of the sample publication: a real Oxygen
+WebHelp publish of `dita/dita/`. Do not add hand-built mock pages beside it; the
+hand-built `demo/` mock pages were removed (Dec 2026): no test, CI job or deploy used them.
+It is used by:
+- the Playwright E2E specs under `tests/e2e/` (over `file://`)
+- `pages.yml` (production at `main/`) and `pr-preview.yml` (PR previews)
+- `scripts/capture-walkthrough.mjs` (the `docs/walkthrough/` screenshots)
 
 ### Quick Test Workflow
 ```bash
-# 1. Build the bundle
-npm run build
+# 1. Put the current bundle into dita-demo/ (that copy is git-ignored)
+npm run build:dita:plain
 
 # 2. Test via file:// protocol (recommended for offline testing)
-open demo/quiz-index.html
+open dita-demo/index.html
 
-# 3. Or serve via HTTP for full IndexedDB support
+# 3. Or serve via HTTP
 python3 -m http.server 8000
-# Visit: http://localhost:8000/demo/quiz-index.html
+# Visit: http://localhost:8000/dita-demo/index.html
 ```
 
-All demo files load the built bundle from `dist/sonar-quiz.iife.js` with configuration provided via hidden `<span>` elements. Debug logging is off by default and can be switched on at runtime with `setDebugMode(true)` from `src/utils/logger.ts` (exported on `window.SonarQuiz`). See **demo/README.md** for:
-- Detailed test scenarios (login, quiz interaction, analysis tables, session management)
-- Browser DevTools inspection tips (IndexedDB, sessionStorage, custom events)
-- Configuration examples using hidden span elements
-- Troubleshooting common issues
-- E2E testing integration guidance
+The demo instructor password is `pwd`. Debug logging is off by default and can be switched on at runtime with `setDebugMode(true)` from `src/utils/logger.ts` (exported on `window.SonarQuiz`).
 
 ## Definition of Done
 
@@ -506,7 +503,6 @@ diagnostic display, and no `data-qd-debug` attribute is read (see Constitution V
 - **docs/MAINTAINERS.md**: Maintainer guide — setup, repo map, where the truth lives, known issues
 - **docs/SECURITY.md**: What the project actually does for security, and its limits
 - **docs/history/**: Archived design reviews and proposals (historical, not current)
-- **demo/README.md**: Demo HTML files, testing workflows, troubleshooting guide
 - **specs/001-sonar-quiz-system/**: Feature spec, plan, data model, contracts
 
 ## Common Patterns

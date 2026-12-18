@@ -14,8 +14,9 @@ npm run build             # dist/sonar-quiz.iife.js + esm + typings
 npm test                  # unit + integration (~30 s)
 ```
 
-Then open `demo/quiz-index.html` from `file://`, or `python3 -m http.server` and browse to it.
-The demo pages load `dist/sonar-quiz.iife.js` and provide the hidden config spans themselves.
+Then run `npm run build:dita:plain` and open `dita-demo/index.html` from `file://`, or
+`python3 -m http.server` and browse to it. `dita-demo/` is the one published sample (a real
+Oxygen publish); its copy of the bundle is git-ignored, so the build step puts it there.
 
 ## 2. Repository map
 
