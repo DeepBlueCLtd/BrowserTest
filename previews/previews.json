@@ -613,13 +613,13 @@
   },
   "127": {
     "number": 127,
-    "published": "2026-12-18T20:14:03.231Z",
+    "published": "2026-12-18T20:47:08.646Z",
     "title": "Accessibility audit: fix contrast, 320 px reflow and focus after login",
     "author": "IanMayo",
     "branch": "claude/accessibility-audit",
-    "sha": "9dde81b5e3c125dcbb77554778f5d854e0ecd53e",
+    "sha": "bdfd9b6e69868c09bcccba125ce9641f746bcde2",
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/127",
     "state": "open",
-    "updated": "2026-12-18T20:14:03.231Z"
+    "updated": "2026-12-18T20:47:08.646Z"
   }
 }
