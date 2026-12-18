@@ -912,11 +912,11 @@ class StorageFormatError extends StorageError {
     this.storageKey = storageKey;
   }
 }
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 const STORE_STUDENTS$1 = "students";
-const STORE_BACKUPS = "backups";
 const STORE_AUDIT_LOG = "auditLog";
 const STUDENT_INDEXES_BEFORE_V4 = ["by-release", "by-service-id"];
+const STORE_BACKUPS_BEFORE_V5 = "backups";
 const OPEN_TIMEOUT_MS = 5e3;
 function createSchema(event) {
   const db = event.target.result;
@@ -940,10 +940,8 @@ function createSchema(event) {
         }
       }
     }
-    if (!db.objectStoreNames.contains(STORE_BACKUPS)) {
-      const backupsStore = db.createObjectStore(STORE_BACKUPS, { keyPath: null });
-      backupsStore.createIndex("by-original-key", "originalKey", { unique: false });
-      backupsStore.createIndex("by-timestamp", "timestamp", { unique: false });
+    if (db.objectStoreNames.contains(STORE_BACKUPS_BEFORE_V5)) {
+      db.deleteObjectStore(STORE_BACKUPS_BEFORE_V5);
     }
     if (!db.objectStoreNames.contains(STORE_AUDIT_LOG)) {
       const auditStore = db.createObjectStore(STORE_AUDIT_LOG, { keyPath: "eventId" });
@@ -956,7 +954,7 @@ function createSchema(event) {
   }
 }
 function isCorrupted(db) {
-  return !db.objectStoreNames.contains(STORE_STUDENTS$1) || !db.objectStoreNames.contains(STORE_BACKUPS) || !db.objectStoreNames.contains(STORE_AUDIT_LOG);
+  return !db.objectStoreNames.contains(STORE_STUDENTS$1) || !db.objectStoreNames.contains(STORE_AUDIT_LOG);
 }
 function openDatabase$1(dbName) {
   return new Promise((resolve, reject) => {
@@ -1237,23 +1235,6 @@ function decodeCursorValue(rawValue, release) {
     return tryDecodeCursorValue(rawValue, release);
   }
 }
-async function createBackup(db, record) {
-  const timestamp = (/* @__PURE__ */ new Date()).toISOString();
-  const backupKey = `backup_${timestamp}_${record.serviceId}`;
-  const originalKey = getStorageKey(record.release, record.serviceId);
-  const backupRecord = {
-    ...record,
-    originalKey,
-    timestamp
-  };
-  await runTransaction(
-    db,
-    STORE_BACKUPS,
-    "readwrite",
-    (store) => store.put(backupRecord, backupKey),
-    "backup"
-  );
-}
 async function saveAuditEvent(db, event) {
   await runTransaction(
     db,
@@ -1393,30 +1374,16 @@ class IndexedDBStorageAdapter {
   /**
    * Clear all data from the database.
    *
-   * Removes students, backups, and audit-log entries in a single atomic
+   * Removes students and audit-log entries in a single atomic
    * transaction.
    */
   async clearAll() {
     const db = this.ensureInitialized();
-    const transaction = db.transaction(
-      [STORE_STUDENTS$1, STORE_BACKUPS, STORE_AUDIT_LOG],
-      "readwrite"
-    );
+    const transaction = db.transaction([STORE_STUDENTS$1, STORE_AUDIT_LOG], "readwrite");
     await Promise.all([
       promisifyRequest(transaction.objectStore(STORE_STUDENTS$1).clear(), "clearAll"),
-      promisifyRequest(transaction.objectStore(STORE_BACKUPS).clear(), "clearAll"),
       promisifyRequest(transaction.objectStore(STORE_AUDIT_LOG).clear(), "clearAll")
     ]);
-  }
-  /**
-   * Create a backup of a student record.
-   *
-   * @param record - Student record to backup
-   * @throws StorageQuotaError if storage quota exceeded
-   */
-  async backup(record) {
-    const db = this.ensureInitialized();
-    await createBackup(db, record);
   }
   /**
    * Save a PIN reset event to the audit log.
@@ -1625,6 +1592,22 @@ class StorageService {
     }
   }
   /**
+   * Write a student record exactly as given, keeping its `updated` time and
+   * totals. Used to restore a backup file, where the record's own time is what
+   * decides whether it is newer than the browser's copy.
+   *
+   * @param record - Student record from a backup
+   */
+  async restoreStudentRecord(record) {
+    try {
+      await this.adapter.saveStudent(record);
+      info(`Restored student record for ${record.serviceId} from a backup`);
+    } catch (err) {
+      error("Failed to restore student record", err);
+      throw err;
+    }
+  }
+  /**
    * Update student record with a new answer
    *
    * @param record - Current student record
@@ -1763,19 +1746,6 @@ class StorageService {
     } catch (err) {
       error("Failed to clear all data", err);
       throw err;
-    }
-  }
-  /**
-   * Create backup of student record
-   *
-   * @param record - Student record to backup
-   */
-  async backup(record) {
-    try {
-      await this.adapter.backup(record);
-      info(`Created backup for ${record.serviceId}`);
-    } catch (err) {
-      warn(`Failed to create backup for ${record.serviceId}`, err);
     }
   }
 }
@@ -2656,14 +2626,14 @@ function e$2(e2, r2) {
     } });
   };
 }
-var __defProp$j = Object.defineProperty;
-var __getOwnPropDesc$l = Object.getOwnPropertyDescriptor;
-var __decorateClass$l = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$l(target, key) : target;
+var __defProp$k = Object.defineProperty;
+var __getOwnPropDesc$m = Object.getOwnPropertyDescriptor;
+var __decorateClass$m = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$m(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$j(target, key, result);
+  if (kind && result) __defProp$k(target, key, result);
   return result;
 };
 let QdStudentAnswers = class extends i$1 {
@@ -2719,10 +2689,10 @@ QdStudentAnswers.styles = i$4`
       margin-left: 8px;
     }
   `;
-__decorateClass$l([
+__decorateClass$m([
   n2({ attribute: false })
 ], QdStudentAnswers.prototype, "answers", 2);
-QdStudentAnswers = __decorateClass$l([
+QdStudentAnswers = __decorateClass$m([
   t$1("qd-student-answers")
 ], QdStudentAnswers);
 async function showStudentAnswersForTable(table, metadata) {
@@ -3146,14 +3116,14 @@ function sortByTimestamp(entries) {
     return dateB - dateA;
   });
 }
-var __defProp$i = Object.defineProperty;
-var __getOwnPropDesc$k = Object.getOwnPropertyDescriptor;
-var __decorateClass$k = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$k(target, key) : target;
+var __defProp$j = Object.defineProperty;
+var __getOwnPropDesc$l = Object.getOwnPropertyDescriptor;
+var __decorateClass$l = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$l(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$i(target, key, result);
+  if (kind && result) __defProp$j(target, key, result);
   return result;
 };
 let QdStudentEntries = class extends i$1 {
@@ -3214,10 +3184,10 @@ QdStudentEntries.styles = i$4`
       white-space: pre-wrap;
     }
   `;
-__decorateClass$k([
+__decorateClass$l([
   n2({ attribute: false })
 ], QdStudentEntries.prototype, "entries", 2);
-QdStudentEntries = __decorateClass$k([
+QdStudentEntries = __decorateClass$l([
   t$1("qd-student-entries")
 ], QdStudentEntries);
 function createStudentEntriesDisplay(entries) {
@@ -4389,9 +4359,9 @@ class AuthService {
     }
   }
 }
-var __getOwnPropDesc$j = Object.getOwnPropertyDescriptor;
-var __decorateClass$j = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$j(target, key) : target;
+var __getOwnPropDesc$k = Object.getOwnPropertyDescriptor;
+var __decorateClass$k = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$k(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = decorator(result) || result;
@@ -4400,7 +4370,7 @@ var __decorateClass$j = (decorators, target, key, kind) => {
 let QdBuildInfo = class extends i$1 {
   render() {
     const version = "0.2.0";
-    const buildId = "59cf2f46";
+    const buildId = "330f17cc";
     return x`
       <span class="info-icon" tabindex="0" role="button" aria-label="Build information">i</span>
       <div class="tooltip" role="tooltip">
@@ -4484,17 +4454,17 @@ QdBuildInfo.styles = i$4`
       line-height: 1.4;
     }
   `;
-QdBuildInfo = __decorateClass$j([
+QdBuildInfo = __decorateClass$k([
   t$1("qd-build-info")
 ], QdBuildInfo);
-var __defProp$h = Object.defineProperty;
-var __getOwnPropDesc$i = Object.getOwnPropertyDescriptor;
-var __decorateClass$i = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$i(target, key) : target;
+var __defProp$i = Object.defineProperty;
+var __getOwnPropDesc$j = Object.getOwnPropertyDescriptor;
+var __decorateClass$j = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$j(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$h(target, key, result);
+  if (kind && result) __defProp$i(target, key, result);
   return result;
 };
 const MODAL_STATE_KEY = "__qdModalCurrentRef__";
@@ -4778,23 +4748,23 @@ QdModal.styles = i$4`
       padding: 20px;
     }
   `;
-__decorateClass$i([
+__decorateClass$j([
   n2({ type: Boolean, reflect: true })
 ], QdModal.prototype, "open", 2);
-__decorateClass$i([
+__decorateClass$j([
   n2({ type: Boolean })
 ], QdModal.prototype, "closable", 2);
-QdModal = __decorateClass$i([
+QdModal = __decorateClass$j([
   t$1("qd-modal")
 ], QdModal);
-var __defProp$g = Object.defineProperty;
-var __getOwnPropDesc$h = Object.getOwnPropertyDescriptor;
-var __decorateClass$h = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$h(target, key) : target;
+var __defProp$h = Object.defineProperty;
+var __getOwnPropDesc$i = Object.getOwnPropertyDescriptor;
+var __decorateClass$i = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$i(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$g(target, key, result);
+  if (kind && result) __defProp$h(target, key, result);
   return result;
 };
 let QdPasswordModal = class extends i$1 {
@@ -4974,32 +4944,32 @@ QdPasswordModal.styles = i$4`
       background: #d0d0d0;
     }
   `;
-__decorateClass$h([
+__decorateClass$i([
   n2({ type: Boolean, reflect: true })
 ], QdPasswordModal.prototype, "open", 2);
-__decorateClass$h([
+__decorateClass$i([
   n2({ type: String })
 ], QdPasswordModal.prototype, "title", 2);
-__decorateClass$h([
+__decorateClass$i([
   n2({ type: String })
 ], QdPasswordModal.prototype, "error", 2);
-__decorateClass$h([
+__decorateClass$i([
   r()
 ], QdPasswordModal.prototype, "password", 2);
-__decorateClass$h([
+__decorateClass$i([
   e$2('input[type="password"]')
 ], QdPasswordModal.prototype, "passwordInput", 2);
-QdPasswordModal = __decorateClass$h([
+QdPasswordModal = __decorateClass$i([
   t$1("qd-password-modal")
 ], QdPasswordModal);
-var __defProp$f = Object.defineProperty;
-var __getOwnPropDesc$g = Object.getOwnPropertyDescriptor;
-var __decorateClass$g = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$g(target, key) : target;
+var __defProp$g = Object.defineProperty;
+var __getOwnPropDesc$h = Object.getOwnPropertyDescriptor;
+var __decorateClass$h = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$h(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$f(target, key, result);
+  if (kind && result) __defProp$g(target, key, result);
   return result;
 };
 let QdInstructorLogin = class extends i$1 {
@@ -5103,26 +5073,26 @@ QdInstructorLogin.styles = i$4`
       opacity: 0.7;
     }
   `;
-__decorateClass$g([
+__decorateClass$h([
   n2({ type: Boolean })
 ], QdInstructorLogin.prototype, "disabled", 2);
-__decorateClass$g([
+__decorateClass$h([
   r()
 ], QdInstructorLogin.prototype, "showModal", 2);
-__decorateClass$g([
+__decorateClass$h([
   r()
 ], QdInstructorLogin.prototype, "error", 2);
-QdInstructorLogin = __decorateClass$g([
+QdInstructorLogin = __decorateClass$h([
   t$1("qd-instructor-login")
 ], QdInstructorLogin);
-var __defProp$e = Object.defineProperty;
-var __getOwnPropDesc$f = Object.getOwnPropertyDescriptor;
-var __decorateClass$f = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$f(target, key) : target;
+var __defProp$f = Object.defineProperty;
+var __getOwnPropDesc$g = Object.getOwnPropertyDescriptor;
+var __decorateClass$g = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$g(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$e(target, key, result);
+  if (kind && result) __defProp$f(target, key, result);
   return result;
 };
 let QdLockoutBanner = class extends i$1 {
@@ -5191,23 +5161,23 @@ QdLockoutBanner.styles = i$4`
       border-left: 3px solid #f57c00;
     }
   `;
-__decorateClass$f([
+__decorateClass$g([
   n2({ type: Number })
 ], QdLockoutBanner.prototype, "untilMs", 2);
-__decorateClass$f([
+__decorateClass$g([
   r()
 ], QdLockoutBanner.prototype, "seconds", 2);
-QdLockoutBanner = __decorateClass$f([
+QdLockoutBanner = __decorateClass$g([
   t$1("qd-lockout-banner")
 ], QdLockoutBanner);
-var __defProp$d = Object.defineProperty;
-var __getOwnPropDesc$e = Object.getOwnPropertyDescriptor;
-var __decorateClass$e = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$e(target, key) : target;
+var __defProp$e = Object.defineProperty;
+var __getOwnPropDesc$f = Object.getOwnPropertyDescriptor;
+var __decorateClass$f = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$f(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$d(target, key, result);
+  if (kind && result) __defProp$e(target, key, result);
   return result;
 };
 let QdHelpTrigger = class extends i$1 {
@@ -5269,20 +5239,20 @@ QdHelpTrigger.styles = i$4`
       background: #004080;
     }
   `;
-__decorateClass$e([
+__decorateClass$f([
   n2({ type: String })
 ], QdHelpTrigger.prototype, "panelType", 2);
-QdHelpTrigger = __decorateClass$e([
+QdHelpTrigger = __decorateClass$f([
   t$1("qd-help-trigger")
 ], QdHelpTrigger);
-var __defProp$c = Object.defineProperty;
-var __getOwnPropDesc$d = Object.getOwnPropertyDescriptor;
-var __decorateClass$d = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$d(target, key) : target;
+var __defProp$d = Object.defineProperty;
+var __getOwnPropDesc$e = Object.getOwnPropertyDescriptor;
+var __decorateClass$e = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$e(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$c(target, key, result);
+  if (kind && result) __defProp$d(target, key, result);
   return result;
 };
 const HELP_POPUP_STYLES = `
@@ -5433,19 +5403,19 @@ let QdHelpPopup = class extends i$1 {
   }
 };
 QdHelpPopup.styleElement = null;
-__decorateClass$d([
+__decorateClass$e([
   n2({ type: Boolean, reflect: true })
 ], QdHelpPopup.prototype, "open", 2);
-__decorateClass$d([
+__decorateClass$e([
   n2({ type: String })
 ], QdHelpPopup.prototype, "title", 2);
-__decorateClass$d([
+__decorateClass$e([
   n2({ type: String })
 ], QdHelpPopup.prototype, "content", 2);
-__decorateClass$d([
+__decorateClass$e([
   r()
 ], QdHelpPopup.prototype, "_isOpen", 2);
-QdHelpPopup = __decorateClass$d([
+QdHelpPopup = __decorateClass$e([
   t$1("qd-help-popup")
 ], QdHelpPopup);
 const STORE_STUDENTS = "students";
@@ -5713,9 +5683,9 @@ const spinnerStyles = i$4`
     }
   }
 `;
-var __getOwnPropDesc$c = Object.getOwnPropertyDescriptor;
-var __decorateClass$c = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$c(target, key) : target;
+var __getOwnPropDesc$d = Object.getOwnPropertyDescriptor;
+var __decorateClass$d = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$d(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = decorator(result) || result;
@@ -5727,17 +5697,17 @@ let QdSpinner = class extends i$1 {
   }
 };
 QdSpinner.styles = [spinnerStyles];
-QdSpinner = __decorateClass$c([
+QdSpinner = __decorateClass$d([
   t$1("qd-spinner")
 ], QdSpinner);
-var __defProp$b = Object.defineProperty;
-var __getOwnPropDesc$b = Object.getOwnPropertyDescriptor;
-var __decorateClass$b = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$b(target, key) : target;
+var __defProp$c = Object.defineProperty;
+var __getOwnPropDesc$c = Object.getOwnPropertyDescriptor;
+var __decorateClass$c = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$c(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$b(target, key, result);
+  if (kind && result) __defProp$c(target, key, result);
   return result;
 };
 let QdMigrationDialog = class extends i$1 {
@@ -5961,37 +5931,37 @@ let QdMigrationDialog = class extends i$1 {
   }
 };
 QdMigrationDialog.styles = [migrationDialogStyles];
-__decorateClass$b([
+__decorateClass$c([
   n2({ type: Boolean, reflect: true })
 ], QdMigrationDialog.prototype, "open", 2);
-__decorateClass$b([
+__decorateClass$c([
   n2({ type: String })
 ], QdMigrationDialog.prototype, "expected", 2);
-__decorateClass$b([
+__decorateClass$c([
   n2({ type: String })
 ], QdMigrationDialog.prototype, "found", 2);
-__decorateClass$b([
+__decorateClass$c([
   n2({ type: String })
 ], QdMigrationDialog.prototype, "dbName", 2);
-__decorateClass$b([
+__decorateClass$c([
   n2({ type: String })
 ], QdMigrationDialog.prototype, "releaseId", 2);
-__decorateClass$b([
+__decorateClass$c([
   r()
 ], QdMigrationDialog.prototype, "dialogState", 2);
-__decorateClass$b([
+__decorateClass$c([
   r()
 ], QdMigrationDialog.prototype, "password", 2);
-__decorateClass$b([
+__decorateClass$c([
   r()
 ], QdMigrationDialog.prototype, "error", 2);
-__decorateClass$b([
+__decorateClass$c([
   r()
 ], QdMigrationDialog.prototype, "migrationResult", 2);
-__decorateClass$b([
+__decorateClass$c([
   e$2('input[type="password"]')
 ], QdMigrationDialog.prototype, "passwordInput", 2);
-QdMigrationDialog = __decorateClass$b([
+QdMigrationDialog = __decorateClass$c([
   t$1("qd-migration-dialog")
 ], QdMigrationDialog);
 const HELP_CONTENT = {
@@ -6006,20 +5976,20 @@ const HELP_CONTENT = {
   },
   instructor: {
     title: "Instructor Tools",
-    body: "<p><ul><li><strong>Show current answers</strong>: Toggle for display of student answers for the current page.</li><li><strong>View All Scores</strong>: View table scores for all students.</li><li><strong>Reset PIN</strong>: Reset student PINs.</li><li><strong>Export CSV</strong>: CSV download of all scores/answers.</li><li><strong>Erase All Data</strong>: Clear all stored student data.</li></ul></p>"
+    body: "<p><ul><li><strong>Show current answers</strong>: Toggle for display of student answers for the current page.</li><li><strong>View All Scores</strong>: View table scores for all students.</li><li><strong>Reset PIN</strong>: Reset student PINs.</li><li><strong>Export CSV</strong>: CSV download of all scores/answers.</li><li><strong>Save backup</strong>: Save every student record to a file. Clearing browser data deletes the class, so save one after each session and keep it safe.</li><li><strong>Restore backup</strong>: Load a saved backup into this browser. Newer work already in the browser is kept.</li><li><strong>Erase All Data</strong>: Clear all stored student data.</li></ul></p>"
   }
 };
 function getHelpContent(panelType) {
   return HELP_CONTENT[panelType];
 }
-var __defProp$a = Object.defineProperty;
-var __getOwnPropDesc$a = Object.getOwnPropertyDescriptor;
-var __decorateClass$a = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$a(target, key) : target;
+var __defProp$b = Object.defineProperty;
+var __getOwnPropDesc$b = Object.getOwnPropertyDescriptor;
+var __decorateClass$b = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$b(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$a(target, key, result);
+  if (kind && result) __defProp$b(target, key, result);
   return result;
 };
 let QdLogin = class extends i$1 {
@@ -6432,62 +6402,62 @@ let QdLogin = class extends i$1 {
   }
 };
 QdLogin.styles = loginStyles;
-__decorateClass$a([
+__decorateClass$b([
   n2({ type: String })
 ], QdLogin.prototype, "title", 2);
-__decorateClass$a([
+__decorateClass$b([
   r()
 ], QdLogin.prototype, "name", 2);
-__decorateClass$a([
+__decorateClass$b([
   r()
 ], QdLogin.prototype, "serviceId", 2);
-__decorateClass$a([
+__decorateClass$b([
   r()
 ], QdLogin.prototype, "errorMessage", 2);
-__decorateClass$a([
+__decorateClass$b([
   r()
 ], QdLogin.prototype, "isSubmitting", 2);
-__decorateClass$a([
+__decorateClass$b([
   r()
 ], QdLogin.prototype, "pin", 2);
-__decorateClass$a([
+__decorateClass$b([
   r()
 ], QdLogin.prototype, "lockoutUntil", 2);
-__decorateClass$a([
+__decorateClass$b([
   r()
 ], QdLogin.prototype, "touched", 2);
-__decorateClass$a([
+__decorateClass$b([
   r()
 ], QdLogin.prototype, "isRegistered", 2);
-__decorateClass$a([
+__decorateClass$b([
   r()
 ], QdLogin.prototype, "pendingPin", 2);
-__decorateClass$a([
+__decorateClass$b([
   r()
 ], QdLogin.prototype, "helpOpen", 2);
-__decorateClass$a([
+__decorateClass$b([
   r()
 ], QdLogin.prototype, "sessionNotice", 2);
-__decorateClass$a([
+__decorateClass$b([
   r()
 ], QdLogin.prototype, "showMigrationDialog", 2);
-__decorateClass$a([
+__decorateClass$b([
   r()
 ], QdLogin.prototype, "migrationError", 2);
-__decorateClass$a([
+__decorateClass$b([
   r()
 ], QdLogin.prototype, "pendingLoginData", 2);
-QdLogin = __decorateClass$a([
+QdLogin = __decorateClass$b([
   t$1("qd-login")
 ], QdLogin);
-var __defProp$9 = Object.defineProperty;
-var __getOwnPropDesc$9 = Object.getOwnPropertyDescriptor;
-var __decorateClass$9 = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$9(target, key) : target;
+var __defProp$a = Object.defineProperty;
+var __getOwnPropDesc$a = Object.getOwnPropertyDescriptor;
+var __decorateClass$a = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$a(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$9(target, key, result);
+  if (kind && result) __defProp$a(target, key, result);
   return result;
 };
 let QdStatus = class extends i$1 {
@@ -6704,28 +6674,28 @@ QdStatus.styles = i$4`
       background: #b71c1c;
     }
   `;
-__decorateClass$9([
+__decorateClass$a([
   r()
 ], QdStatus.prototype, "answered", 2);
-__decorateClass$9([
+__decorateClass$a([
   r()
 ], QdStatus.prototype, "correct", 2);
-__decorateClass$9([
+__decorateClass$a([
   r()
 ], QdStatus.prototype, "questionTotal", 2);
-__decorateClass$9([
+__decorateClass$a([
   r()
 ], QdStatus.prototype, "statusColor", 2);
-__decorateClass$9([
+__decorateClass$a([
   r()
 ], QdStatus.prototype, "name", 2);
-__decorateClass$9([
+__decorateClass$a([
   r()
 ], QdStatus.prototype, "serviceId", 2);
-__decorateClass$9([
+__decorateClass$a([
   r()
 ], QdStatus.prototype, "helpOpen", 2);
-QdStatus = __decorateClass$9([
+QdStatus = __decorateClass$a([
   t$1("qd-status")
 ], QdStatus);
 const sharedStyles = i$4`
@@ -6997,14 +6967,14 @@ const sharedStyles = i$4`
     color: #000;
   }
 `;
-var __defProp$8 = Object.defineProperty;
-var __getOwnPropDesc$8 = Object.getOwnPropertyDescriptor;
-var __decorateClass$8 = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$8(target, key) : target;
+var __defProp$9 = Object.defineProperty;
+var __getOwnPropDesc$9 = Object.getOwnPropertyDescriptor;
+var __decorateClass$9 = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$9(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$8(target, key, result);
+  if (kind && result) __defProp$9(target, key, result);
   return result;
 };
 let QdInstructorUnlock = class extends i$1 {
@@ -7105,16 +7075,16 @@ let QdInstructorUnlock = class extends i$1 {
   }
 };
 QdInstructorUnlock.styles = sharedStyles;
-__decorateClass$8([
+__decorateClass$9([
   r()
 ], QdInstructorUnlock.prototype, "password", 2);
-__decorateClass$8([
+__decorateClass$9([
   r()
 ], QdInstructorUnlock.prototype, "error", 2);
-__decorateClass$8([
+__decorateClass$9([
   r()
 ], QdInstructorUnlock.prototype, "remainingSeconds", 2);
-QdInstructorUnlock = __decorateClass$8([
+QdInstructorUnlock = __decorateClass$9([
   t$1("qd-instructor-unlock")
 ], QdInstructorUnlock);
 function summariseFirstAttempts(student) {
@@ -7134,14 +7104,14 @@ function summariseFirstAttempts(student) {
   }
   return { tracked, correctFirstTime, untracked };
 }
-var __defProp$7 = Object.defineProperty;
-var __getOwnPropDesc$7 = Object.getOwnPropertyDescriptor;
-var __decorateClass$7 = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$7(target, key) : target;
+var __defProp$8 = Object.defineProperty;
+var __getOwnPropDesc$8 = Object.getOwnPropertyDescriptor;
+var __decorateClass$8 = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$8(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$7(target, key, result);
+  if (kind && result) __defProp$8(target, key, result);
   return result;
 };
 let QdScoresModal = class extends i$1 {
@@ -7387,23 +7357,23 @@ QdScoresModal.styles = i$4`
       display: contents;
     }
   `;
-__decorateClass$7([
+__decorateClass$8([
   n2({ type: Boolean, reflect: true })
 ], QdScoresModal.prototype, "open", 2);
-__decorateClass$7([
+__decorateClass$8([
   n2({ type: Array })
 ], QdScoresModal.prototype, "students", 2);
-QdScoresModal = __decorateClass$7([
+QdScoresModal = __decorateClass$8([
   t$1("qd-scores-modal")
 ], QdScoresModal);
-var __defProp$6 = Object.defineProperty;
-var __getOwnPropDesc$6 = Object.getOwnPropertyDescriptor;
-var __decorateClass$6 = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$6(target, key) : target;
+var __defProp$7 = Object.defineProperty;
+var __getOwnPropDesc$7 = Object.getOwnPropertyDescriptor;
+var __decorateClass$7 = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$7(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$6(target, key, result);
+  if (kind && result) __defProp$7(target, key, result);
   return result;
 };
 let QdInstructorScores = class extends i$1 {
@@ -7426,23 +7396,23 @@ let QdInstructorScores = class extends i$1 {
   }
 };
 QdInstructorScores.styles = sharedStyles;
-__decorateClass$6([
+__decorateClass$7([
   n2({ type: Array })
 ], QdInstructorScores.prototype, "students", 2);
-__decorateClass$6([
+__decorateClass$7([
   n2({ type: Boolean })
 ], QdInstructorScores.prototype, "showModal", 2);
-QdInstructorScores = __decorateClass$6([
+QdInstructorScores = __decorateClass$7([
   t$1("qd-instructor-scores")
 ], QdInstructorScores);
-var __defProp$5 = Object.defineProperty;
-var __getOwnPropDesc$5 = Object.getOwnPropertyDescriptor;
-var __decorateClass$5 = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$5(target, key) : target;
+var __defProp$6 = Object.defineProperty;
+var __getOwnPropDesc$6 = Object.getOwnPropertyDescriptor;
+var __decorateClass$6 = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$6(target, key) : target;
   for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$5(target, key, result);
+  if (kind && result) __defProp$6(target, key, result);
   return result;
 };
 let QdInstructorExport = class extends i$1 {
@@ -7554,12 +7524,300 @@ let QdInstructorExport = class extends i$1 {
   }
 };
 QdInstructorExport.styles = sharedStyles;
-__decorateClass$5([
+__decorateClass$6([
   n2({ type: Array })
 ], QdInstructorExport.prototype, "students", 2);
-QdInstructorExport = __decorateClass$5([
+QdInstructorExport = __decorateClass$6([
   t$1("qd-instructor-export")
 ], QdInstructorExport);
+const BACKUP_FORMAT = "browsertest-backup";
+const BACKUP_VERSION = 1;
+function buildBackup(release, students, savedAt = /* @__PURE__ */ new Date()) {
+  return {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    release,
+    savedAt: savedAt.toISOString(),
+    students
+  };
+}
+function backupFilename(release, savedAt = /* @__PURE__ */ new Date()) {
+  const safeRelease = release.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "release";
+  const stamp = savedAt.toISOString().replace(/[:.]/g, "-").slice(0, 19);
+  return `${BACKUP_FORMAT}-${safeRelease}-${stamp}.json`;
+}
+function isObject(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function isStudentRecord(value, release) {
+  return isObject(value) && typeof value.serviceId === "string" && value.serviceId !== "" && typeof value.name === "string" && value.release === release && typeof value.schema === "number" && typeof value.updated === "string" && isObject(value.pages);
+}
+function parseBackup(text, release) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { ok: false, error: "This is not a BrowserTest backup file." };
+  }
+  if (!isObject(data) || data.format !== BACKUP_FORMAT || !Array.isArray(data.students)) {
+    return { ok: false, error: "This is not a BrowserTest backup file." };
+  }
+  if (data.version !== BACKUP_VERSION) {
+    return {
+      ok: false,
+      error: "This backup was made by a different version of BrowserTest and cannot be read."
+    };
+  }
+  if (data.release !== release) {
+    return {
+      ok: false,
+      error: `This backup is for "${String(data.release)}", not "${release}".`
+    };
+  }
+  const students = data.students;
+  const bad = students.findIndex((s2) => !isStudentRecord(s2, release));
+  if (bad !== -1) {
+    return {
+      ok: false,
+      error: `Student ${bad + 1} in the backup is damaged. Nothing was restored.`
+    };
+  }
+  return {
+    ok: true,
+    backup: {
+      format: BACKUP_FORMAT,
+      version: BACKUP_VERSION,
+      release,
+      savedAt: typeof data.savedAt === "string" ? data.savedAt : "",
+      students
+    }
+  };
+}
+function planRestore(existing, incoming) {
+  const current = new Map(existing.map((s2) => [s2.serviceId, s2]));
+  const write = [];
+  let keptNewer = 0;
+  for (const record of incoming) {
+    const mine = current.get(record.serviceId);
+    if (!mine || Date.parse(record.updated) > Date.parse(mine.updated)) {
+      write.push(record);
+    } else {
+      keptNewer++;
+    }
+  }
+  return { write, keptNewer };
+}
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const t = { CHILD: 2 }, e$1 = (t2) => (...e2) => ({ _$litDirective$: t2, values: e2 });
+class i2 {
+  constructor(t2) {
+  }
+  get _$AU() {
+    return this._$AM._$AU;
+  }
+  _$AT(t2, e2, i3) {
+    this._$Ct = t2, this._$AM = e2, this._$Ci = i3;
+  }
+  _$AS(t2, e2) {
+    return this.update(t2, e2);
+  }
+  update(t2, e2) {
+    return this.render(...e2);
+  }
+}
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+class e extends i2 {
+  constructor(i3) {
+    if (super(i3), this.it = E, i3.type !== t.CHILD) throw Error(this.constructor.directiveName + "() can only be used in child bindings");
+  }
+  render(r2) {
+    if (r2 === E || null == r2) return this._t = void 0, this.it = r2;
+    if (r2 === T) return r2;
+    if ("string" != typeof r2) throw Error(this.constructor.directiveName + "() called with a non-string value");
+    if (r2 === this.it) return this._t;
+    this.it = r2;
+    const s2 = [r2];
+    return s2.raw = s2, this._t = { _$litType$: this.constructor.resultType, strings: s2, values: [] };
+  }
+}
+e.directiveName = "unsafeHTML", e.resultType = 1;
+const o = e$1(e);
+var __defProp$5 = Object.defineProperty;
+var __getOwnPropDesc$5 = Object.getOwnPropertyDescriptor;
+var __decorateClass$5 = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$5(target, key) : target;
+  for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
+    if (decorator = decorators[i3])
+      result = (kind ? decorator(target, key, result) : decorator(result)) || result;
+  if (kind && result) __defProp$5(target, key, result);
+  return result;
+};
+const CONTENT_STYLES = {
+  content: "padding: 8px 0;",
+  message: "font-size: 14px; color: #333; line-height: 1.5; margin-bottom: 16px;",
+  label: "display: block; font-size: 13px; color: #333; margin: 0 0 4px;",
+  input: "width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; margin-bottom: 16px;",
+  row: "display: flex; gap: 8px; justify-content: flex-end;",
+  button: "padding: 8px 16px; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer;",
+  cancel: "background: #e0e0e0; color: #333;",
+  confirm: "background: #0066cc; color: white;",
+  destructive: "background: #d32f2f; color: white;",
+  disabled: "background: #ccc; color: white; cursor: not-allowed;"
+};
+let QdConfirmDialog = class extends i$1 {
+  constructor() {
+    super(...arguments);
+    this.open = false;
+    this.title = "Confirm";
+    this.message = "";
+    this.confirmText = "Confirm";
+    this.cancelText = "Cancel";
+    this.destructive = false;
+    this.requirePassword = false;
+    this.password = "";
+    this.handleModalClose = () => {
+      this.close();
+      this.dispatchEvent(
+        new CustomEvent("qd:cancel", {
+          bubbles: true,
+          composed: true
+        })
+      );
+    };
+    this.handleConfirm = () => {
+      if (this.requirePassword && !this.password) {
+        return;
+      }
+      const password = this.password;
+      this.password = "";
+      this.close();
+      this.dispatchEvent(
+        new CustomEvent("qd:confirm", {
+          detail: this.requirePassword ? { password } : void 0,
+          bubbles: true,
+          composed: true
+        })
+      );
+    };
+    this.handlePasswordInput = (e2) => {
+      this.password = e2.target.value;
+    };
+    this.handleCancel = () => {
+      this.password = "";
+      this.close();
+      this.dispatchEvent(
+        new CustomEvent("qd:cancel", {
+          bubbles: true,
+          composed: true
+        })
+      );
+    };
+  }
+  /**
+   * Show the dialog
+   */
+  show() {
+    this.open = true;
+  }
+  /**
+   * Close the dialog
+   */
+  close() {
+    this.open = false;
+  }
+  /** Confirm stays disabled until a required password has been typed. */
+  get confirmBlocked() {
+    return this.requirePassword && !this.password;
+  }
+  render() {
+    return x`
+      <qd-modal .open=${this.open} @qd:modal-close=${this.handleModalClose}>
+        <span slot="header">${this.title}</span>
+
+        <div class="confirm-content" style=${CONTENT_STYLES.content}>
+          <div class="message" style=${CONTENT_STYLES.message}>${o(this.message)}</div>
+
+          ${this.requirePassword ? x`<label
+                  class="password-label"
+                  for="qd-confirm-password"
+                  style=${CONTENT_STYLES.label}
+                  >Instructor password</label
+                >
+                <input
+                  id="qd-confirm-password"
+                  class="password-input"
+                  type="password"
+                  autocomplete="current-password"
+                  .value=${this.password}
+                  @input=${this.handlePasswordInput}
+                  @keydown=${(e2) => e2.key === "Enter" && this.handleConfirm()}
+                  style=${CONTENT_STYLES.input}
+                />` : E}
+
+          <div class="button-row" style=${CONTENT_STYLES.row}>
+            ${this.cancelText ? x`<button
+                  type="button"
+                  class="cancel-btn"
+                  style=${CONTENT_STYLES.button + CONTENT_STYLES.cancel}
+                  @click=${this.handleCancel}
+                >
+                  ${this.cancelText}
+                </button>` : E}
+            <button
+              type="button"
+              class="confirm-btn ${this.destructive ? "destructive" : ""}"
+              style=${CONTENT_STYLES.button + (this.confirmBlocked ? CONTENT_STYLES.disabled : this.destructive ? CONTENT_STYLES.destructive : CONTENT_STYLES.confirm)}
+              ?disabled=${this.confirmBlocked}
+              @click=${this.handleConfirm}
+            >
+              ${this.confirmText}
+            </button>
+          </div>
+        </div>
+      </qd-modal>
+    `;
+  }
+};
+QdConfirmDialog.styles = i$4`
+    :host {
+      display: contents;
+    }
+  `;
+__decorateClass$5([
+  n2({ type: Boolean, reflect: true })
+], QdConfirmDialog.prototype, "open", 2);
+__decorateClass$5([
+  n2({ type: String })
+], QdConfirmDialog.prototype, "title", 2);
+__decorateClass$5([
+  n2({ type: String })
+], QdConfirmDialog.prototype, "message", 2);
+__decorateClass$5([
+  n2({ type: String })
+], QdConfirmDialog.prototype, "confirmText", 2);
+__decorateClass$5([
+  n2({ type: String })
+], QdConfirmDialog.prototype, "cancelText", 2);
+__decorateClass$5([
+  n2({ type: Boolean })
+], QdConfirmDialog.prototype, "destructive", 2);
+__decorateClass$5([
+  n2({ type: Boolean })
+], QdConfirmDialog.prototype, "requirePassword", 2);
+__decorateClass$5([
+  r()
+], QdConfirmDialog.prototype, "password", 2);
+QdConfirmDialog = __decorateClass$5([
+  t$1("qd-confirm-dialog")
+], QdConfirmDialog);
 var __defProp$4 = Object.defineProperty;
 var __getOwnPropDesc$4 = Object.getOwnPropertyDescriptor;
 var __decorateClass$4 = (decorators, target, key, kind) => {
@@ -7568,6 +7826,183 @@ var __decorateClass$4 = (decorators, target, key, kind) => {
     if (decorator = decorators[i3])
       result = (kind ? decorator(target, key, result) : decorator(result)) || result;
   if (kind && result) __defProp$4(target, key, result);
+  return result;
+};
+const NOTICE_MS = 5e3;
+let QdInstructorBackup = class extends i$1 {
+  constructor() {
+    super(...arguments);
+    this.students = [];
+    this.pending = null;
+    this.notice = null;
+    this.handleSave = async () => {
+      const release = this.release;
+      if (!release) {
+        this.show("Log in as instructor again to save a backup.", "error");
+        return;
+      }
+      let students;
+      try {
+        students = await getStorageService().getStudentsByRelease(release);
+      } catch {
+        this.show("The student records could not be read. No backup was saved.", "error");
+        return;
+      }
+      const text = JSON.stringify(buildBackup(release, students), null, 2);
+      const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = backupFilename(release);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      const n3 = students.length;
+      this.show(`Backup of ${n3} student${n3 === 1 ? "" : "s"} saved. Keep the file safe.`, "ok");
+    };
+    this.handleRestoreRequest = () => {
+      this.fileInput.value = "";
+      this.fileInput.click();
+    };
+    this.handleFileChosen = async () => {
+      const file = this.fileInput.files?.[0];
+      if (!file) return;
+      this.readBackup(await file.text());
+    };
+    this.handleCancel = () => {
+      this.pending = null;
+    };
+    this.handleConfirm = async (e2) => {
+      const backup = this.pending;
+      this.pending = null;
+      if (!backup) return;
+      const reauth = await confirmInstructorPassword(e2.detail.password);
+      if (!reauth.ok) {
+        this.show(`${reauthErrorMessage(reauth)} Nothing was restored.`, "error");
+        return;
+      }
+      try {
+        const storage = getStorageService();
+        const existing = await storage.getStudentsByRelease(backup.release);
+        const plan = planRestore(existing, backup.students);
+        for (const record of plan.write) {
+          await storage.restoreStudentRecord(record);
+        }
+        const restored = plan.write.length;
+        const kept = plan.keptNewer ? ` ${plan.keptNewer} already had newer work in this browser and ${plan.keptNewer === 1 ? "was" : "were"} left as they are.` : "";
+        this.show(`Restored ${restored} student${restored === 1 ? "" : "s"}.${kept}`, "ok");
+        if (restored > 0) {
+          dispatchEventOn(this, "qd:data-restored", { restored });
+        }
+      } catch {
+        this.show("The backup could not be restored. The browser data was not changed.", "error");
+      }
+    };
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    window.clearTimeout(this.noticeTimer);
+  }
+  get release() {
+    return getJSON(STORAGE_KEYS.SESSION)?.release ?? null;
+  }
+  show(text, kind) {
+    this.notice = { text, kind };
+    window.clearTimeout(this.noticeTimer);
+    this.noticeTimer = window.setTimeout(() => {
+      this.notice = null;
+    }, NOTICE_MS);
+  }
+  /** Check a backup file's text and, if it is good, ask for the password. */
+  readBackup(text) {
+    const release = this.release;
+    if (!release) {
+      this.show("Log in as instructor again to restore a backup.", "error");
+      return;
+    }
+    const parsed = parseBackup(text, release);
+    if (!parsed.ok) {
+      this.show(parsed.error, "error");
+      return;
+    }
+    this.pending = parsed.backup;
+  }
+  confirmMessage(backup) {
+    const n3 = backup.students.length;
+    const saved = Number.isNaN(Date.parse(backup.savedAt)) ? "" : ` saved ${new Date(backup.savedAt).toLocaleString()}`;
+    return `Restore ${n3} student${n3 === 1 ? "" : "s"} from this backup${saved}?<br><span style="font-size: 12px; color: #666;">A student whose work in this browser is newer than the backup is left as it is.</span>`;
+  }
+  render() {
+    const noticeColour = this.notice?.kind === "error" ? "#dc3545" : "#28a745";
+    return x`
+      <button
+        @click=${this.handleSave}
+        ?disabled=${this.students.length === 0}
+        class="secondary compact"
+        title=${this.students.length === 0 ? "No students to back up" : "Save every student record to a file, to restore after the browser is cleared"}
+      >
+        Save backup
+      </button>
+      <button
+        @click=${this.handleRestoreRequest}
+        class="secondary compact"
+        title="Load student records from a backup file"
+      >
+        Restore backup
+      </button>
+      <input
+        type="file"
+        accept=".json,application/json"
+        hidden
+        aria-hidden="true"
+        tabindex="-1"
+        @change=${this.handleFileChosen}
+      />
+
+      <qd-confirm-dialog
+        .open=${this.pending !== null}
+        title="Restore backup"
+        .message=${this.pending ? this.confirmMessage(this.pending) : ""}
+        confirmText="Restore"
+        cancelText="Cancel"
+        requirePassword
+        @qd:confirm=${this.handleConfirm}
+        @qd:cancel=${this.handleCancel}
+      ></qd-confirm-dialog>
+
+      ${this.notice ? x`<div
+            role=${this.notice.kind === "error" ? "alert" : "status"}
+            style="position: fixed; top: 20px; right: 20px; max-width: 360px; background: ${noticeColour}; color: white; padding: 12px 16px; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 10001;"
+          >
+            ${this.notice.text}
+          </div>` : ""}
+    `;
+  }
+};
+QdInstructorBackup.styles = sharedStyles;
+__decorateClass$4([
+  n2({ type: Array })
+], QdInstructorBackup.prototype, "students", 2);
+__decorateClass$4([
+  r()
+], QdInstructorBackup.prototype, "pending", 2);
+__decorateClass$4([
+  r()
+], QdInstructorBackup.prototype, "notice", 2);
+__decorateClass$4([
+  e$2('input[type="file"]')
+], QdInstructorBackup.prototype, "fileInput", 2);
+QdInstructorBackup = __decorateClass$4([
+  t$1("qd-instructor-backup")
+], QdInstructorBackup);
+var __defProp$3 = Object.defineProperty;
+var __getOwnPropDesc$3 = Object.getOwnPropertyDescriptor;
+var __decorateClass$3 = (decorators, target, key, kind) => {
+  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$3(target, key) : target;
+  for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
+    if (decorator = decorators[i3])
+      result = (kind ? decorator(target, key, result) : decorator(result)) || result;
+  if (kind && result) __defProp$3(target, key, result);
   return result;
 };
 let QdInstructorManage = class extends i$1 {
@@ -7785,25 +8220,25 @@ let QdInstructorManage = class extends i$1 {
   }
 };
 QdInstructorManage.styles = sharedStyles;
-__decorateClass$4([
+__decorateClass$3([
   r()
 ], QdInstructorManage.prototype, "showConfirmDialog", 2);
-__decorateClass$4([
+__decorateClass$3([
   r()
 ], QdInstructorManage.prototype, "confirmText", 2);
-__decorateClass$4([
+__decorateClass$3([
   r()
 ], QdInstructorManage.prototype, "password", 2);
-__decorateClass$4([
+__decorateClass$3([
   r()
 ], QdInstructorManage.prototype, "checking", 2);
-__decorateClass$4([
+__decorateClass$3([
   r()
 ], QdInstructorManage.prototype, "error", 2);
-__decorateClass$4([
+__decorateClass$3([
   r()
 ], QdInstructorManage.prototype, "success", 2);
-QdInstructorManage = __decorateClass$4([
+QdInstructorManage = __decorateClass$3([
   t$1("qd-instructor-manage")
 ], QdInstructorManage);
 async function resetStudentPin(student) {
@@ -7833,217 +8268,6 @@ async function resetStudentPin(student) {
     return { ok: false, error: "Failed to reset PIN. Please try again." };
   }
 }
-/**
- * @license
- * Copyright 2017 Google LLC
- * SPDX-License-Identifier: BSD-3-Clause
- */
-const t = { CHILD: 2 }, e$1 = (t2) => (...e2) => ({ _$litDirective$: t2, values: e2 });
-class i2 {
-  constructor(t2) {
-  }
-  get _$AU() {
-    return this._$AM._$AU;
-  }
-  _$AT(t2, e2, i3) {
-    this._$Ct = t2, this._$AM = e2, this._$Ci = i3;
-  }
-  _$AS(t2, e2) {
-    return this.update(t2, e2);
-  }
-  update(t2, e2) {
-    return this.render(...e2);
-  }
-}
-/**
- * @license
- * Copyright 2017 Google LLC
- * SPDX-License-Identifier: BSD-3-Clause
- */
-class e extends i2 {
-  constructor(i3) {
-    if (super(i3), this.it = E, i3.type !== t.CHILD) throw Error(this.constructor.directiveName + "() can only be used in child bindings");
-  }
-  render(r2) {
-    if (r2 === E || null == r2) return this._t = void 0, this.it = r2;
-    if (r2 === T) return r2;
-    if ("string" != typeof r2) throw Error(this.constructor.directiveName + "() called with a non-string value");
-    if (r2 === this.it) return this._t;
-    this.it = r2;
-    const s2 = [r2];
-    return s2.raw = s2, this._t = { _$litType$: this.constructor.resultType, strings: s2, values: [] };
-  }
-}
-e.directiveName = "unsafeHTML", e.resultType = 1;
-const o = e$1(e);
-var __defProp$3 = Object.defineProperty;
-var __getOwnPropDesc$3 = Object.getOwnPropertyDescriptor;
-var __decorateClass$3 = (decorators, target, key, kind) => {
-  var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc$3(target, key) : target;
-  for (var i3 = decorators.length - 1, decorator; i3 >= 0; i3--)
-    if (decorator = decorators[i3])
-      result = (kind ? decorator(target, key, result) : decorator(result)) || result;
-  if (kind && result) __defProp$3(target, key, result);
-  return result;
-};
-const CONTENT_STYLES = {
-  content: "padding: 8px 0;",
-  message: "font-size: 14px; color: #333; line-height: 1.5; margin-bottom: 16px;",
-  label: "display: block; font-size: 13px; color: #333; margin: 0 0 4px;",
-  input: "width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; margin-bottom: 16px;",
-  row: "display: flex; gap: 8px; justify-content: flex-end;",
-  button: "padding: 8px 16px; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer;",
-  cancel: "background: #e0e0e0; color: #333;",
-  confirm: "background: #0066cc; color: white;",
-  destructive: "background: #d32f2f; color: white;",
-  disabled: "background: #ccc; color: white; cursor: not-allowed;"
-};
-let QdConfirmDialog = class extends i$1 {
-  constructor() {
-    super(...arguments);
-    this.open = false;
-    this.title = "Confirm";
-    this.message = "";
-    this.confirmText = "Confirm";
-    this.cancelText = "Cancel";
-    this.destructive = false;
-    this.requirePassword = false;
-    this.password = "";
-    this.handleModalClose = () => {
-      this.close();
-      this.dispatchEvent(
-        new CustomEvent("qd:cancel", {
-          bubbles: true,
-          composed: true
-        })
-      );
-    };
-    this.handleConfirm = () => {
-      if (this.requirePassword && !this.password) {
-        return;
-      }
-      const password = this.password;
-      this.password = "";
-      this.close();
-      this.dispatchEvent(
-        new CustomEvent("qd:confirm", {
-          detail: this.requirePassword ? { password } : void 0,
-          bubbles: true,
-          composed: true
-        })
-      );
-    };
-    this.handlePasswordInput = (e2) => {
-      this.password = e2.target.value;
-    };
-    this.handleCancel = () => {
-      this.password = "";
-      this.close();
-      this.dispatchEvent(
-        new CustomEvent("qd:cancel", {
-          bubbles: true,
-          composed: true
-        })
-      );
-    };
-  }
-  /**
-   * Show the dialog
-   */
-  show() {
-    this.open = true;
-  }
-  /**
-   * Close the dialog
-   */
-  close() {
-    this.open = false;
-  }
-  /** Confirm stays disabled until a required password has been typed. */
-  get confirmBlocked() {
-    return this.requirePassword && !this.password;
-  }
-  render() {
-    return x`
-      <qd-modal .open=${this.open} @qd:modal-close=${this.handleModalClose}>
-        <span slot="header">${this.title}</span>
-
-        <div class="confirm-content" style=${CONTENT_STYLES.content}>
-          <div class="message" style=${CONTENT_STYLES.message}>${o(this.message)}</div>
-
-          ${this.requirePassword ? x`<label
-                  class="password-label"
-                  for="qd-confirm-password"
-                  style=${CONTENT_STYLES.label}
-                  >Instructor password</label
-                >
-                <input
-                  id="qd-confirm-password"
-                  class="password-input"
-                  type="password"
-                  autocomplete="current-password"
-                  .value=${this.password}
-                  @input=${this.handlePasswordInput}
-                  @keydown=${(e2) => e2.key === "Enter" && this.handleConfirm()}
-                  style=${CONTENT_STYLES.input}
-                />` : E}
-
-          <div class="button-row" style=${CONTENT_STYLES.row}>
-            ${this.cancelText ? x`<button
-                  type="button"
-                  class="cancel-btn"
-                  style=${CONTENT_STYLES.button + CONTENT_STYLES.cancel}
-                  @click=${this.handleCancel}
-                >
-                  ${this.cancelText}
-                </button>` : E}
-            <button
-              type="button"
-              class="confirm-btn ${this.destructive ? "destructive" : ""}"
-              style=${CONTENT_STYLES.button + (this.confirmBlocked ? CONTENT_STYLES.disabled : this.destructive ? CONTENT_STYLES.destructive : CONTENT_STYLES.confirm)}
-              ?disabled=${this.confirmBlocked}
-              @click=${this.handleConfirm}
-            >
-              ${this.confirmText}
-            </button>
-          </div>
-        </div>
-      </qd-modal>
-    `;
-  }
-};
-QdConfirmDialog.styles = i$4`
-    :host {
-      display: contents;
-    }
-  `;
-__decorateClass$3([
-  n2({ type: Boolean, reflect: true })
-], QdConfirmDialog.prototype, "open", 2);
-__decorateClass$3([
-  n2({ type: String })
-], QdConfirmDialog.prototype, "title", 2);
-__decorateClass$3([
-  n2({ type: String })
-], QdConfirmDialog.prototype, "message", 2);
-__decorateClass$3([
-  n2({ type: String })
-], QdConfirmDialog.prototype, "confirmText", 2);
-__decorateClass$3([
-  n2({ type: String })
-], QdConfirmDialog.prototype, "cancelText", 2);
-__decorateClass$3([
-  n2({ type: Boolean })
-], QdConfirmDialog.prototype, "destructive", 2);
-__decorateClass$3([
-  n2({ type: Boolean })
-], QdConfirmDialog.prototype, "requirePassword", 2);
-__decorateClass$3([
-  r()
-], QdConfirmDialog.prototype, "password", 2);
-QdConfirmDialog = __decorateClass$3([
-  t$1("qd-confirm-dialog")
-], QdConfirmDialog);
 var __defProp$2 = Object.defineProperty;
 var __getOwnPropDesc$2 = Object.getOwnPropertyDescriptor;
 var __decorateClass$2 = (decorators, target, key, kind) => {
@@ -8470,6 +8694,9 @@ let QdInstructor = class extends i$1 {
       );
       this.students = [];
     };
+    this.handleDataRestored = () => {
+      void this.refreshStudents();
+    };
     this.handleLogout = () => {
       const session = getJSON(STORAGE_KEYS.SESSION);
       const sessionService = new SessionService();
@@ -8608,6 +8835,11 @@ let QdInstructor = class extends i$1 {
         <button @click=${this.handleViewScores} class="primary compact">View All Scores</button>
 
         <qd-instructor-export .students=${this.students}></qd-instructor-export>
+
+        <qd-instructor-backup
+          .students=${this.students}
+          @qd:data-restored=${this.handleDataRestored}
+        ></qd-instructor-backup>
 
         <span class="danger-zone" role="group" aria-label="Actions that change student data">
           <button @click=${this.handleResetPins} class="outline-danger compact">Reset PINs</button>
@@ -9146,7 +9378,7 @@ function isInitialized() {
   return state.initialized;
 }
 const VERSION = "0.2.0";
-const BUILD_ID = "59cf2f46";
+const BUILD_ID = "330f17cc";
 if (typeof window !== "undefined") {
   const init = () => {
     info("Auto-initializing Sonar Quiz System");
