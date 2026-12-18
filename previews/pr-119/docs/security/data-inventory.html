@@ -37,10 +37,6 @@ nothing over a network.</p>
 <td>Readable as written, in the browser&#39;s developer tools</td>
 </tr>
 <tr>
-<td>Obfuscated (<code>OBF:</code>)</td>
-<td>The whole record XOR-ed with a key derived from the publication title, then base64. Applied to student records in release builds, which include the script shipped in the Oxygen template. Anyone with the page and the script can reverse it.</td>
-</tr>
-<tr>
 <td>Encoded (<code>qs1:</code>)</td>
 <td>Each stored quiz answer, letter-substituted with a key fixed in the script. Applied in every build. Reversible by anyone who reads the script.</td>
 </tr>
@@ -66,7 +62,7 @@ publication title.</p>
 <td><code>students</code></td>
 <td>One record per student per publication</td>
 <td>Name, service ID, release, totals answered and correct, last-updated time</td>
-<td>Obfuscated in release builds, plain otherwise</td>
+<td>Plain</td>
 </tr>
 <tr>
 <td></td>
@@ -84,7 +80,7 @@ publication title.</p>
 <td></td>
 <td>PIN</td>
 <td>Verifier, salt, iteration count, algorithm name</td>
-<td>PBKDF2 verifier. Records from before October 2026 may hold an unsalted SHA-256 hash until the student next logs in</td>
+<td>PBKDF2 verifier</td>
 </tr>
 <tr>
 <td><code>auditLog</code></td>

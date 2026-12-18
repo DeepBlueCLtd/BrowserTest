@@ -50,19 +50,17 @@ attaches it to the GitHub Release.</li>
 </ul>
 <h3 id="the-committed-quiz-script">The committed quiz script</h3>
 <p><code>template/resources/sonar-quiz.iife.js</code> is <strong>committed</strong>, so a clone publishes from Oxygen with
-no npm step, and the zip is just the tracked files. It is the obfuscated-storage build
-(SRD 013 SEC-08). Its source map is not committed.</p>
+no npm step, and the zip is just the tracked files. Its source map is not committed.</p>
 <p>After changing anything under <code>src/</code>, rebuild and commit it in the same pull request:</p>
 <pre><code class="language-bash">npm run build:dita
 git add dita/template/resources/sonar-quiz.iife.js
 </code></pre>
 <p>CI&#39;s <code>npm run check:template-script</code> builds it afresh and fails when the committed bytes differ,
-and <code>package:template</code> runs the same check, so neither a merge nor a zip can carry a stale script.
-<code>npm run build:dita:plain</code> writes a plain-storage script over it; do not commit that one (the
-check will fail if you do).</p>
+and <code>package:template</code> runs the same check, so neither a merge nor a zip can carry a stale script.</p>
 <p>The build is reproducible: the info tooltip shows the version and a <strong>build id</strong>, the first eight
-hex digits of a SHA-256 over <code>src/</code>, the build config, <code>package-lock.json</code> (version and locked dependencies) and the storage flag
-(<code>vite.config.ts</code>), rather than a build date, which would make every rebuild differ.</p>
+hex digits of a SHA-256 over the finished bundle (<code>vite.config.ts</code>), rather than a build date,
+which would make every rebuild differ. A change that leaves the bundle&#39;s bytes alone, such as a
+test-only dependency update, leaves the id and the committed script alone too.</p>
 <h3 id="theme-tokens">Theme tokens</h3>
 <p>The script draws its panels in Shadow DOM, where page CSS cannot reach, and takes every colour
 and its font from a <code>--qd-*</code> custom property with the built-in value as fallback

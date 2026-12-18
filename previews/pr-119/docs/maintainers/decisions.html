@@ -35,9 +35,14 @@ that a later maintainer could otherwise undo by accident.</p>
 </tr>
 </thead>
 <tbody><tr>
-<td>BrowserTest is a formative practice tool, not a formal assessment tool. No change to answer protection or retries.</td>
-<td>Answers can only be obfuscated while the key is in the page, and retries help learning. Scores already show &quot;right first time&quot; for an honest measure. The docs say so for authors and reviewers.</td>
-<td><a href="../security/index.html#intended-use-practice-not-formal-assessment">Reviewer summary</a></td>
+<td><strong>Risk accepted by the project owner:</strong> quiz answers ship obfuscated, with the key in the page (published answers) or the script (stored answers), not protected.</td>
+<td>Keeping answers off the student&#39;s machine needs a server, which the offline, air-gapped design rules out. Obfuscation stops a student reading answers at a glance; a student with developer tools can decode them.</td>
+<td>Project owner, 18 Dec 2026. <a href="../security/index.html#accepted-risk-obfuscated-answers">Reviewer summary</a></td>
+</tr>
+<tr>
+<td>BrowserTest supports real tests, not only practice. No change to retries. Author pages say so plainly; the limits are stated only in the reviewer pages.</td>
+<td>The owner uses it for real testing. Unlimited retries help learning, and the first-attempt figure is the fair score. Replaces the earlier &quot;practice, not exams&quot; wording, which the owner rejected the same day.</td>
+<td>Project owner, 18 Dec 2026. <a href="../security/index.html#intended-use-real-tests">Reviewer summary</a>, <a href="../authors/index.html#using-it-for-tests">author overview</a></td>
 </tr>
 <tr>
 <td>Backups are files the instructor saves and restores. The unused <code>backups</code> store is dropped (DB version 5).</td>
@@ -89,6 +94,16 @@ that a later maintainer could otherwise undo by accident.</p>
 <td>The system is not yet in use on the target network, so no real data exists in the old format.</td>
 <td>PR #106</td>
 </tr>
+<tr>
+<td>One storage format in every build: records as JSON, answers encoded (<code>qs1:</code>). The whole-record obfuscation build flag, its migration dialog, the v1 PIN migration and the unsalted PIN upgrade are removed.</td>
+<td>The obfuscation key was on every page, so it stopped no one with DevTools open, while it doubled the builds and E2E runs and made the shipped build differ from the tested one. No record in the older forms exists. Names and scores were already meant to be readable.</td>
+<td>PR #119, <a href="../security/controls.html#6-stored-data">security controls §6</a></td>
+</tr>
+<tr>
+<td>Every change to a stored record is one read-modify-write transaction.</td>
+<td>Separate load and save steps let two saves in flight overwrite each other, losing a student&#39;s answer.</td>
+<td>PR #119</td>
+</tr>
 </tbody></table>
 <h2 id="october-2026-srd-013-classroom-hardening">October 2026 (SRD 013, classroom hardening)</h2>
 <table>
@@ -130,7 +145,7 @@ that a later maintainer could otherwise undo by accident.</p>
 <td>SRD 013 Q3, SEC-03, SEC-04</td>
 </tr>
 <tr>
-<td>Release builds obfuscate stored records.</td>
+<td>Release builds obfuscate stored records. Reversed December 2026: see above.</td>
 <td>A student opening DevTools should not see names and answers at a glance.</td>
 <td>SRD 013 SEC-08</td>
 </tr>
@@ -157,7 +172,7 @@ that a later maintainer could otherwise undo by accident.</p>
 <tr>
 <td>Stored-data protection is called obfuscation everywhere a person reads it.</td>
 <td>The key is derived from the publication title, which is on every page. Calling it encryption misleads reviewers.</td>
-<td><a href="../security/controls.html#6-stored-data-obfuscation">Security controls §6</a></td>
+<td><a href="../security/controls.html#6-stored-data">Security controls §6</a></td>
 </tr>
 <tr>
 <td>Login reveals whether a service ID already has an account.</td>

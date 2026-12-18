@@ -97,16 +97,25 @@ export interface SessionCache {
 <hr>
 <h2 id="5-storage-interface">5. Storage Interface</h2>
 <pre><code class="language-ts">export interface StorageAdapter {
-  getUserRelease(release: ReleaseId, sid: ServiceId):
-    Promise&lt;UserReleaseRecord | null&gt;;
-  putUserRelease(record: UserReleaseRecord):
-    Promise&lt;void&gt;;
-  eraseAll(): Promise&lt;void&gt;;
+  init(): Promise&lt;void&gt;;
+  getStudent(release: ReleaseId, serviceId: ServiceId): Promise&lt;StudentRecord | null&gt;;
+  saveStudent(record: StudentRecord): Promise&lt;void&gt;;
+  updateStudent(
+    release: ReleaseId,
+    serviceId: ServiceId,
+    mutate: (current: StudentRecord | null) =&gt; StudentRecord,
+  ): Promise&lt;StudentRecord&gt;;
+  getStudentsByRelease(release: ReleaseId): Promise&lt;StudentRecord[]&gt;;
+  clearAll(): Promise&lt;void&gt;;
 }
 </code></pre>
 <ul>
-<li>Phase 0: in-memory adapter for Storybook.</li>
-<li>Phase 5: IndexedDB adapter using same interface.</li>
+<li><code>src/services/storage/indexeddb.ts</code> implements it over IndexedDB.</li>
+<li>Every change to an existing record goes through <code>updateStudent</code>: one readwrite transaction
+that reads, changes and writes the record. IndexedDB runs overlapping readwrite transactions
+one at a time, across tabs too, so two saves in flight cannot overwrite each other.
+<code>saveStudent</code> writes a whole record as given and is only for creating one or restoring a
+backup.</li>
 </ul>
 <hr>
 <h2 id="6-events">6. Events</h2>

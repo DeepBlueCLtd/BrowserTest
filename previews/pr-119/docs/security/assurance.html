@@ -56,9 +56,9 @@ what nothing tests. Checked against <code>.github/workflows/</code> and <code>te
 <td><code>npm run check:template-script</code></td>
 </tr>
 <tr>
-<td>End-to-end tests, plain and obfuscated storage</td>
+<td>End-to-end tests</td>
 <td>Student and instructor journeys in a real browser against the demo publication, opened from <code>file://</code></td>
-<td><code>npm run test:e2e</code>, <code>npm run test:e2e:encrypted</code></td>
+<td><code>npm run test:e2e</code></td>
 </tr>
 <tr>
 <td>Accessibility</td>
@@ -109,11 +109,10 @@ sessionStorage) and check it no longer grants instructor mode.</li>
 </ul>
 <h3 id="pins">PINs</h3>
 <ul>
-<li><code>tests/unit/services/auth/pin-service.test.ts</code> covers PBKDF2 derivation, legacy verification
-and the upgrade on login.</li>
+<li><code>tests/unit/services/auth/pin-service.test.ts</code> covers PBKDF2 derivation and verification;
+<code>tests/unit/services/auth/pin-record.test.ts</code> covers setting and resetting a PIN.</li>
 <li><code>tests/unit/services/auth/rate-limiter.test.ts</code> covers lockout.</li>
-<li><code>tests/e2e/workflows/pin-authentication.spec.ts</code> covers the journeys. Four of its cases run only
-in the obfuscated-storage E2E job.</li>
+<li><code>tests/e2e/workflows/pin-authentication.spec.ts</code> covers the journeys.</li>
 </ul>
 <h3 id="sessions-and-erase">Sessions and erase</h3>
 <ul>
@@ -122,10 +121,8 @@ in the obfuscated-storage E2E job.</li>
 </ul>
 <h3 id="stored-data">Stored data</h3>
 <ul>
-<li><code>tests/unit/services/storage/obfuscation.test.ts</code>,
-<code>tests/unit/services/storage/obfuscation-migration.test.ts</code> and
-<code>tests/integration/storage/encrypted-storage.test.ts</code> cover obfuscation and migration.</li>
-<li><code>tests/e2e/encrypted-storage.spec.ts</code> runs only in the obfuscated-storage E2E job.</li>
+<li><code>tests/unit/services/storage/stored-answer-encoding.test.ts</code> covers the <code>qs1:</code> answer encoding.</li>
+<li><code>tests/integration/concurrent-saves.test.ts</code> covers saves in flight together: none is lost.</li>
 </ul>
 <h3 id="output-escaping">Output escaping</h3>
 <ul>
