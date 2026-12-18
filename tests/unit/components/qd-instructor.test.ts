@@ -212,4 +212,33 @@ describe('qd-instructor - Fresh Session Data Loading (FR-004)', () => {
     expect(freshToggle).toBeTruthy();
     expect(freshToggle.checked).toBe(false);
   });
+
+  it('does not announce show-answers after it has been removed from the page', async () => {
+    // The deferred announcement used to fire 100 ms later even if the element had gone,
+    // reaching a torn-down document (an intermittent unhandled error in CI).
+    const session: SessionData = {
+      serviceId: 'INST001',
+      name: 'Instructor',
+      release: '11-2024',
+      loginTime: new Date().toISOString(),
+      lastActivity: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+      instructorUnlocked: true,
+    };
+    sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+    await loginInstructorForTest();
+    sessionStorage.setItem('qd/instructor/showAnswers', 'true');
+
+    let announced = 0;
+    const listener = (): void => {
+      announced++;
+    };
+    const shortLived = document.createElement('qd-instructor');
+    shortLived.addEventListener('qd:instructor-show-answers', listener);
+    container.appendChild(shortLived);
+    shortLived.remove();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+
+    expect(announced).toBe(0);
+  });
 });
