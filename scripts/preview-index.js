@@ -108,6 +108,22 @@ const esc = (s) =>
 /** @param {unknown} url */
 const safeHref = (url) => (typeof url === 'string' && url.startsWith('https://') ? esc(url) : '');
 
+/**
+ * Links to the parts of a preview that are on disk. Storybook is removed when
+ * the PR closes (it is ~6 MB of framework code, the same in every PR), so a
+ * closed preview offers WebHelp and the walkthrough only.
+ * @param {number} n
+ */
+const links = (n) =>
+  [
+    ['', 'WebHelp'],
+    ['storybook/', 'Storybook'],
+    ['walkthrough/', 'Walkthrough'],
+  ]
+    .filter(([sub]) => existsSync(join(dir, `pr-${n}`, sub)))
+    .map(([sub, label]) => `<a href="pr-${n}/${sub}">${label}</a>`)
+    .join(' · ');
+
 const entries = Object.values(record).sort(
   (a, b) => String(b.published).localeCompare(String(a.published)) || b.number - a.number,
 );
@@ -122,7 +138,7 @@ const rows = entries
       <td>${pr}</td>
       <td>${esc(e.title)}</td>
       <td class="state ${esc(e.state)}">${esc(e.state)}</td>
-      <td><a href="pr-${n}/">WebHelp</a> · <a href="pr-${n}/storybook/">Storybook</a> · <a href="pr-${n}/walkthrough/">Walkthrough</a></td>
+      <td>${links(n)}</td>
       <td>${esc(e.branch)} ${sha}</td>
     </tr>`;
   })

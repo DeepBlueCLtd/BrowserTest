@@ -138,7 +138,8 @@ jobs:
 
   record-closed:
     name: Record PR preview as closed
-    # The preview stays published; the index just records how the PR ended
+    # The preview stays published, minus Storybook; the index records how the
+    # PR ended
     if: github.event.action == 'closed'
     runs-on: ubuntu-latest
     steps:
@@ -165,6 +166,10 @@ jobs:
             echo "ℹ️ No preview published for PR #${PR_NUMBER}"
             exit 0
           fi
+
+          # Keep the demo and walkthrough; Storybook (~6 MB of framework
+          # code, the same in every PR) is only kept while the PR is open
+          rm -rf "previews/pr-${PR_NUMBER}/storybook" "pr-${PR_NUMBER}/storybook"
 
           node ../scripts/preview-index.js .
           git add -A
