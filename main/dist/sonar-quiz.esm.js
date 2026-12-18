@@ -912,10 +912,11 @@ class StorageFormatError extends StorageError {
     this.storageKey = storageKey;
   }
 }
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const STORE_STUDENTS$1 = "students";
 const STORE_BACKUPS = "backups";
 const STORE_AUDIT_LOG = "auditLog";
+const STUDENT_INDEXES_BEFORE_V4 = ["by-release", "by-service-id"];
 const OPEN_TIMEOUT_MS = 5e3;
 function createSchema(event) {
   const db = event.target.result;
@@ -930,9 +931,14 @@ function createSchema(event) {
   }
   try {
     if (!db.objectStoreNames.contains(STORE_STUDENTS$1)) {
-      const studentsStore = db.createObjectStore(STORE_STUDENTS$1, { keyPath: null });
-      studentsStore.createIndex("by-release", "release", { unique: false });
-      studentsStore.createIndex("by-service-id", "serviceId", { unique: false });
+      db.createObjectStore(STORE_STUDENTS$1, { keyPath: null });
+    } else if (transaction) {
+      const studentsStore = transaction.objectStore(STORE_STUDENTS$1);
+      for (const name of STUDENT_INDEXES_BEFORE_V4) {
+        if (studentsStore.indexNames.contains(name)) {
+          studentsStore.deleteIndex(name);
+        }
+      }
     }
     if (!db.objectStoreNames.contains(STORE_BACKUPS)) {
       const backupsStore = db.createObjectStore(STORE_BACKUPS, { keyPath: null });
@@ -1226,6 +1232,11 @@ function tryDecodeCursorValue(rawValue, release) {
     return null;
   }
 }
+function decodeCursorValue(rawValue, release) {
+  {
+    return tryDecodeCursorValue(rawValue, release);
+  }
+}
 async function createBackup(db, record) {
   const timestamp = (/* @__PURE__ */ new Date()).toISOString();
   const backupKey = `backup_${timestamp}_${record.serviceId}`;
@@ -1342,22 +1353,14 @@ class IndexedDBStorageAdapter {
   /**
    * Get all students for a specific release.
    *
-   * Uses the by-release index in plain mode; performs a full decode scan when
-   * encryption is enabled (the index cannot see into obfuscated values).
+   * Scans the whole store and keeps the records of `release`, in both modes.
+   * There is no index to use: an obfuscated value has no `release` field to
+   * index, so the store has none (DB v4).
    *
    * @param release - Release identifier
    * @returns Array of student records (empty if none found)
    */
   async getStudentsByRelease(release) {
-    this.ensureInitialized();
-    {
-      return this.getStudentsByReleaseEncrypted(release);
-    }
-  }
-  /**
-   * Full-scan decode of all students for a release (encryption enabled).
-   */
-  getStudentsByReleaseEncrypted(release) {
     const db = this.ensureInitialized();
     return new Promise((resolve, reject) => {
       const transaction = db.transaction(STORE_STUDENTS$1, "readonly");
@@ -1367,7 +1370,7 @@ class IndexedDBStorageAdapter {
       request.onsuccess = () => {
         const cursor = request.result;
         if (cursor) {
-          const record = tryDecodeCursorValue(cursor.value, release);
+          const record = decodeCursorValue(cursor.value, release);
           if (record && record.release === release) {
             results.push(record);
           }
@@ -4397,7 +4400,7 @@ var __decorateClass$j = (decorators, target, key, kind) => {
 let QdBuildInfo = class extends i$1 {
   render() {
     const version = "0.2.0";
-    const buildId = "27abf010";
+    const buildId = "59cf2f46";
     return x`
       <span class="info-icon" tabindex="0" role="button" aria-label="Build information">i</span>
       <div class="tooltip" role="tooltip">
@@ -9143,7 +9146,7 @@ function isInitialized() {
   return state.initialized;
 }
 const VERSION = "0.2.0";
-const BUILD_ID = "27abf010";
+const BUILD_ID = "59cf2f46";
 if (typeof window !== "undefined") {
   const init = () => {
     info("Auto-initializing Sonar Quiz System");
