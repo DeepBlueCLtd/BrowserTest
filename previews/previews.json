@@ -1,4 +1,81 @@
 {
+  "58": {
+    "number": 58,
+    "published": "2025-11-19T12:54:33Z",
+    "title": "Review code for tight coupling and complexity",
+    "author": "IanMayo",
+    "branch": "claude/code-review-coupling-01V8ckSK92zEGyn9UMFBsZJi",
+    "sha": "fcd7273fd0d7b0256fa89b5ff2e977391b35c83b",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/58",
+    "state": "merged",
+    "updated": "2025-11-19T12:54:33Z"
+  },
+  "70": {
+    "number": 70,
+    "published": "2025-11-21T13:42:42Z",
+    "title": "Add build date and info tooltip component",
+    "author": "IanMayo",
+    "branch": "claude/add-build-date-info-tooltip-01J1S3sAxXKHmNhEnpPPceDW",
+    "sha": "e4309523634ecfa15406f876165b4b9433d0ba42",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/70",
+    "state": "merged",
+    "updated": "2025-11-21T13:42:42Z"
+  },
+  "72": {
+    "number": 72,
+    "published": "2025-11-21T14:12:20Z",
+    "title": "Minor test fixes",
+    "author": "IanMayo",
+    "branch": "001-instructor-mode-improvements",
+    "sha": "888aca59132ebc13196d2f24328c4b486dcb98ff",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/72",
+    "state": "merged",
+    "updated": "2025-11-21T14:12:20Z"
+  },
+  "73": {
+    "number": 73,
+    "published": "2026-09-05T20:08:22Z",
+    "title": "Update code review refactoring hotspots document",
+    "author": "IanMayo",
+    "branch": "claude/update-code-review-doc-017WVRvQRJac1paV3uXwjLGA",
+    "sha": "a923b98238d026a7fddff95dec5e3f8878d6dfdd",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/73",
+    "state": "closed",
+    "updated": "2026-09-05T20:08:22Z"
+  },
+  "90": {
+    "number": 90,
+    "published": "2026-09-05T20:08:22Z",
+    "title": "Improve media content generation with subagents",
+    "author": "IanMayo",
+    "branch": "claude/media-generation-subagents-aYciD",
+    "sha": "d39d7e60b6c59b8600a1d1cc255c94bec31ae15a",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/90",
+    "state": "closed",
+    "updated": "2026-09-05T20:08:22Z"
+  },
+  "110": {
+    "number": 110,
+    "published": "2026-12-18T12:30:08Z",
+    "title": "Rename the Oxygen project, drop dead maps, and land the Oxygen 28.1 demo publish",
+    "author": "IanMayo",
+    "branch": "claude/project-thread-eub6ga",
+    "sha": "fdaeaf28d3122125ea43c22eeee0213a89b75872",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/110",
+    "state": "merged",
+    "updated": "2026-12-18T12:29:53Z"
+  },
+  "111": {
+    "number": 111,
+    "published": "2026-12-18T13:12:52Z",
+    "title": "feat(pages): stop wiping gh-pages; keep PR previews with a newest-first index",
+    "author": "IanMayo",
+    "branch": "claude/project-thread-i2bm4d",
+    "sha": "e3fba70fb417f72cf04f20d37be69f0e78831fa8",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/111",
+    "state": "merged",
+    "updated": "2026-12-18T13:28:15Z"
+  },
   "112": {
     "number": 112,
     "published": "",
@@ -15,6 +92,39 @@
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/113",
     "state": "open",
     "updated": "2026-12-18T13:31:00.100Z"
+  },
+  "114": {
+    "number": 114,
+    "published": "2026-12-18T13:12:52Z",
+    "title": "docs(walkthrough): bring the slide deck up to date",
+    "author": "IanMayo",
+    "branch": "claude/project-thread-57phe7",
+    "sha": "ff898e6273452b726ee74f7ed066873c4682c8f0",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/114",
+    "state": "merged",
+    "updated": "2026-12-18T13:14:03Z"
+  },
+  "115": {
+    "number": 115,
+    "published": "2026-12-18T13:12:52Z",
+    "title": "Remove the unused backups store (DB version 5)",
+    "author": "IanMayo",
+    "branch": "claude/project-thread-x6mtdx",
+    "sha": "0cdcc80a7f02c73481eeae59e7dd7c711e6d3a15",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/115",
+    "state": "merged",
+    "updated": "2026-12-18T13:13:10Z"
+  },
+  "116": {
+    "number": 116,
+    "published": "2026-12-18T13:12:52Z",
+    "title": "Instructors can save the class to a backup file and restore it",
+    "author": "IanMayo",
+    "branch": "claude/backup-file-1797596034",
+    "sha": "2ab0dd4cc890bf716e35a564e813c2501d708395",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/116",
+    "state": "merged",
+    "updated": "2026-12-18T13:13:35Z"
   },
   "117": {
     "number": 117,
