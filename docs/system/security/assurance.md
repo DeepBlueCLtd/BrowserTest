@@ -84,7 +84,7 @@ what nothing tests. Checked against `.github/workflows/` and `tests/` on 18 Dece
 
 | Area | Gap |
 |---|---|
-| A real Oxygen publish | CI cannot run Oxygen (it needs a licence). CI checks the template's wiring, and a person checks the output by publishing by hand. The first December 2026 publish found the question total missing, which no automated test caught |
+| A real Oxygen publish | CI cannot run Oxygen (it needs a licence). CI checks the template's wiring, and a person checks the output by publishing by hand. The first December 2026 publish found the question total missing (fixed in PR #110), which no automated test caught |
 | Network silence | Checked by inspection only (above) |
 | Rendering | No visual regression tests since September 2026 |
 | Accessibility beyond axe-core | No manual WCAG audit, no screen-reader testing |

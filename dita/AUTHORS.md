@@ -12,7 +12,7 @@ command line, no npm, no network.
 
 | Path | What it is |
 |---|---|
-| `dita/DITA_project_CSA.xpr` | The Oxygen project, with the **BrowserTest Quiz WebHelp Responsive** scenario |
+| `dita/browsertest-quiz.xpr` | The Oxygen project, with the **BrowserTest Quiz WebHelp Responsive** scenario |
 | `dita/index.ditamap` and the folders beside it | A sample publication, set up for that scenario |
 | `template/` | The publishing template, with the quiz script already inside it |
 | `generate-password-hash.html` | Makes the instructor password hash |
@@ -24,7 +24,7 @@ mix files from different releases.
 ## 1. Open the project
 
 1. Unzip to a local or mapped drive.
-2. In Oxygen: **Project → Open Project…** and choose `dita/DITA_project_CSA.xpr`.
+2. In Oxygen: **Project → Open Project…** and choose `dita/browsertest-quiz.xpr`.
 3. Open `index.ditamap` from the Project view.
 
 ## 2. Try the sample

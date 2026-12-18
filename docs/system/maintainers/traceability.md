@@ -33,7 +33,7 @@ against `specs/` and the merge history on 18 December 2026.
 | [010](../../../specs/010-css-answer-hiding/spec.md) | CSS answer hiding | Hides answer columns before JavaScript runs | PR #87 | Done |
 | [011](../../../specs/011-release-automation/spec.md) | Release automation | Tag-driven GitHub releases | PR #89 | Done. Only one release so far (v0.2.0, Nov 2025) |
 | [012](../../../specs/012-code-review/spec.md) | Architectural hot-spots | Split oversized modules, removed duplicated security logic | PR #92 | Done |
-| [013](../../../specs/013-classroom-hardening/srd.md) | Classroom hardening | Shared-machine security (SEC), usability and accessibility (UX, A11Y), answer encoding and no search (ANS), analysis in exports (ANA), attempts and stable scores (SCO) | PRs #99–#103 | Done, with one open gap below |
+| [013](../../../specs/013-classroom-hardening/srd.md) | Classroom hardening | Shared-machine security (SEC), usability and accessibility (UX, A11Y), answer encoding and no search (ANS), analysis in exports (ANA), attempts and stable scores (SCO) | PRs #99–#103 | Done. SCO-05 (question total) worked in Oxygen 2026 only after the template fix in PR #110 |
 
 Work since SRD 013 (December 2026: the Oxygen 2026 template, no-npm publishing, stored-answer
 encoding) was done as pull requests without a spec. Its decisions are in the
@@ -53,7 +53,6 @@ encoding) was done as pull requests without a spec. Its decisions are in the
 
 | Requirement | Gap |
 |---|---|
-| SRD 013 SCO-05: the publication's question total in `#qd-question-total` | Came out empty in the first Oxygen 2026 publish (December 2026). A template fix that reads Oxygen's job file is in progress (PR #110) and awaits a republish to confirm it. Until then, authors can set the `qd-question-total` parameter by hand. Without a total the status panel shows no "of N", and the R/A/G dot cannot turn green. |
 | Constitution III: visual regression in exit gates | None since Chromatic was dropped (September 2026). |
 | Accessibility: WCAG 2.1 AA | An automated axe-core check runs in E2E. No manual audit has been done. |
 | `backups` object store | Created, but nothing writes to it. |

@@ -30,7 +30,7 @@ import { SEARCH_INDEX_DIR } from './check-answer-leak.js';
 
 const ALPHABET = '0123456789-+.';
 const PREFIX = 'qd1:';
-/** quizAnswerEncoding.xsl's built-in key, also the value in DITA_project_CSA.xpr */
+/** quizAnswerEncoding.xsl's built-in key, also the value in browsertest-quiz.xpr */
 export const DEFAULT_KEY = 'KXMQBRTLHZWDP';
 const NUMERIC_ONLY = /^[0-9+\-.]+$/;
 const SEARCH_NOTICE = '<p>Search is turned off for this publication.</p>';
