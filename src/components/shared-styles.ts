@@ -21,8 +21,8 @@ export const spinnerStyles = css`
     display: inline-block;
     width: 24px;
     height: 24px;
-    border: 3px solid #e0e0e0;
-    border-top-color: #0066cc;
+    border: 3px solid var(--qd-color-border-subtle, #e0e0e0);
+    border-top-color: var(--qd-color-primary, #0066cc);
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin-bottom: 12px;

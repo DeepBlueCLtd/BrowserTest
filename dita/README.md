@@ -59,6 +59,15 @@ The build is reproducible: the info tooltip shows the version and a **build id**
 hex digits of a SHA-256 over `src/`, the build config, `package-lock.json` (version and locked dependencies) and the storage flag
 (`vite.config.ts`), rather than a build date, which would make every rebuild differ.
 
+### Theme tokens
+
+The script draws its panels in Shadow DOM, where page CSS cannot reach, and takes every colour
+and its font from a `--qd-*` custom property with the built-in value as fallback
+(`var(--qd-color-danger, #d32f2f)`). Custom properties do cross into Shadow DOM, so
+`template/browsertest-theme.css`, loaded last by `browsertest-quiz.opt`, restyles them with no
+rebuild. Add a property there whenever a component gains one: `tests/unit/styles/theme-tokens.test.ts`
+fails on a bare colour in `src/` and on a property the theme file does not list.
+
 ### How the template protects answers (SRD 013 WP3)
 
 - `template/xslt/inc/quizAnswerEncoding.xsl` rewrites each `qd-quiz` Answer cell, and each

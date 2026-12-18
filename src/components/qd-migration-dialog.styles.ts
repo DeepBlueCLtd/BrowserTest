@@ -24,9 +24,9 @@ export const migrationDialogStyles = css`
     align-items: flex-start;
     gap: 12px;
     padding: 12px;
-    background: #fff3cd;
+    background: var(--qd-color-warning-tint, #fff3cd);
     border-radius: 4px;
-    border-left: 4px solid #ffc107;
+    border-left: 4px solid var(--qd-color-warning, #ffc107);
   }
 
   .warning-icon {
@@ -41,12 +41,12 @@ export const migrationDialogStyles = css`
   .warning-text strong {
     display: block;
     margin-bottom: 4px;
-    color: #856404;
+    color: var(--qd-color-warning-strong, #856404);
   }
 
   .format-info {
     font-size: 13px;
-    color: #666;
+    color: var(--qd-color-text-muted, #666);
   }
 
   .format-row {
@@ -62,7 +62,7 @@ export const migrationDialogStyles = css`
 
   .format-value {
     font-family: monospace;
-    background: #f5f5f5;
+    background: var(--qd-color-surface-alt, #f5f5f5);
     padding: 2px 6px;
     border-radius: 3px;
   }
@@ -76,12 +76,12 @@ export const migrationDialogStyles = css`
   label {
     font-size: 13px;
     font-weight: 500;
-    color: #333;
+    color: var(--qd-color-text, #333);
   }
 
   input[type='password'] {
     padding: 8px 12px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--qd-color-border, #ccc);
     border-radius: 4px;
     font-size: 14px;
     width: 100%;
@@ -90,26 +90,26 @@ export const migrationDialogStyles = css`
 
   input[type='password']:focus {
     outline: none;
-    border-color: #0066cc;
-    box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.1);
+    border-color: var(--qd-color-primary, #0066cc);
+    box-shadow: 0 0 0 2px var(--qd-color-focus-ring, rgba(0, 102, 204, 0.1));
   }
 
   .error-message {
-    color: #d32f2f;
+    color: var(--qd-color-danger-strong, #d32f2f);
     font-size: 12px;
     padding: 8px;
-    background: #ffebee;
+    background: var(--qd-color-danger-tint, #ffebee);
     border-radius: 4px;
-    border-left: 3px solid #d32f2f;
+    border-left: 3px solid var(--qd-color-danger, #d32f2f);
   }
 
   .success-message {
-    color: #2e7d32;
+    color: var(--qd-color-success-strong, #2e7d32);
     font-size: 13px;
     padding: 12px;
-    background: #e8f5e9;
+    background: var(--qd-color-success-tint, #e8f5e9);
     border-radius: 4px;
-    border-left: 3px solid #4caf50;
+    border-left: 3px solid var(--qd-color-success, #4caf50);
   }
 
   .migrating-state {
@@ -140,20 +140,20 @@ export const migrationDialogStyles = css`
   }
 
   button.primary {
-    background: #0066cc;
-    color: white;
+    background: var(--qd-color-primary, #0066cc);
+    color: var(--qd-color-on-accent, white);
   }
 
   button.primary:hover:not(:disabled) {
-    background: #0052a3;
+    background: var(--qd-color-primary-strong, #0052a3);
   }
 
   button.secondary {
-    background: #e0e0e0;
-    color: #333;
+    background: var(--qd-color-surface-muted, #e0e0e0);
+    color: var(--qd-color-text, #333);
   }
 
   button.secondary:hover:not(:disabled) {
-    background: #d0d0d0;
+    background: var(--qd-color-surface-muted, #d0d0d0);
   }
 `;

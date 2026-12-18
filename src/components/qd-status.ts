@@ -79,10 +79,7 @@ export class QdStatus extends LitElement {
   static styles = css`
     :host {
       display: none; /* Hidden by default, shown when logged in */
-      font-family:
-        system-ui,
-        -apple-system,
-        sans-serif;
+      font-family: var(--qd-font-family, system-ui, -apple-system, sans-serif);
     }
 
     :host([data-show]) {
@@ -94,8 +91,8 @@ export class QdStatus extends LitElement {
       flex-direction: column;
       gap: 4px;
       padding: 6px 12px;
-      background: #fff;
-      border: 1px solid #ddd;
+      background: var(--qd-color-surface, #fff);
+      border: 1px solid var(--qd-color-border, #ddd);
       border-radius: 4px;
     }
 
@@ -113,13 +110,13 @@ export class QdStatus extends LitElement {
 
     .user-info {
       font-size: 13px;
-      color: #333;
+      color: var(--qd-color-text, #333);
       white-space: nowrap;
     }
 
     .user-label {
       font-weight: 500;
-      color: #555;
+      color: var(--qd-color-text-muted, #555);
     }
 
     .status-indicator {
@@ -130,34 +127,34 @@ export class QdStatus extends LitElement {
     }
 
     .status-indicator.red {
-      background: #d32f2f;
+      background: var(--qd-color-danger, #d32f2f);
     }
 
     .status-indicator.amber {
-      background: #ff9800;
+      background: var(--qd-color-warning, #ff9800);
     }
 
     .status-indicator.green {
-      background: #4caf50;
+      background: var(--qd-color-success, #4caf50);
     }
 
     .progress-label {
       font-size: 13px;
       font-weight: 500;
-      color: #555;
+      color: var(--qd-color-text-muted, #555);
       white-space: nowrap;
     }
 
     .progress-text {
       font-size: 13px;
-      color: #333;
+      color: var(--qd-color-text, #333);
       white-space: nowrap;
     }
 
     .logout-button {
       padding: 5px 10px;
-      background: #d32f2f;
-      color: white;
+      background: var(--qd-color-danger, #d32f2f);
+      color: var(--qd-color-on-accent, white);
       border: none;
       border-radius: 3px;
       font-size: 12px;
@@ -168,7 +165,7 @@ export class QdStatus extends LitElement {
     }
 
     .logout-button:hover {
-      background: #b71c1c;
+      background: var(--qd-color-danger, #b71c1c);
     }
   `;
 

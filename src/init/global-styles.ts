@@ -20,7 +20,7 @@ const GLOBAL_CSS = `
       width: 100%;
       padding: 0.5rem;
       font-size: inherit;
-      border: 1px solid #ccc;
+      border: 1px solid var(--qd-color-border, #ccc);
       border-radius: 4px;
     }
 
@@ -45,13 +45,13 @@ const GLOBAL_CSS = `
 
     /* Validation styling for answer cells */
     .qd-quiz-interactive .qd-answer-correct {
-      background-color: #d4edda !important;
-      border-color: #28a745 !important;
+      background-color: var(--qd-color-success-tint, #d4edda) !important;
+      border-color: var(--qd-color-success, #28a745) !important;
     }
 
     .qd-quiz-interactive .qd-answer-incorrect {
-      background-color: #f8d7da !important;
-      border-color: #dc3545 !important;
+      background-color: var(--qd-color-danger-tint, #f8d7da) !important;
+      border-color: var(--qd-color-danger, #dc3545) !important;
     }
 
     /* Non-colour correctness cue: a mark plus hidden text (SRD 013 A11Y-02) */
@@ -63,11 +63,11 @@ const GLOBAL_CSS = `
     }
 
     .qd-answer-correct .qd-answer-feedback {
-      color: #1e7b34;
+      color: var(--qd-color-success-strong, #1e7b34);
     }
 
     .qd-answer-incorrect .qd-answer-feedback {
-      color: #b02a37;
+      color: var(--qd-color-danger-strong, #b02a37);
     }
 
     /* Invalid numeric input message (SRD 013 UX-03) */
@@ -75,21 +75,21 @@ const GLOBAL_CSS = `
       display: block;
       margin-top: 4px;
       font-size: 0.85em;
-      color: #b02a37;
+      color: var(--qd-color-danger-strong, #b02a37);
     }
 
     .qd-quiz-interactive .qd-quiz-input[aria-invalid='true'] {
-      border-color: #b02a37;
-      outline-color: #b02a37;
+      border-color: var(--qd-color-danger-strong, #b02a37);
+      outline-color: var(--qd-color-danger-strong, #b02a37);
     }
 
     /* Prompt shown above quiz tables while nobody is logged in (SRD 013 UX-05) */
     .qd-login-notice {
       margin: 0 0 8px;
       padding: 6px 10px;
-      border-left: 3px solid #1d6fb8;
-      background: #e8f1fb;
-      color: #0b4f8a;
+      border-left: 3px solid var(--qd-color-primary, #1d6fb8);
+      background: var(--qd-color-primary-tint, #e8f1fb);
+      color: var(--qd-color-primary-strong, #0b4f8a);
       font-size: 0.9em;
     }
 
@@ -119,18 +119,18 @@ const GLOBAL_CSS = `
 
     /* Home page badge styles (R/A/G indicators) */
     .qd-badge-red {
-      border-left: 4px solid #d32f2f !important;
-      background-color: #ffebee !important;
+      border-left: 4px solid var(--qd-color-danger, #d32f2f) !important;
+      background-color: var(--qd-color-danger-tint, #ffebee) !important;
     }
 
     .qd-badge-amber {
-      border-left: 4px solid #ff9800 !important;
-      background-color: #fff3e0 !important;
+      border-left: 4px solid var(--qd-color-warning, #ff9800) !important;
+      background-color: var(--qd-color-warning-tint, #fff3e0) !important;
     }
 
     .qd-badge-green {
-      border-left: 4px solid #4caf50 !important;
-      background-color: #e8f5e9 !important;
+      border-left: 4px solid var(--qd-color-success, #4caf50) !important;
+      background-color: var(--qd-color-success-tint, #e8f5e9) !important;
     }
 
     /* Instructor-mode student answers/entries are now rendered by the
@@ -139,12 +139,12 @@ const GLOBAL_CSS = `
 
     /* Modal error message styles (needed because qd-modal moves to body) */
     .error-message {
-      color: #d32f2f;
+      color: var(--qd-color-danger-strong, #d32f2f);
       font-size: 12px;
       padding: 8px;
-      background: #ffebee;
+      background: var(--qd-color-danger-tint, #ffebee);
       border-radius: 4px;
-      border-left: 3px solid #d32f2f;
+      border-left: 3px solid var(--qd-color-danger, #d32f2f);
     }
   `;
 

@@ -25,18 +25,18 @@ import { customElement, property, state } from 'lit/decorators.js';
 
 // Help popup styles for portal rendering
 const HELP_POPUP_STYLES = `
-.qd-help-backdrop{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:99999;font-family:system-ui,-apple-system,sans-serif}
-.qd-help-content{background:#fff;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.3);max-width:450px;max-height:80vh;overflow:auto}
-.qd-help-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #eee}
-.qd-help-title{font-weight:600;font-size:18px;color:#333;margin:0}
-.qd-help-close{background:none;border:none;font-size:24px;color:#666;cursor:pointer;padding:0;line-height:1;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:4px}
-.qd-help-close:hover{background:#f0f0f0;color:#333}
-.qd-help-close:focus{outline:2px solid #0066cc;outline-offset:2px}
-.qd-help-body{padding:20px;line-height:1.6;color:#444}
-.qd-help-body h3{margin-top:0;margin-bottom:12px;color:#333;font-size:16px}
+.qd-help-backdrop{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--qd-color-overlay, rgba(0,0,0,.5));display:flex;align-items:center;justify-content:center;z-index:99999;font-family:var(--qd-font-family, system-ui, -apple-system, sans-serif)}
+.qd-help-content{background:var(--qd-color-surface, #fff);border-radius:8px;box-shadow:0 4px 20px var(--qd-color-shadow, rgba(0,0,0,.3));max-width:450px;max-height:80vh;overflow:auto}
+.qd-help-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--qd-color-border-subtle, #eee)}
+.qd-help-title{font-weight:600;font-size:18px;color:var(--qd-color-text, #333);margin:0}
+.qd-help-close{background:none;border:none;font-size:24px;color:var(--qd-color-text-muted, #666);cursor:pointer;padding:0;line-height:1;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:4px}
+.qd-help-close:hover{background:var(--qd-color-surface-alt, #f0f0f0);color:var(--qd-color-text, #333)}
+.qd-help-close:focus{outline:2px solid var(--qd-color-primary, #0066cc);outline-offset:2px}
+.qd-help-body{padding:20px;line-height:1.6;color:var(--qd-color-text, #444)}
+.qd-help-body h3{margin-top:0;margin-bottom:12px;color:var(--qd-color-text, #333);font-size:16px}
 .qd-help-body p{margin:0 0 12px 0}
 .qd-help-body p:last-child{margin-bottom:0}
-.qd-help-body strong{color:#333}`;
+.qd-help-body strong{color:var(--qd-color-text, #333)}`;
 
 /**
  * Help popup modal component

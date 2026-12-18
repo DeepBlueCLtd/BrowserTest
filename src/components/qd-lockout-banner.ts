@@ -32,12 +32,12 @@ export class QdLockoutBanner extends LitElement {
       width: 100%;
       /* Padding inside the 100% width, so the banner stays in the title row */
       box-sizing: border-box;
-      color: #f57c00;
+      color: var(--qd-color-warning-strong, #f57c00);
       font-size: 11px;
       padding: 4px 8px;
-      background: #fff3e0;
+      background: var(--qd-color-warning-tint, #fff3e0);
       border-radius: 3px;
-      border-left: 3px solid #f57c00;
+      border-left: 3px solid var(--qd-color-warning, #f57c00);
     }
   `;
 

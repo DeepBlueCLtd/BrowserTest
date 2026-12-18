@@ -38,12 +38,12 @@ export class QdPasswordModal extends LitElement {
     label {
       font-size: 13px;
       font-weight: 500;
-      color: #333;
+      color: var(--qd-color-text, #333);
     }
 
     input[type='password'] {
       padding: 8px 12px;
-      border: 1px solid #ccc;
+      border: 1px solid var(--qd-color-border, #ccc);
       border-radius: 4px;
       font-size: 14px;
       width: 100%;
@@ -52,17 +52,17 @@ export class QdPasswordModal extends LitElement {
 
     input[type='password']:focus {
       outline: none;
-      border-color: #0066cc;
-      box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.1);
+      border-color: var(--qd-color-primary, #0066cc);
+      box-shadow: 0 0 0 2px var(--qd-color-focus-ring, rgba(0, 102, 204, 0.1));
     }
 
     .error-message {
-      color: #d32f2f;
+      color: var(--qd-color-danger-strong, #d32f2f);
       font-size: 12px;
       padding: 8px;
-      background: #ffebee;
+      background: var(--qd-color-danger-tint, #ffebee);
       border-radius: 4px;
-      border-left: 3px solid #d32f2f;
+      border-left: 3px solid var(--qd-color-danger, #d32f2f);
     }
 
     .button-row {
@@ -83,21 +83,21 @@ export class QdPasswordModal extends LitElement {
     }
 
     button[type='submit'] {
-      background: #0066cc;
-      color: white;
+      background: var(--qd-color-primary, #0066cc);
+      color: var(--qd-color-on-accent, white);
     }
 
     button[type='submit']:hover {
-      background: #0052a3;
+      background: var(--qd-color-primary-strong, #0052a3);
     }
 
     button[type='button'] {
-      background: #e0e0e0;
-      color: #333;
+      background: var(--qd-color-surface-muted, #e0e0e0);
+      color: var(--qd-color-text, #333);
     }
 
     button[type='button']:hover {
-      background: #d0d0d0;
+      background: var(--qd-color-surface-muted, #d0d0d0);
     }
   `;
 

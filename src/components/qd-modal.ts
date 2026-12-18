@@ -51,14 +51,11 @@ export class QdModal extends LitElement {
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(0, 0, 0, 0.5);
+      background: var(--qd-color-overlay, rgba(0, 0, 0, 0.5));
       align-items: center;
       justify-content: center;
       z-index: 99999;
-      font-family:
-        system-ui,
-        -apple-system,
-        sans-serif;
+      font-family: var(--qd-font-family, system-ui, -apple-system, sans-serif);
       animation: qd-modal-fadeIn 0.15s ease-out;
     }
 
@@ -72,9 +69,9 @@ export class QdModal extends LitElement {
     }
 
     .content {
-      background: white;
+      background: var(--qd-color-surface, white);
       border-radius: 8px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 4px 20px var(--qd-color-shadow, rgba(0, 0, 0, 0.3));
       max-width: 90vw;
       max-height: 90vh;
       overflow: auto;
@@ -97,7 +94,7 @@ export class QdModal extends LitElement {
       align-items: center;
       justify-content: space-between;
       padding: 16px 20px;
-      border-bottom: 1px solid #eee;
+      border-bottom: 1px solid var(--qd-color-border-subtle, #eee);
       font-weight: 600;
       font-size: 18px;
     }
@@ -112,7 +109,7 @@ export class QdModal extends LitElement {
       cursor: pointer;
       padding: 4px 8px;
       font-size: 20px;
-      color: #666;
+      color: var(--qd-color-text-muted, #666);
       line-height: 1;
       border-radius: 4px;
       transition:
@@ -122,12 +119,12 @@ export class QdModal extends LitElement {
     }
 
     .close-button:hover {
-      background: #f0f0f0;
-      color: #333;
+      background: var(--qd-color-surface-alt, #f0f0f0);
+      color: var(--qd-color-text, #333);
     }
 
     .close-button:focus {
-      outline: 2px solid #0066cc;
+      outline: 2px solid var(--qd-color-primary, #0066cc);
       outline-offset: 2px;
     }
 

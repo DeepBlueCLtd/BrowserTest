@@ -38,7 +38,7 @@ export class QdStudentTable extends LitElement {
       width: 100%;
       box-sizing: border-box;
       padding: 8px 12px;
-      border: 1px solid #ccc;
+      border: 1px solid var(--qd-color-border, #ccc);
       border-radius: 4px;
       margin-bottom: 12px;
       font-size: 12px;
@@ -46,14 +46,14 @@ export class QdStudentTable extends LitElement {
 
     .search-input:focus {
       outline: none;
-      border-color: #0066cc;
-      box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.1);
+      border-color: var(--qd-color-primary, #0066cc);
+      box-shadow: 0 0 0 2px var(--qd-color-focus-ring, rgba(0, 102, 204, 0.1));
     }
 
     .student-table-container {
       max-height: 300px;
       overflow-y: auto;
-      border: 1px solid #e0e0e0;
+      border: 1px solid var(--qd-color-border-subtle, #e0e0e0);
       border-radius: 4px;
     }
 
@@ -66,8 +66,8 @@ export class QdStudentTable extends LitElement {
     .student-table th {
       text-align: left;
       padding: 8px 12px;
-      background: #f5f5f5;
-      border-bottom: 1px solid #e0e0e0;
+      background: var(--qd-color-surface-alt, #f5f5f5);
+      border-bottom: 1px solid var(--qd-color-border-subtle, #e0e0e0);
       font-weight: 500;
       position: sticky;
       top: 0;
@@ -75,15 +75,15 @@ export class QdStudentTable extends LitElement {
 
     .student-table td {
       padding: 6px 12px;
-      border-bottom: 1px solid #f0f0f0;
+      border-bottom: 1px solid var(--qd-color-border-subtle, #f0f0f0);
     }
 
     .student-table tbody tr:nth-child(even) {
-      background: #f8f8f8;
+      background: var(--qd-color-surface-alt, #f8f8f8);
     }
 
     .student-table tbody tr:hover {
-      background: #f0f0f0;
+      background: var(--qd-color-surface-alt, #f0f0f0);
     }
 
     .student-table tr:last-child td {
@@ -91,8 +91,8 @@ export class QdStudentTable extends LitElement {
     }
 
     .action-btn {
-      background: #ff5722;
-      color: white;
+      background: var(--qd-color-warning, #ff5722);
+      color: var(--qd-color-on-accent, white);
       border: none;
       border-radius: 4px;
       padding: 4px 8px;
@@ -101,13 +101,13 @@ export class QdStudentTable extends LitElement {
     }
 
     .action-btn:hover {
-      background: #e64a19;
+      background: var(--qd-color-warning, #e64a19);
     }
 
     .empty-message {
       padding: 16px;
       text-align: center;
-      color: #666;
+      color: var(--qd-color-text-muted, #666);
       font-size: 12px;
     }
   `;

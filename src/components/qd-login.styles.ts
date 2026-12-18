@@ -9,10 +9,7 @@ import { css } from 'lit';
 export const loginStyles = css`
     :host {
       display: none; /* Hidden if already logged in */
-      font-family:
-        system-ui,
-        -apple-system,
-        sans-serif;
+      font-family: var(--qd-font-family, system-ui, -apple-system, sans-serif);
     }
 
     :host([data-show]) {
@@ -21,8 +18,8 @@ export const loginStyles = css`
 
     .login-container {
       padding: 8px 12px;
-      background: #fff;
-      border: 1px solid #ddd;
+      background: var(--qd-color-surface, #fff);
+      border: 1px solid var(--qd-color-border, #ddd);
       border-radius: 4px;
       /* Wide enough to keep every control on one row, including the PIN field
          with its "PIN (4 digits)" placeholder. The surrounding header has
@@ -56,7 +53,7 @@ export const loginStyles = css`
       margin: 0;
       font-size: 15px;
       font-weight: 600;
-      color: #333;
+      color: var(--qd-color-text, #333);
     }
 
     .login-form {
@@ -68,7 +65,7 @@ export const loginStyles = css`
 
     input {
       padding: 6px 10px;
-      border: 1px solid #ccc;
+      border: 1px solid var(--qd-color-border, #ccc);
       border-radius: 4px;
       font-size: 11px;
       width: 110px;
@@ -88,12 +85,12 @@ export const loginStyles = css`
 
     input:focus {
       outline: none;
-      border-color: #0066cc;
-      box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.1);
+      border-color: var(--qd-color-primary, #0066cc);
+      box-shadow: 0 0 0 2px var(--qd-color-focus-ring, rgba(0, 102, 204, 0.1));
     }
 
     input:disabled {
-      background-color: #f5f5f5;
+      background-color: var(--qd-color-surface-alt, #f5f5f5);
       cursor: not-allowed;
     }
 
@@ -109,77 +106,77 @@ export const loginStyles = css`
     }
 
     .login-btn {
-      background: #0066cc;
-      color: white;
+      background: var(--qd-color-primary, #0066cc);
+      color: var(--qd-color-on-accent, white);
     }
 
     .login-btn:hover:not(:disabled) {
-      background: #0052a3;
+      background: var(--qd-color-primary-strong, #0052a3);
     }
 
     .login-btn:disabled {
-      background: #ccc;
+      background: var(--qd-color-surface-muted, #ccc);
       cursor: not-allowed;
     }
 
     .instructor-btn {
-      background: #6c757d;
-      color: white;
+      background: var(--qd-color-neutral, #6c757d);
+      color: var(--qd-color-on-accent, white);
     }
 
     .instructor-btn:hover {
-      background: #5a6268;
+      background: var(--qd-color-neutral-strong, #5a6268);
     }
 
     input[aria-invalid='true'] {
-      border-color: #d32f2f;
+      border-color: var(--qd-color-danger, #d32f2f);
     }
 
     .hint-message {
       width: 100%;
       /* Padding inside the 100% width, so long messages stay in the panel */
       box-sizing: border-box;
-      color: #555;
+      color: var(--qd-color-text-muted, #555);
       font-size: 11px;
       padding: 4px 8px;
-      background: #f1f3f4;
+      background: var(--qd-color-surface-alt, #f1f3f4);
       border-radius: 3px;
-      border-left: 3px solid #9aa0a6;
+      border-left: 3px solid var(--qd-color-neutral, #9aa0a6);
     }
 
     .notice-message {
-      color: #0b4f8a;
+      color: var(--qd-color-primary-strong, #0b4f8a);
       font-size: 11px;
       margin: 0 0 6px;
       padding: 4px 8px;
-      background: #e8f1fb;
+      background: var(--qd-color-primary-tint, #e8f1fb);
       border-radius: 3px;
-      border-left: 3px solid #1d6fb8;
+      border-left: 3px solid var(--qd-color-primary, #1d6fb8);
     }
 
     .error-message {
       width: 100%;
       /* Padding inside the 100% width, so long messages stay in the panel */
       box-sizing: border-box;
-      color: #d32f2f;
+      color: var(--qd-color-danger-strong, #d32f2f);
       font-size: 11px;
       padding: 4px 8px;
-      background: #ffebee;
+      background: var(--qd-color-danger-tint, #ffebee);
       border-radius: 3px;
-      border-left: 3px solid #d32f2f;
+      border-left: 3px solid var(--qd-color-danger, #d32f2f);
     }
 
     .lockout-message {
       width: 100%;
       /* Padding inside the 100% width, so long messages stay in the panel */
       box-sizing: border-box;
-      color: #f57c00;
+      color: var(--qd-color-warning-strong, #f57c00);
       font-size: 11px;
       margin-top: 3px;
       padding: 4px 8px;
-      background: #fff3e0;
+      background: var(--qd-color-warning-tint, #fff3e0);
       border-radius: 3px;
-      border-left: 3px solid #f57c00;
+      border-left: 3px solid var(--qd-color-warning, #f57c00);
     }
 
     /* Responsive */

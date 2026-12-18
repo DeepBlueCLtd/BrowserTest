@@ -148,7 +148,13 @@ describe('Oxygen template wiring', () => {
 
     it('loads the stock 2026 theme first and our stylesheet last', () => {
       const css = [...opt().matchAll(/<css file="([^"]+)"\/>/g)].map((m) => m[1] ?? '');
-      expect(css).toEqual(['oxygen-theme.css', 'oxygen.css', 'notes.css', 'f13ldman.css']);
+      expect(css).toEqual([
+        'oxygen-theme.css',
+        'oxygen.css',
+        'notes.css',
+        'f13ldman.css',
+        'browsertest-theme.css',
+      ]);
       for (const file of css) expect(existsSync(resolve(template, file)), file).toBe(true);
     });
 

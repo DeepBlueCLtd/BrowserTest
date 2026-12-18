@@ -399,7 +399,7 @@ describe('qd-confirm-dialog additions (SRD 013)', () => {
     await open({ destructive: true, confirmText: 'Reset PIN' });
     const btn = modal().querySelector<HTMLButtonElement>('.confirm-btn')!;
     // Styles are inline, so they apply outside this component's shadow root
-    expect(btn.getAttribute('style')).toContain('background: #d32f2f');
+    expect(btn.getAttribute('style')).toContain('background: var(--qd-color-danger, #d32f2f)');
     expect(btn.getAttribute('style')).toContain('border-radius');
   });
 

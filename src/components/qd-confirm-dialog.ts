@@ -19,17 +19,20 @@ import './qd-modal.js';
 /** Inline styles for the slotted dialog body (see the note on `styles`). */
 const CONTENT_STYLES = {
   content: 'padding: 8px 0;',
-  message: 'font-size: 14px; color: #333; line-height: 1.5; margin-bottom: 16px;',
-  label: 'display: block; font-size: 13px; color: #333; margin: 0 0 4px;',
+  message:
+    'font-size: 14px; color: var(--qd-color-text, #333); line-height: 1.5; margin-bottom: 16px;',
+  label: 'display: block; font-size: 13px; color: var(--qd-color-text, #333); margin: 0 0 4px;',
   input:
-    'width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; margin-bottom: 16px;',
+    'width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--qd-color-border, #ccc); border-radius: 4px; font-size: 14px; margin-bottom: 16px;',
   row: 'display: flex; gap: 8px; justify-content: flex-end;',
   button:
     'padding: 8px 16px; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer;',
-  cancel: 'background: #e0e0e0; color: #333;',
-  confirm: 'background: #0066cc; color: white;',
-  destructive: 'background: #d32f2f; color: white;',
-  disabled: 'background: #ccc; color: white; cursor: not-allowed;',
+  cancel: 'background: var(--qd-color-surface-muted, #e0e0e0); color: var(--qd-color-text, #333);',
+  confirm: 'background: var(--qd-color-primary, #0066cc); color: var(--qd-color-on-accent, white);',
+  destructive:
+    'background: var(--qd-color-danger, #d32f2f); color: var(--qd-color-on-accent, white);',
+  disabled:
+    'background: var(--qd-color-surface-muted, #ccc); color: var(--qd-color-on-accent, white); cursor: not-allowed;',
 } as const;
 
 @customElement('qd-confirm-dialog')
