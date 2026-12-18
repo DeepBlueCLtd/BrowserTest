@@ -4,7 +4,7 @@
  * Tests build info component functionality:
  * - Info icon visible in status panel
  * - Tooltip appears on hover/focus
- * - Displays app name and build date
+ * - Displays app name, version and build id
  * - Accessible via keyboard
  */
 
@@ -147,7 +147,7 @@ test.describe('Build Info Display', () => {
     expect(tooltipContent).toContain('Deep Blue C Ltd');
   });
 
-  test('should display build date in tooltip', async ({ page }) => {
+  test('should display version and build id in tooltip', async ({ page }) => {
     await loginAsStudent(page);
 
     const buildInfo = page.locator('qd-status qd-build-info');
@@ -160,8 +160,9 @@ test.describe('Build Info Display', () => {
       return tooltip?.textContent || '';
     });
 
-    // Should contain "Built" text (followed by date or "Development")
-    expect(tooltipContent).toContain('Built');
+    // Version from package.json; build id is a source fingerprint (8 hex
+    // digits), or "development" when run without the Vite defines.
+    expect(tooltipContent).toMatch(/Version \S+, build ([0-9a-f]{8}|development)/);
   });
 
   test('should be keyboard accessible with tabindex', async ({ page }) => {

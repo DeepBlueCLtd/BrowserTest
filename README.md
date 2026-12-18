@@ -121,7 +121,7 @@ To prepare the bundle for DITA publishing with Oxygen WebHelp:
 npm run build:dita
 ```
 
-This copies `dist/sonar-quiz.iife.js` to `dita/template/resources/` for inclusion in WebHelp output. See [dita/README.md](./dita/README.md) for DITA authoring guidelines and template customization.
+This copies `dist/sonar-quiz.iife.js` to `dita/template/resources/` for inclusion in WebHelp output. That copy is committed (so Oxygen publishes from a clone without npm) and CI checks it matches the source: commit it with any `src/` change. See [dita/README.md](./dita/README.md) for DITA authoring guidelines and template customization.
 
 ## Releases
 

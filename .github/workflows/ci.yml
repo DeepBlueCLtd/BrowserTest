@@ -68,6 +68,10 @@ jobs:
         with:
           name: dist
           path: dist/
+      # The quiz script is committed into the Oxygen template so authors (and a
+      # clone) publish without npm. Fail when it no longer matches the source.
+      - name: Check committed template script matches the source
+        run: npm run check:template-script
       # The zip a content author uses in Oxygen without a command line
       # (SRD 013). Built on every PR so a change can be tried in Oxygen
       # before it is released.

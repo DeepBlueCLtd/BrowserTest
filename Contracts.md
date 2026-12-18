@@ -140,7 +140,7 @@ export const LOCAL_PREFIX      = 'qd/';
 export const SESSION_KEY       = 'qd/session';
 export const STATE_KEY         = 'qd/state';
 export const SCHEMA_VER        = 3;
-export const SESSION_TIMEOUT_MS = 30 * 60 * 1000;  // 30 minutes
+export const SESSION_TIMEOUT_MS = 10 * 60 * 1000;  // 10 minutes (SRD 013 SEC-09)
 ```
 
 ---
