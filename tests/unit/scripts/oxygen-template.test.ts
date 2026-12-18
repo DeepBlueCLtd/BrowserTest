@@ -38,7 +38,19 @@ describe('Oxygen template wiring', () => {
   it('the question total reads the map and allows a manual override', () => {
     const total = xslt('inc/quizQuestionTotal.xsl');
     expect(total).toContain('<xsl:param name="input.map.url"');
-    expect(total).toContain("oxyf:getParameter('qd-question-total')");
+    expect(total).toContain("qd:property('qd-question-total')");
+  });
+
+  // The Oxygen 28.1 publish showed the page stage gets no input.map.url and
+  // that quiz pages hang off a home page by xref, not off the map. So the
+  // count reads the DITA-OT job file first, which lists every topic, and
+  // says in its output which source it used.
+  it('the question total finds topics without the input.map.url parameter', () => {
+    const total = xslt('inc/quizQuestionTotal.xsl');
+    expect(total).toContain("qd:join-url(qd:property('dita.temp.dir'), '.job.xml')");
+    expect(total).toContain("qd:to-url(qd:property('args.input'))");
+    expect(total).toMatch(/topic\/xref/);
+    expect(xslt('inc/customHeader.xsl')).toContain('data-qd-source="{$qd:question-total-source}"');
   });
 
   it('turns off search autocomplete, whose script throws once the search box is gone', () => {
