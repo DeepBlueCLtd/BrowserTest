@@ -15,7 +15,7 @@ target network.
 - **What it talks to:** nothing. It makes no network requests, loads nothing from outside the
   publication, and has no server. It has one runtime library, Lit 3, bundled into the file.
 - **What it stores:** student names, service IDs, PIN verifiers, quiz answers with their results,
-  analysis-table text, and an audit record of PIN resets. All of it stays in that browser's
+  and analysis-table text. All of it stays in that browser's
   IndexedDB and sessionStorage. The [data inventory](data-inventory.md) lists every item.
 
 ## What it protects, and from whom

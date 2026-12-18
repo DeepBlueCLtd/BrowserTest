@@ -50,8 +50,8 @@
 
 ## 7. Data and Session Model
 - **Record key:** `qd/{release}/u{serviceId}` (`src/services/storage/adapter-utils.ts`).
-- **Object stores:** `students` (no indexes since v4), `auditLog`; `DB_VERSION = 5` (`src/services/storage/idb-connection.ts`). Missing stores trigger a delete‑and‑recreate recovery. v5 dropped the `backups` store, which nothing ever wrote: a copy in the same database is lost with it, so backup is to be a file the instructor saves to disk.
-- **Schema:** `SCHEMA_VERSION = 2`; v1 records are migrated lazily on read (`migration.ts`).
+- **Object store:** `students`, with no indexes (reads scan it); `DB_VERSION = 6` (`src/services/storage/idb-connection.ts`). An upgrade drops anything else an earlier version created (the `backups` and `auditLog` stores, which nothing read). A missing store triggers a delete‑and‑recreate recovery. Backup is a file the instructor saves to disk.
+- **Schema:** `SCHEMA_VERSION = 3`. There is no migration of older records: the system is not yet in use.
 - **Page object:** `answers[]`, `firstAttempted`, `lastAttempted`, `state`, optional `analysis{tableId, cells, firstEdited, lastEdited}` (`src/types/contracts.ts`).
 - **Persistence:** Atomic read‑modify‑write per save through `StorageService` → `IndexedDBStorageAdapter`.
 - **Session (`sessionStorage`):** `qd/session` (active user), `qd/state` (R/A/G cache), `qd/instructor` (unlock flag), `qd:pin-attempts:*` (PIN rate limiting).

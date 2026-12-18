@@ -28,7 +28,6 @@ publication title.
 | | Quiz answers, per page | The answer given, whether it was right, time, number of attempts, whether the first was right | The answer is also encoded (`qs1:`). The rest as the record |
 | | Analysis-table entries, per page | The text the student typed in each cell, row labels, first and last edit times | As the record. Not separately encoded |
 | | PIN | Verifier, salt, iteration count, algorithm name | PBKDF2 verifier |
-| `auditLog` | One entry per instructor PIN reset | Event id, service ID, who reset it (always "instructor"), time, release | Always plain |
 
 ## sessionStorage
 
@@ -67,8 +66,8 @@ Not stored data, but visible to anyone with the files:
 |---|---|---|
 | Logout | The session keys above | Stored records |
 | Idle timeout (10 minutes) | As logout | Stored records |
-| Instructor Reset PIN | That student's PIN verifier. Writes an `auditLog` entry | The student's answers |
-| Instructor Erase All Data | Every record in both stores, and every `qd/` and `qd:` session key in that tab | The empty database itself, session keys in other open tabs, and any exported CSV or backup file |
+| Instructor Reset PIN | That student's PIN verifier | The student's answers |
+| Instructor Erase All Data | Every stored record, and every `qd/` and `qd:` session key in that tab | The empty database itself, session keys in other open tabs, and any exported CSV or backup file |
 | Clearing the browser's site data | Everything for that origin | Exported CSVs and backup files |
 
 There is no retention limit. Records stay until an instructor erases them or the browser's data

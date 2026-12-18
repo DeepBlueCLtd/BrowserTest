@@ -10,17 +10,10 @@ import { StorageError } from './adapter-utils.js';
 import { warn as logWarn, error as logError } from '../../utils/logger.js';
 
 /** Database version - increment to force schema upgrade */
-export const DB_VERSION = 5;
+export const DB_VERSION = 6;
 
 /** Object store names */
 export const STORE_STUDENTS = 'students';
-export const STORE_AUDIT_LOG = 'auditLog';
-
-/** Students-store indexes that v4 removed (see createSchema). */
-const STUDENT_INDEXES_BEFORE_V4 = ['by-release', 'by-service-id'] as const;
-
-/** The object store that v5 removed (see createSchema). */
-const STORE_BACKUPS_BEFORE_V5 = 'backups';
 
 /** Timeout for hung database open operations */
 const OPEN_TIMEOUT_MS = 5000;
@@ -42,32 +35,21 @@ function createSchema(event: IDBVersionChangeEvent): void {
   }
 
   try {
-    // Create students object store. No indexes (v4): an obfuscated value is
-    // a string with no `release` or `serviceId` field, so an index on either
-    // stays empty in the builds that ship, and reads scan the store instead.
+    // The schema is one store, `students`, with no indexes: reads scan it.
+    // An upgrade makes any earlier database match that, so the indexes and
+    // the `backups` and `auditLog` stores of versions 3 to 5 are dropped.
+    for (const name of Array.from(db.objectStoreNames)) {
+      if (name !== STORE_STUDENTS) {
+        db.deleteObjectStore(name);
+      }
+    }
     if (!db.objectStoreNames.contains(STORE_STUDENTS)) {
       db.createObjectStore(STORE_STUDENTS, { keyPath: null });
     } else if (transaction) {
       const studentsStore = transaction.objectStore(STORE_STUDENTS);
-      for (const name of STUDENT_INDEXES_BEFORE_V4) {
-        if (studentsStore.indexNames.contains(name)) {
-          studentsStore.deleteIndex(name);
-        }
+      for (const name of Array.from(studentsStore.indexNames)) {
+        studentsStore.deleteIndex(name);
       }
-    }
-
-    // v5 drops the `backups` store. Nothing ever wrote to it, and a copy kept
-    // in the same database is lost with it; backups are now a file the
-    // instructor saves to disk.
-    if (db.objectStoreNames.contains(STORE_BACKUPS_BEFORE_V5)) {
-      db.deleteObjectStore(STORE_BACKUPS_BEFORE_V5);
-    }
-
-    // Create audit log object store (v3 - PIN reset events)
-    if (!db.objectStoreNames.contains(STORE_AUDIT_LOG)) {
-      const auditStore = db.createObjectStore(STORE_AUDIT_LOG, { keyPath: 'eventId' });
-      auditStore.createIndex('by-service-id', 'serviceId', { unique: false });
-      auditStore.createIndex('by-reset-at', 'resetAt', { unique: false });
     }
   } catch (err) {
     logError('Error during database upgrade', err as Error);
@@ -79,9 +61,7 @@ function createSchema(event: IDBVersionChangeEvent): void {
  * Whether the opened database is missing any required object store.
  */
 function isCorrupted(db: IDBDatabase): boolean {
-  return (
-    !db.objectStoreNames.contains(STORE_STUDENTS) || !db.objectStoreNames.contains(STORE_AUDIT_LOG)
-  );
+  return !db.objectStoreNames.contains(STORE_STUDENTS);
 }
 
 /**

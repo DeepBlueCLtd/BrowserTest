@@ -1,11 +1,13 @@
 /**
  * Frozen Type Contracts for Sonar Quiz System
- * Version: 1.3.0 (Added StorageAdapter.updateStudent)
+ * Version: 1.4.0 (Removed PinResetEvent)
  *
  * These types are FROZEN and must not be modified without version bump.
  * Any changes require migration strategy and backwards compatibility.
  *
  * Changelog:
+ * - 1.4.0: Removed `PinResetEvent`. The `auditLog` store it was written to had no
+ *   reader; DB v6 drops it. No migration: the app is not yet in use.
  * - 1.3.0: Added `StorageAdapter.updateStudent()`, a read-modify-write in one
  *   transaction. A separate get then save let two saves in flight overwrite each
  *   other. Additive: no stored data changes.
@@ -178,20 +180,6 @@ export interface PinAttemptState {
   lockoutUntil: string | null;
   /** ISO 8601 timestamp of last attempt */
   lastAttempt: string;
-}
-
-/** Audit trail for instructor PIN resets (stored in IndexedDB) */
-export interface PinResetEvent {
-  /** UUID v4 */
-  eventId: string;
-  /** Student affected */
-  serviceId: ServiceId;
-  /** Actor type */
-  resetBy: 'instructor';
-  /** ISO 8601 timestamp */
-  resetAt: string;
-  /** Context */
-  release: ReleaseId;
 }
 
 // ============================================================================

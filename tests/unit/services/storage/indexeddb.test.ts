@@ -266,7 +266,7 @@ describe('IndexedDB Storage Adapter', () => {
       expect(await studentIndexNames(TEST_DB_NAME)).toEqual([]);
     });
 
-    it('drops the v3 students indexes and the backups store on upgrade, keeping the records', async () => {
+    it('drops the v3 students indexes and the backups and auditLog stores on upgrade, keeping the records', async () => {
       const dbName = 'test-v3-upgrade';
       await new Promise<void>((resolve, reject) => {
         const req = indexedDB.open(dbName, 3);
@@ -292,7 +292,7 @@ describe('IndexedDB Storage Adapter', () => {
       upgraded.close();
 
       expect(await studentIndexNames(dbName)).toEqual([]);
-      expect(await storeNames(dbName)).toEqual(['auditLog', 'students']);
+      expect(await storeNames(dbName)).toEqual(['students']);
       expect(students.map((s) => s.name)).toEqual(['Kept']);
       indexedDB.deleteDatabase(dbName);
     });

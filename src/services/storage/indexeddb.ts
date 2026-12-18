@@ -5,26 +5,17 @@
  * - `idb-connection`  — open/upgrade/recovery + schema (DB_VERSION, stores)
  * - `idb-helpers`     — promisify/runTransaction scaffolding
  * - `idb-codec`       — the stored form of a record (answers encoded)
- * - `audit-log-repository` — the PIN-reset audit log
  *
  * Database: Configured via #qd-db-name element (REQUIRED)
- * Stores: students (main data), auditLog (PIN resets)
+ * Store: students
  * Keys: qd/{release}/u{serviceId}
  */
 
-import type {
-  StorageAdapter,
-  StudentRecord,
-  ReleaseId,
-  ServiceId,
-  PinResetEvent,
-} from '../../types/contracts.js';
+import type { StorageAdapter, StudentRecord, ReleaseId, ServiceId } from '../../types/contracts.js';
 import { getStorageKey, StorageNotInitializedError, StorageError } from './adapter-utils.js';
 import { openDatabase, STORE_STUDENTS } from './idb-connection.js';
 import { promisifyRequest, runTransaction, toStorageError } from './idb-helpers.js';
 import { encodeForStore, decodeStoredValue, decodeCursorValue } from './idb-codec.js';
-import { saveAuditEvent as persistAuditEvent } from './audit-log-repository.js';
-import { STORE_AUDIT_LOG } from './idb-connection.js';
 
 /**
  * IndexedDB implementation of StorageAdapter
@@ -231,28 +222,11 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
 
   /**
    * Clear all data from the database.
-   *
-   * Removes students and audit-log entries in a single atomic
-   * transaction.
    */
   async clearAll(): Promise<void> {
     const db = this.ensureInitialized();
-    const transaction = db.transaction([STORE_STUDENTS, STORE_AUDIT_LOG], 'readwrite');
-
-    await Promise.all([
-      promisifyRequest(transaction.objectStore(STORE_STUDENTS).clear(), 'clearAll'),
-      promisifyRequest(transaction.objectStore(STORE_AUDIT_LOG).clear(), 'clearAll'),
-    ]);
-  }
-
-  /**
-   * Save a PIN reset event to the audit log.
-   *
-   * @param event - PIN reset event to log
-   */
-  async saveAuditEvent(event: PinResetEvent): Promise<void> {
-    const db = this.ensureInitialized();
-    await persistAuditEvent(db, event);
+    const transaction = db.transaction(STORE_STUDENTS, 'readwrite');
+    await promisifyRequest(transaction.objectStore(STORE_STUDENTS).clear(), 'clearAll');
   }
 
   /**

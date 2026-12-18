@@ -26,6 +26,8 @@ Sources: owner answers recorded in
 | No conversion of old stored records. | The system is not yet in use on the target network, so no real data exists in the old format. | PR #106 |
 | One storage format in every build: records as JSON, answers encoded (`qs1:`). The whole-record obfuscation build flag, its migration dialog, the v1 PIN migration and the unsalted PIN upgrade are removed. | The obfuscation key was on every page, so it stopped no one with DevTools open, while it doubled the builds and E2E runs and made the shipped build differ from the tested one. No record in the older forms exists. Names and scores were already meant to be readable. | PR #119, [security controls §6](../../SECURITY.md#6-stored-data) |
 | Every change to a stored record is one read-modify-write transaction. | Separate load and save steps let two saves in flight overwrite each other, losing a student's answer. | PR #119 |
+| The PIN-reset audit log is dropped (DB version 6). | Nothing ever read it, and Erase All Data cleared it with everything else, so it recorded nothing anyone could use. | PR #119 |
+| Storybook is removed. End-to-end tests run against the published demo over `file://`, with the browser's default security. | Only one spec used it, as a web server. Testing the real publish under real browser settings is the closer check. | PR #119 |
 
 ## October 2026 (SRD 013, classroom hardening)
 

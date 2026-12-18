@@ -109,8 +109,8 @@ Spec: `specs/004-student-pin-auth/spec.md`. Code: `src/services/auth/auth-servic
   record and sets the PIN (`auth-service.ts`, "New student" branch). Anyone who knows a service
   ID before its owner logs in owns that record.
 - Instructor PIN reset (`src/services/pin-reset-service.ts`, `resetPin` in
-  `src/services/auth/pin-record.ts`) sets `pinHash: ''` and appends a `PinResetEvent` to the
-  `auditLog` object store. The next login for that ID, by whoever presents it, sets a new PIN
+  `src/services/auth/pin-record.ts`) sets `pinHash: ''`. No record of the reset is kept (an
+  `auditLog` store that nothing read was dropped in DB version 6). The next login for that ID, by whoever presents it, sets a new PIN
   (`!hasPinSet(existingStudent)` branch). The reset is applied to the stored record in one
   transaction, so answers the student saved after the instructor's list loaded are kept.
 
@@ -203,8 +203,8 @@ is per tab and removed on logout and on the 10-minute timeout. It was left reada
 ## 7. Data isolation, sessions, erase
 
 - **Keys**: `qd/{release}/u{serviceId}` (`getStorageKey` in
-  `src/services/storage/adapter-utils.ts`). Stores: `students`, `auditLog`
-  (`src/services/storage/idb-connection.ts`, `DB_VERSION = 5`). The database name comes from
+  `src/services/storage/adapter-utils.ts`). One store, `students`
+  (`src/services/storage/idb-connection.ts`, `DB_VERSION = 6`). The database name comes from
   `#qd-db-name` and is required. Isolation between releases is by key prefix inside one
   database, not by browser origin; any script that can open the database sees all releases.
 - **Session**: `SESSION_TIMEOUT_MS = 10 * 60 * 1000` (`src/types/contracts.ts`; 30 minutes
