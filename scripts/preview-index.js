@@ -21,10 +21,18 @@
  * Run with no PR_NUMBER to only rewrite index.html from the existing record.
  *
  * Previews used to live at the site root as pr-N/ and were deleted on close.
- * Any still there are moved into previews/ and listed after the dated ones,
- * since when they were published was never recorded.
+ * Any still there are moved into previews/ (or dropped, if stale) and listed
+ * after the dated ones, since when they were published was never recorded.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'fs';
 import { join } from 'path';
 
 const site = process.argv[2];
@@ -42,9 +50,22 @@ const record = existsSync(recordPath) ? JSON.parse(readFileSync(recordPath, 'utf
 
 for (const name of readdirSync(site)) {
   const m = /^pr-(\d+)$/.exec(name);
-  if (!m || existsSync(join(dir, name))) continue;
-  renameSync(join(site, name), join(dir, name));
+  if (!m) continue;
   const n = Number(m[1]);
+  const from = join(site, name);
+  const to = join(dir, name);
+  // A root copy is from the old workflow, which an open PR keeps using until
+  // it picks up this one. It is the newer copy unless this workflow has since
+  // published the PR here, in which case it is stale.
+  if (existsSync(to)) {
+    if (record[n]?.published) {
+      rmSync(from, { recursive: true, force: true });
+      console.log(`Removed stale ${name}/ (previews/${name}/ is newer)`);
+      continue;
+    }
+    rmSync(to, { recursive: true, force: true });
+  }
+  renameSync(from, to);
   record[n] ??= {
     number: n,
     published: '',
