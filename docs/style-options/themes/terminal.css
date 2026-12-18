@@ -1,0 +1,151 @@
+/*
+ * Option: "Terminal". A green-phosphor display, original to BrowserTest.
+ *
+ * Load after page-base.css and question-cards.css, so its overrides win. Body text stays in a plain
+ * monospace at normal size; VT323 (SIL OFL 1.1, fonts/VT323-OFL.txt) is used for
+ * headings only, since a bitmap face is tiring at reading length. Glow is on
+ * headings only, the scanlines are a static background, and the one animation
+ * (the heading cursor) blinks at 1 Hz and stops under prefers-reduced-motion.
+ * One hue cannot carry right and wrong, so wrong is amber, with its ✕ mark.
+ */
+
+@font-face {
+  font-family: 'VT323';
+  src: url('../fonts/vt323.woff2') format('woff2');
+  font-display: swap;
+}
+
+@media screen {
+  :root[data-wh-theme="dark"] {
+    --wh-primary-bg: #050805;
+    --wh-primary-color: #b6f5bd;
+    --wh-secondary-bg: #020402;
+    --wh-secondary-color: #b6f5bd;
+    --wh-subtle-color: #0f1a10;
+    --wh-top-menu-bg: #0a120b;
+    --wh-link-color: #7cf08f;
+    --wh-related-links-color: #7cf08f;
+    --wh-label-color: #6fc27b;
+    --wh-tile-bg: #0a120b;
+    --wh-tile-link-color: #7cf08f;
+    --wh-main-page-shortdesc-color: #8fd99a;
+    --wh-publication-toc-bg: #0a120b;
+    --wh-publication-toc-color: #8fd99a;
+    --wh-publication-toc-border-color: #16301b;
+    --wh-fig-border: #245c2e;
+    --wh-footer-bg: #020402;
+  }
+}
+
+:root {
+  --qd-font-family: ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace;
+
+  --qd-color-text: #b6f5bd;
+  --qd-color-text-muted: #8fd99a;
+  --qd-color-text-subtle: #6fc27b;
+  --qd-color-on-accent: #001a05;
+  --qd-color-on-dark: #b6f5bd;
+  --qd-color-divider-on-dark: rgba(124, 240, 143, 0.3);
+  --qd-color-danger-on-dark: #ffc94d;
+
+  --qd-color-surface: #0a120b;
+  --qd-color-surface-alt: #0f1a10;
+  --qd-color-surface-muted: #16301b;
+  --qd-color-border: #245c2e;
+  --qd-color-border-subtle: #16301b;
+  --qd-color-border-strong: #3f8f4c;
+  --qd-color-overlay: rgba(0, 0, 0, 0.75);
+  --qd-color-shadow: rgba(0, 0, 0, 0.6);
+
+  --qd-color-primary: #7cf08f;
+  --qd-color-primary-strong: #b6f5bd;
+  --qd-color-primary-tint: #0f2a14;
+  --qd-color-focus-ring: rgba(124, 240, 143, 0.4);
+  --qd-color-neutral: #6fc27b;
+  --qd-color-neutral-strong: #8fd99a;
+
+  --qd-color-success: #39d353;
+  --qd-color-success-strong: #8ff59c;
+  --qd-color-success-tint: #0c2410;
+  --qd-color-danger: #ffb000;
+  --qd-color-danger-strong: #ffc94d;
+  --qd-color-danger-tint: #2a1d00;
+  --qd-color-warning: #e0c060;
+  --qd-color-warning-strong: #f0d890;
+  --qd-color-warning-tint: #262010;
+
+  --sx-recess: #000;
+  --sx-surface: #0a120b;
+  --sx-surface-alt: #0f1a10;
+  --sx-line: #16301b;
+  --sx-border: #245c2e;
+  --sx-accent-dim: #1f4a27;
+  --sx-accent-hover: #4fd06a;
+  --sx-accent: #7cf08f;
+  --sx-accent-text: #7cf08f;
+  --sx-text: #b6f5bd;
+  --sx-muted: #8fd99a;
+  --sx-ok: #8ff59c;
+  --sx-mono: var(--qd-font-family);
+  --sx-heading-font: 'VT323', var(--qd-font-family);
+  --sx-label-font: 'VT323', var(--qd-font-family);
+  --sx-badge-font: 'VT323', var(--qd-font-family);
+  --sx-radius: 0px;
+}
+
+/* Static scanlines behind everything; text sits on solid panels or plain background */
+:root[data-wh-theme="dark"] body {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(124, 240, 143, 0.035) 0,
+    rgba(124, 240, 143, 0.035) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Headings: phosphor glow, the bitmap face at a size where it reads */
+:root[data-wh-theme="dark"] h1,
+:root[data-wh-theme="dark"] h1.title.topictitle1 {
+  font-size: 2.6em;
+  color: #7cf08f;
+  text-shadow: 0 0 6px rgba(124, 240, 143, 0.45);
+  letter-spacing: 0.02em;
+}
+:root[data-wh-theme="dark"] h1::after {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.85em;
+  margin-left: 0.15em;
+  vertical-align: -0.05em;
+  background: #7cf08f;
+  animation: sx-cursor 1s steps(1) infinite;
+}
+@keyframes sx-cursor {
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-wh-theme="dark"] h1::after { animation: none; }
+}
+:root[data-wh-theme="dark"] .wh_publication_title {
+  font-size: 1.6em;
+  color: #7cf08f;
+}
+
+/* Section titles read like a prompt */
+:root[data-wh-theme="dark"] .section > .sectiontitle {
+  font-size: 1.35em;
+  letter-spacing: 0.04em;
+}
+:root[data-wh-theme="dark"] .section > .sectiontitle::before {
+  content: '> ';
+}
+
+/* Labels and the question badge in VT323 need a larger size */
+:root .qd-quiz tbody > tr::before {
+  font-size: 1.2em;
+}
+:root .qd-analysis tbody > tr > td:first-child {
+  font-size: 1.1em;
+}

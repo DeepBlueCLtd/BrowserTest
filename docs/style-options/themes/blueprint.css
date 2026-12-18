@@ -1,0 +1,129 @@
+/*
+ * Option: "Blueprint". Original to BrowserTest.
+ *
+ * White line work on drafting blue, grid paper behind the cards, stencil
+ * headings and labels. Allerta Stencil (SIL OFL 1.1, fonts/AllertaStencil-OFL.txt)
+ * is used for headings and labels only. The grid is faint, so text never sits
+ * on a busy background: cards are solid.
+ *
+ * Load after page-base.css and question-cards.css, so its overrides win.
+ */
+
+@font-face {
+  font-family: 'Allerta Stencil';
+  src: url('../fonts/allerta-stencil.woff2') format('woff2');
+  font-display: swap;
+}
+
+@media screen {
+  :root[data-sx] {
+    color-scheme: dark;
+    --wh-primary-bg: #0f3d75;
+    --wh-primary-color: #ffffff;
+    --wh-secondary-bg: #0a2d58;
+    --wh-secondary-color: #ffffff;
+    --wh-subtle-color: #12457f;
+    --wh-top-menu-bg: #0c3566;
+    --wh-link-color: #ffe08a;
+    --wh-related-links-color: #ffe08a;
+    --wh-label-color: #cfe3ff;
+    --wh-tile-bg: #0c3566;
+    --wh-tile-link-color: #ffe08a;
+    --wh-main-page-shortdesc-color: #cfe3ff;
+    --wh-publication-toc-bg: #0c3566;
+    --wh-publication-toc-color: #cfe3ff;
+    --wh-publication-toc-border-color: #2a62a3;
+    --wh-fig-border: #8fb8e8;
+    --wh-footer-bg: #0a2d58;
+  }
+}
+
+:root {
+  --qd-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --qd-color-text: #ffffff;
+  --qd-color-text-muted: #cfe3ff;
+  --qd-color-text-subtle: #b4d0f5;
+  --qd-color-on-accent: #0a2d58;
+  --qd-color-on-dark: #ffffff;
+  --qd-color-divider-on-dark: rgba(255,255,255,0.35);
+  --qd-color-danger-on-dark: #ffc2b8;
+
+  --qd-color-surface: #0c3566;
+  --qd-color-surface-alt: #12457f;
+  --qd-color-surface-muted: #1a5594;
+  --qd-color-border: #8fb8e8;
+  --qd-color-border-subtle: #2a62a3;
+  --qd-color-border-strong: #cfe3ff;
+  --qd-color-overlay: rgba(5,20,40,0.75);
+  --qd-color-shadow: rgba(0,0,0,0.45);
+
+  --qd-color-primary: #ffffff;
+  --qd-color-primary-strong: #e3f0ff;
+  --qd-color-primary-tint: #174a86;
+  --qd-color-focus-ring: rgba(255,255,255,0.45);
+  --qd-color-neutral: #b4d0f5;
+  --qd-color-neutral-strong: #d6e7ff;
+
+  --qd-color-success: #8ff0a8;
+  --qd-color-success-strong: #b8f7c8;
+  --qd-color-success-tint: #0d3d40;
+  --qd-color-danger: #ffab9e;
+  --qd-color-danger-strong: #ffc8bf;
+  --qd-color-danger-tint: #4a2340;
+  --qd-color-warning: #ffd27a;
+  --qd-color-warning-strong: #ffe3a8;
+  --qd-color-warning-tint: #3d3a3a;
+
+  --sx-recess: #082a52;
+  --sx-surface: #0c3566;
+  --sx-surface-alt: #12457f;
+  --sx-line: #2a62a3;
+  --sx-border: #8fb8e8;
+  --sx-accent-dim: #2a62a3;
+  --sx-accent-hover: #ffffff;
+  --sx-accent: #ffffff;
+  --sx-accent-text: #ffffff;
+  --sx-text: #ffffff;
+  --sx-muted: #cfe3ff;
+  --sx-ok: #b8f7c8;
+  --sx-mono: ui-monospace, Menlo, Consolas, monospace;
+  --sx-heading-font: 'Allerta Stencil', sans-serif;
+  --sx-label-font: 'Allerta Stencil', sans-serif;
+  --sx-badge-font: 'Allerta Stencil', sans-serif;
+  --sx-radius: 0px;
+  --sx-header: #0a2d58;
+}
+
+/* Grid paper: a fine and a coarse grid, both faint */
+:root[data-sx] body {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+}
+
+:root[data-sx] h1,
+:root[data-sx] h1.title.topictitle1 {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 2px solid #ffffff;
+  display: inline-block;
+  padding-bottom: 0.1em;
+}
+:root[data-sx] .section {
+  border-top: 1px dashed #cfe3ff;
+}
+
+/* Cards drawn as line work */
+:root .qd-quiz tbody > tr {
+  border: 1px solid #cfe3ff;
+  outline: 1px solid rgba(207, 227, 255, 0.35);
+  outline-offset: 3px;
+}
+:root .qd-quiz tbody > tr::before {
+  border-color: #ffffff;
+  color: #ffffff;
+}

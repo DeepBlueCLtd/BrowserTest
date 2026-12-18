@@ -125,7 +125,7 @@ export const sharedStyles = css`
 
   button.outline-danger {
     background: transparent;
-    color: var(--qd-color-danger-tint, #ffcdd2);
+    color: var(--qd-color-danger-on-dark, #ffcdd2);
     border-color: var(--qd-color-danger, #e57373);
   }
 

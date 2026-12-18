@@ -63,6 +63,9 @@ export class QdInstructor extends LitElement {
   @state()
   private showPinReset = false;
 
+  /** The deferred show-answers announcement, cancelled if the element leaves the page. */
+  private showAnswersTimer: ReturnType<typeof setTimeout> | undefined;
+
   @state()
   private helpOpen = false;
 
@@ -86,7 +89,8 @@ export class QdInstructor extends LitElement {
       // If toggle was enabled and instructor is logged in, dispatch event to show answers
       if (this.showStudentAnswers && instructorActive) {
         // Dispatch after tables are enhanced (use setTimeout to defer)
-        setTimeout(() => {
+        this.showAnswersTimer = setTimeout(() => {
+          this.showAnswersTimer = undefined;
           this.dispatchEvent(
             new CustomEvent('qd:instructor-show-answers', {
               bubbles: true,
@@ -103,6 +107,8 @@ export class QdInstructor extends LitElement {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    clearTimeout(this.showAnswersTimer);
+    this.showAnswersTimer = undefined;
     document.removeEventListener('qd:login', this.handleLoginEvent);
     document.removeEventListener('qd:logout', this.handleLogoutEvent);
   }

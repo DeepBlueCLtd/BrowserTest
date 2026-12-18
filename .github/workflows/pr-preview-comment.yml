@@ -30,6 +30,7 @@ jobs:
             - 🌐 [DITA WebHelp Preview](https://${owner}.github.io/${repo}/previews/pr-${prNumber}/)
             - 🎞️ [Walkthrough slides](https://${owner}.github.io/${repo}/previews/pr-${prNumber}/walkthrough/)
             - 📖 [System documentation](https://${owner}.github.io/${repo}/previews/pr-${prNumber}/docs/)
+            - 🎨 [Style options](https://${owner}.github.io/${repo}/previews/pr-${prNumber}/style-options/options/about.html)
 
             **ℹ️ About PR Previews:**
             - Preview deploys automatically when you push commits to this PR
@@ -41,6 +42,7 @@ jobs:
             - 🏠 [DITA WebHelp (Home)](https://${owner}.github.io/${repo}/main/)
             - 🎞️ [Walkthrough slides](https://${owner}.github.io/${repo}/main/walkthrough/)
             - 📖 [System documentation](https://${owner}.github.io/${repo}/main/docs/)
+            - 🎨 [Style options](https://${owner}.github.io/${repo}/main/style-options/options/about.html)
 
             **🧪 Testing Locally:**
             \`\`\`bash

@@ -50,4 +50,16 @@ describe('theme tokens', () => {
     expect(missing).toEqual([]);
     expect(used.size).toBeGreaterThan(20);
   });
+
+  it('never draws text in a -tint token, which is a background', () => {
+    // A theme darkens the tints for a dark page; text drawn in one disappears.
+    const offenders = files.flatMap((file) =>
+      [
+        ...readFileSync(file, 'utf-8').matchAll(
+          /(?<![-\w])color:\s*var\((--qd-color-[a-z]+-tint)/g,
+        ),
+      ].map((m) => `${file.slice(root.length + 1)}: ${m[1] ?? ''}`),
+    );
+    expect(offenders).toEqual([]);
+  });
 });

@@ -118,7 +118,8 @@ All must pass with zero errors before a commit: `typecheck`, `lint`, `test:unit`
 - `dita-demo/` is the only published sample: a real Oxygen publish of `dita/dita/` with the
   scenario in `dita/dita/browsertest-quiz.xpr`, which writes straight into `dita-demo/`. No npm
   step after a publish; CI checks it. Do not add hand-built mock pages. Demo instructor
-  password: `pwd`.
+  password: `pwd`. The one derived copy is `style-options/`: the demo plus a theme switcher,
+  built in CI by `scripts/build-style-options.mjs` from `docs/style-options/` (trial looks).
 - GitHub Pages (`gh-pages` branch): `pages.yml` deploys `main/` (demo, walkthrough, docs);
   `pr-preview.yml` publishes `previews/pr-N/`, kept after the PR closes and listed at
   `previews/` (`scripts/preview-index.js`). Never wipe the branch. Both workflows share the

@@ -111,7 +111,8 @@ const safeHref = (url) => (typeof url === 'string' && url.startsWith('https://')
 /**
  * Links to the parts of a preview that are on disk. Storybook is removed when
  * the PR closes (it is ~6 MB of framework code, the same in every PR), so a
- * closed preview offers WebHelp and the walkthrough only.
+ * closed preview offers WebHelp and the walkthrough only. The style options (a
+ * second copy of the demo) are removed on close too.
  * @param {number} n
  */
 const links = (n) =>
@@ -119,6 +120,7 @@ const links = (n) =>
     ['', 'WebHelp'],
     ['storybook/', 'Storybook'],
     ['walkthrough/', 'Walkthrough'],
+    ['style-options/options/about.html', 'Style options'],
   ]
     .filter(([sub]) => existsSync(join(dir, `pr-${n}`, sub)))
     .map(([sub, label]) => `<a href="pr-${n}/${sub}">${label}</a>`)
