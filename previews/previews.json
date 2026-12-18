@@ -1,4 +1,26 @@
 {
+  "49": {
+    "number": 49,
+    "published": "2025-11-19T10:05:33Z",
+    "title": "Implement rewrite plan (2)",
+    "author": "IanMayo",
+    "branch": "claude/phase-2-1-quiz-table-enhancement-01DcFHf8zTygXT2RXiPTzVtK",
+    "sha": "9a20909ea97b3e9785f9a01bc54832d7e22a608e",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/49",
+    "state": "merged",
+    "updated": "2025-11-19T10:06:57Z"
+  },
+  "57": {
+    "number": 57,
+    "published": "2025-11-19T12:52:16Z",
+    "title": "E2e tests",
+    "author": "IanMayo",
+    "branch": "e2e-tests",
+    "sha": "87612905be61509c479cc9b0c50ca5f7aec52635",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/57",
+    "state": "merged",
+    "updated": "2025-11-19T12:52:49Z"
+  },
   "58": {
     "number": 58,
     "published": "2025-11-19T12:54:33Z",
@@ -10,6 +32,50 @@
     "state": "merged",
     "updated": "2025-11-19T12:54:33Z"
   },
+  "60": {
+    "number": 60,
+    "published": "2025-11-19T14:17:20Z",
+    "title": "Clear student data when logging out",
+    "author": "IanMayo",
+    "branch": "claude/fix-logout-data-clear-0145Pgm8SxBGXrU9ehypmULS",
+    "sha": "83469c4464cfd2e168e110152614f66753f29e5e",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/60",
+    "state": "closed",
+    "updated": "2025-11-19T14:32:06Z"
+  },
+  "61": {
+    "number": 61,
+    "published": "2025-11-19T14:15:01Z",
+    "title": "Initialize question count from quiz table on page load",
+    "author": "IanMayo",
+    "branch": "claude/fix-question-count-init-01HdiHU9nAJuu66z5M1QWAW3",
+    "sha": "ef665635a5b1dd4f2a32315d179896af78cf6960",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/61",
+    "state": "closed",
+    "updated": "2025-11-19T14:31:52Z"
+  },
+  "62": {
+    "number": 62,
+    "published": "2025-11-21T13:02:10Z",
+    "title": "001 instructor mode improvements",
+    "author": "IanMayo",
+    "branch": "001-instructor-mode-improvements",
+    "sha": "c0730b6b4ee06faa68bf15ad1df966b822d7a0c3",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/62",
+    "state": "merged",
+    "updated": "2025-11-21T13:03:40Z"
+  },
+  "69": {
+    "number": 69,
+    "published": "2025-11-21T13:35:45Z",
+    "title": "Enable login button feedback for invalid passwords",
+    "author": "IanMayo",
+    "branch": "claude/fix-login-button-feedback-01BTqTXzaWexLRBeEjkFByCD",
+    "sha": "5781374650fe3a1e2d782249de9a546ab46f7dcc",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/69",
+    "state": "merged",
+    "updated": "2025-11-21T13:36:20Z"
+  },
   "70": {
     "number": 70,
     "published": "2025-11-21T13:42:42Z",
@@ -20,6 +86,17 @@
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/70",
     "state": "merged",
     "updated": "2025-11-21T13:42:42Z"
+  },
+  "71": {
+    "number": 71,
+    "published": "2025-11-21T13:55:43Z",
+    "title": "Fix issue 67 in BrowserTest repository",
+    "author": "IanMayo",
+    "branch": "claude/fix-browsertest-issue-67-01HDVSAyTz2BZrnntpkqzrVX",
+    "sha": "f5ebc8fd547e5a8181baa3ac8455e0d4c2b90ae8",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/71",
+    "state": "merged",
+    "updated": "2025-11-21T13:56:44Z"
   },
   "72": {
     "number": 72,
@@ -43,6 +120,149 @@
     "state": "closed",
     "updated": "2026-09-05T20:08:22Z"
   },
+  "74": {
+    "number": 74,
+    "published": "2025-11-21T17:32:18Z",
+    "title": "Fix CI demo to main folder copy",
+    "author": "IanMayo",
+    "branch": "claude/fix-ci-demo-copy-01FoEdDF6RpPRcYZ8dGX2PRJ",
+    "sha": "9de62d15fca7415126c5dad93d5982bed6a0e3b6",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/74",
+    "state": "merged",
+    "updated": "2025-11-21T17:33:07Z"
+  },
+  "75": {
+    "number": 75,
+    "published": "2025-11-22T18:28:43Z",
+    "title": "Require student PIN",
+    "author": "IanMayo",
+    "branch": "004-student-pin-auth",
+    "sha": "eb479ab8b364992eaa7127475f811d988443249f",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/75",
+    "state": "merged",
+    "updated": "2025-11-22T18:29:39Z"
+  },
+  "76": {
+    "number": 76,
+    "published": "2025-11-24T13:28:31Z",
+    "title": "Delete some legacy documentation",
+    "author": "IanMayo",
+    "branch": "tidying",
+    "sha": "641433e8b49513502e111beed75a0db31cb9fc4e",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/76",
+    "state": "merged",
+    "updated": "2025-11-24T13:29:56Z"
+  },
+  "77": {
+    "number": 77,
+    "published": "2025-11-24T14:20:41Z",
+    "title": "feat: code reduction - remove unused components",
+    "author": "IanMayo",
+    "branch": "005-code-reduction",
+    "sha": "d35949d51b977e9871500aad964b536eeb1f127f",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/77",
+    "state": "merged",
+    "updated": "2025-11-24T14:49:58Z"
+  },
+  "79": {
+    "number": 79,
+    "published": "2025-11-25T13:43:45Z",
+    "title": "E2e fixes",
+    "author": "IanMayo",
+    "branch": "e2e-fixes",
+    "sha": "e45169d88eb1c5a4801f17e98b59d4d79ad1de25",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/79",
+    "state": "merged",
+    "updated": "2025-11-25T13:44:40Z"
+  },
+  "80": {
+    "number": 80,
+    "published": "2025-11-25T16:28:34Z",
+    "title": "006 identify test coverage gaps",
+    "author": "IanMayo",
+    "branch": "006-test-coverage-gaps",
+    "sha": "f588c36fe2537b953177dfef4d74aed95adea7ef",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/80",
+    "state": "merged",
+    "updated": "2025-11-25T16:43:44Z"
+  },
+  "81": {
+    "number": 81,
+    "published": "2025-11-26T14:02:14Z",
+    "title": "Code refactoring (lit components & unit testing)",
+    "author": "IanMayo",
+    "branch": "007-lit-component-refactor",
+    "sha": "199039548d06daab2ee37dae0f1272b4936dc68c",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/81",
+    "state": "merged",
+    "updated": "2025-11-26T14:03:15Z"
+  },
+  "83": {
+    "number": 83,
+    "published": "2025-11-27T15:05:30Z",
+    "title": "Feature/e2e gap coverage",
+    "author": "IanMayo",
+    "branch": "feature/e2e-gap-coverage",
+    "sha": "3600180fe376e4be7af35f4eb0acebfeca16a072",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/83",
+    "state": "merged",
+    "updated": "2025-11-27T15:09:04Z"
+  },
+  "84": {
+    "number": 84,
+    "published": "2025-11-27T17:23:36Z",
+    "title": "008 user guidance popups",
+    "author": "IanMayo",
+    "branch": "008-user-guidance-popups",
+    "sha": "0e26fbcff9764fb9d5f9a67f840f6f3500511a7d",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/84",
+    "state": "merged",
+    "updated": "2025-11-27T17:24:04Z"
+  },
+  "85": {
+    "number": 85,
+    "published": "2025-11-27T17:28:26Z",
+    "title": "Minor change   feedback page",
+    "author": "IanMayo",
+    "branch": "minor-change---feedback-page",
+    "sha": "1db347cac659b9a1731acf60c2eb7aaaaae3a0b3",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/85",
+    "state": "merged",
+    "updated": "2025-11-27T17:29:27Z"
+  },
+  "86": {
+    "number": 86,
+    "published": "2025-11-28T13:38:41Z",
+    "title": "009 encrypt stored data",
+    "author": "IanMayo",
+    "branch": "009-encrypt-stored-data",
+    "sha": "b3bab0979cce7ba0b132b66cc7ec44cd51522039",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/86",
+    "state": "merged",
+    "updated": "2025-11-28T13:44:11Z"
+  },
+  "87": {
+    "number": 87,
+    "published": "2025-11-28T17:06:02Z",
+    "title": "010 css answer hiding",
+    "author": "IanMayo",
+    "branch": "010-css-answer-hiding",
+    "sha": "d0afe8084e26756f5af898f2a1e212b64f236fa5",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/87",
+    "state": "merged",
+    "updated": "2025-11-28T17:09:27Z"
+  },
+  "89": {
+    "number": 89,
+    "published": "2025-11-29T10:09:00Z",
+    "title": "feat: add release automation workflow",
+    "author": "IanMayo",
+    "branch": "011-release-automation",
+    "sha": "ae6c56f80350f17741c8dbebf394d070f41bd30d",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/89",
+    "state": "merged",
+    "updated": "2025-11-29T15:29:23Z"
+  },
   "90": {
     "number": 90,
     "published": "2026-09-05T20:08:22Z",
@@ -53,6 +273,204 @@
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/90",
     "state": "closed",
     "updated": "2026-09-05T20:08:22Z"
+  },
+  "92": {
+    "number": 92,
+    "published": "2026-06-19T10:30:12Z",
+    "title": "Code review: refactoring hot-spots report and spec",
+    "author": "IanMayo",
+    "branch": "claude/speckit-code-review-8dd0zw",
+    "sha": "cef49420c51fe1984aa0e97314e976b75eb855fa",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/92",
+    "state": "merged",
+    "updated": "2026-06-19T10:35:43Z"
+  },
+  "93": {
+    "number": 93,
+    "published": "2026-06-19T10:58:13Z",
+    "title": "Refactor hot-spots (012): foundational dedup + quiz-overlay XSS fix + answer-reveal/instructor-auth consolidation",
+    "author": "IanMayo",
+    "branch": "claude/vibrant-galileo-ynb7mj",
+    "sha": "55f57c173dd81e62921b63d63e230656478142b7",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/93",
+    "state": "merged",
+    "updated": "2026-06-19T11:03:52Z"
+  },
+  "94": {
+    "number": 94,
+    "published": "2026-06-19T13:39:05Z",
+    "title": "Refactor architectural hot-spots for maintainability (012 — complete)",
+    "author": "IanMayo",
+    "branch": "claude/elegant-ramanujan-6olvw4",
+    "sha": "09a9152d1825ee962810fe4ddff4e96979d3db95",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/94",
+    "state": "merged",
+    "updated": "2026-06-19T13:42:50Z"
+  },
+  "95": {
+    "number": 95,
+    "published": "2026-09-05T07:31:23Z",
+    "title": "docs: project state consolidation report ahead of restart",
+    "author": "IanMayo",
+    "branch": "claude/dormant-project-consolidation-q5qpr9",
+    "sha": "328a2f5ecb2e9333e545166b17e17a48b0c07e83",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/95",
+    "state": "merged",
+    "updated": "2026-09-05T07:53:42Z"
+  },
+  "96": {
+    "number": 96,
+    "published": "2026-09-05T13:21:55Z",
+    "title": "Apply the consolidation backlog: security fixes, real CI gates, maintainer docs",
+    "author": "IanMayo",
+    "branch": "claude/dormant-project-consolidation-q5qpr9",
+    "sha": "fcc33aba00351dcd20d497bad4510196856e7696",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/96",
+    "state": "merged",
+    "updated": "2026-09-05T13:46:21Z"
+  },
+  "97": {
+    "number": 97,
+    "published": "2026-09-05T15:14:37Z",
+    "title": "Make the login form explain itself, and correct release claims in the audit",
+    "author": "IanMayo",
+    "branch": "claude/dormant-project-consolidation-q5qpr9",
+    "sha": "adbcb4de1b1be8f7c038f888d1276ce491361265",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/97",
+    "state": "merged",
+    "updated": "2026-09-05T15:16:33Z"
+  },
+  "98": {
+    "number": 98,
+    "published": "2026-09-05T17:48:59Z",
+    "title": "Login: offer \"Create\" for new accounts, confirm the PIN, widen the panel",
+    "author": "IanMayo",
+    "branch": "claude/dormant-project-consolidation-q5qpr9",
+    "sha": "2bf36bbac9bcfd2f9463f696bdd9b56f5389918a",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/98",
+    "state": "merged",
+    "updated": "2026-09-05T20:02:22Z"
+  },
+  "99": {
+    "number": 99,
+    "published": "2026-10-30T18:24:24Z",
+    "title": "docs: SRD 013 — classroom hardening and review remediation",
+    "author": "IanMayo",
+    "branch": "ccr-eb36b8e2-yhrk02",
+    "sha": "b7406318913637c7cc281d752dfab3d806ea2d51",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/99",
+    "state": "merged",
+    "updated": "2026-10-30T20:08:39Z"
+  },
+  "100": {
+    "number": 100,
+    "published": "2026-10-31T10:02:27Z",
+    "title": "SRD 013: classroom hardening, accessibility, answer encoding, analysis export, scoring",
+    "author": "IanMayo",
+    "branch": "ccr-eb36b8e2-yhrk02",
+    "sha": "63697b8efef1a6b763e023f722dd142621064b95",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/100",
+    "state": "merged",
+    "updated": "2026-10-31T17:30:32Z"
+  },
+  "101": {
+    "number": 101,
+    "published": "2026-10-31T17:48:38Z",
+    "title": "Annotated slide walkthrough on GitHub Pages, plus three fixes it found",
+    "author": "IanMayo",
+    "branch": "ccr-eb36b8e2-yhrk02",
+    "sha": "6daca52dae14a70fd04ef3ee466f12f47891c937",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/101",
+    "state": "merged",
+    "updated": "2026-10-31T19:33:58Z"
+  },
+  "102": {
+    "number": 102,
+    "published": "2026-11-01T10:19:19Z",
+    "title": "Regenerate dita-demo with encoded answers; turn off search autocomplete in the template",
+    "author": "IanMayo",
+    "branch": "ccr-eb36b8e2-yhrk02",
+    "sha": "dd6ea1057ec707e11888167bad382e8fd20ea516",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/102",
+    "state": "merged",
+    "updated": "2026-11-01T13:17:33Z"
+  },
+  "103": {
+    "number": 103,
+    "published": "2026-11-01T13:35:35Z",
+    "title": "docs: record feature ideas from the November 2026 brainstorm",
+    "author": "IanMayo",
+    "branch": "ccr-eb36b8e2-yhrk02",
+    "sha": "b7068063cf5a7d9e26b1000369a2e6b19a878b1a",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/103",
+    "state": "merged",
+    "updated": "2026-11-01T13:54:40Z"
+  },
+  "104": {
+    "number": 104,
+    "published": "2026-12-17T17:07:12Z",
+    "title": "Rebuild the publishing template on the Oxygen 2026 base",
+    "author": "IanMayo",
+    "branch": "claude/project-thread-l343bv",
+    "sha": "ab58a8130de1cef56320bb40221aa2e1fd9eb235",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/104",
+    "state": "merged",
+    "updated": "2026-12-17T17:10:22Z"
+  },
+  "105": {
+    "number": 105,
+    "published": "2026-12-17T16:53:46Z",
+    "title": "[minor] Upgrade GramFrame to v0.6.0",
+    "author": "IanMayo",
+    "branch": "claude/project-thread-ak6jja",
+    "sha": "1dd9750f80d3d0874144d305c78a23c3d42ea6af",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/105",
+    "state": "merged",
+    "updated": "2026-12-17T17:10:38Z"
+  },
+  "106": {
+    "number": 106,
+    "published": "2026-12-17T17:20:36Z",
+    "title": "Encode stored quiz answers so DevTools doesn't show them",
+    "author": "IanMayo",
+    "branch": "claude/project-thread-fcjyx9",
+    "sha": "6d489718770ec00e146deaa53d4ddc688db0d998",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/106",
+    "state": "merged",
+    "updated": "2026-12-17T17:31:09Z"
+  },
+  "107": {
+    "number": 107,
+    "published": "2026-12-17T17:33:33Z",
+    "title": "Tidy Oxygen project: relative template path, rename template, fix stale docs",
+    "author": "IanMayo",
+    "branch": "claude/project-thread-cnky53",
+    "sha": "82e113a2316840e17b69027038c1b3f578222b8a",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/107",
+    "state": "merged",
+    "updated": "2026-12-17T18:12:51Z"
+  },
+  "108": {
+    "number": 108,
+    "published": "2026-12-17T18:17:21Z",
+    "title": "Publish from Oxygen without npm: commit the quiz script, ship a whole project",
+    "author": "IanMayo",
+    "branch": "claude/project-thread-rpxaic",
+    "sha": "8c7def805da57120197481a5d4e1858449126e8b",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/108",
+    "state": "merged",
+    "updated": "2026-12-18T11:25:57Z"
+  },
+  "109": {
+    "number": 109,
+    "published": "2026-12-18T11:28:41Z",
+    "title": "Drop the empty students-store indexes (DB version 4)",
+    "author": "IanMayo",
+    "branch": "claude/project-thread-fcjyx9",
+    "sha": "a70f90a6cfc22aa34b2379c2760389e0ec1f623a",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/109",
+    "state": "merged",
+    "updated": "2026-12-18T11:31:37Z"
   },
   "110": {
     "number": 110,
