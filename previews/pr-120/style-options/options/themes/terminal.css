@@ -1,7 +1,7 @@
 /*
  * Option: "Terminal". A green-phosphor display, original to BrowserTest.
  *
- * Load after dark-base.css and question-cards.css, so its overrides win. Body text stays in a plain
+ * Load after page-base.css and question-cards.css, so its overrides win. Body text stays in a plain
  * monospace at normal size; VT323 (SIL OFL 1.1, fonts/VT323-OFL.txt) is used for
  * headings only, since a bitmap face is tiring at reading length. Glow is on
  * headings only, the scanlines are a static background, and the one animation

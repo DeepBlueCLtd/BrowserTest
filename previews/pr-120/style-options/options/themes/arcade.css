@@ -2,7 +2,7 @@
  * Option: "Arcade". A retro bitmap look, original to BrowserTest: no art,
  * palette or names taken from any real game.
  *
- * Load after dark-base.css and question-cards.css, so its overrides win. Press Start 2P (SIL OFL 1.1,
+ * Load after page-base.css and question-cards.css, so its overrides win. Press Start 2P (SIL OFL 1.1,
  * fonts/PressStart2P-OFL.txt) is used for headings, labels and badges only;
  * body text and the quiz panels stay in a plain sans-serif so questions read
  * easily. Pixel corners are stepped box-shadows; the star field is static.

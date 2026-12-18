@@ -1,5 +1,5 @@
 /*
- * Mock layout: "Question cards", on top of an option file and dark-base.css.
+ * Mock layout: "Question cards", on top of an option file and page-base.css.
  *
  * CSS only, so the enhancer markup is unchanged: each quiz row becomes a
  * numbered card (question left, answer right), and each analysis row a
