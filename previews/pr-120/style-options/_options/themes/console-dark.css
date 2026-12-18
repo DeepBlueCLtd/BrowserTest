@@ -1,0 +1,174 @@
+/*
+ * Mock theme: "Dark console".
+ *
+ * Oxygen's own dark theme (pinned by style-switcher.js, as pptx-legacy-transform
+ * does), with its --wh-* colours and BrowserTest's --qd-* tokens set to the
+ * GramFrame control-row palette, so the page, the quiz panels and the gram
+ * tool read as one instrument. Then a few overrides for the hard-coded
+ * colours in f13ldman.css. CSS only: no script rebuild.
+ *
+ * Contrast (WCAG AA, 4.5:1): body text #dcdce6 on #12131f is 13.9:1; muted
+ * #a9aabb on #171926 is 7.7:1; button text #0d0e18 on the lightest button
+ * colour (neutral #9a9db0) is 7.4:1; state text on its tint is over 7:1.
+ */
+
+/* ---------- Oxygen page chrome ---------- */
+@media screen {
+  :root[data-wh-theme="dark"] {
+    --wh-primary-bg: #12131f;
+    --wh-primary-color: #dcdce6;
+    --wh-secondary-bg: #0d0e18;
+    --wh-secondary-color: #f7f7fa;
+    --wh-subtle-color: #1f2233;
+    --wh-top-menu-bg: #171926;
+    --wh-link-color: #aca2e5;
+    --wh-related-links-color: #aca2e5;
+    --wh-label-color: #a9aabb;
+    --wh-tile-bg: #171926;
+    --wh-tile-link-color: #c9c2f0;
+    --wh-main-page-shortdesc-color: #a9aabb;
+    --wh-publication-toc-bg: #171926;
+    --wh-publication-toc-color: #a9aabb;
+    --wh-publication-toc-border-color: #2a2d3a;
+    --wh-fig-border: #3a3c4a;
+    --wh-footer-bg: #0d0e18;
+  }
+}
+
+/* ---------- BrowserTest panels (Shadow DOM, reached by --qd-*) ---------- */
+:root {
+  --qd-font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --qd-color-text: #dcdce6;
+  --qd-color-text-muted: #a9aabb;
+  --qd-color-text-subtle: #8c8ea3;
+  --qd-color-on-accent: #0d0e18;
+  --qd-color-on-dark: #f7f7fa;
+  --qd-color-divider-on-dark: rgba(247, 247, 250, 0.18);
+  --qd-color-danger-on-dark: #f5a8a8;
+
+  --qd-color-surface: #171926;
+  --qd-color-surface-alt: #1f2233;
+  --qd-color-surface-muted: #2a2d40;
+  --qd-color-border: #3a3c4a;
+  --qd-color-border-subtle: #2a2d3a;
+  --qd-color-border-strong: #5a5d70;
+  --qd-color-overlay: rgba(5, 6, 12, 0.72);
+  --qd-color-shadow: rgba(0, 0, 0, 0.5);
+
+  --qd-color-primary: #aca2e5;
+  --qd-color-primary-strong: #c9c2f0;
+  --qd-color-primary-tint: #2b2741;
+  --qd-color-focus-ring: rgba(172, 162, 229, 0.4);
+  --qd-color-neutral: #9a9db0;
+  --qd-color-neutral-strong: #b6b8c8;
+
+  --qd-color-success: #5cc98a;
+  --qd-color-success-strong: #8fe0b0;
+  --qd-color-success-tint: #14291d;
+  --qd-color-danger: #ef7b7b;
+  --qd-color-danger-strong: #f5a8a8;
+  --qd-color-danger-tint: #33181c;
+  --qd-color-warning: #f0b45a;
+  --qd-color-warning-strong: #f5c77e;
+  --qd-color-warning-tint: #33260f;
+}
+
+/* ---------- Page content ---------- */
+:root[data-wh-theme="dark"] body {
+  font-family: var(--qd-font-family);
+}
+
+/* Section rules: GramFrame accent instead of #448 */
+:root[data-wh-theme="dark"] .section {
+  border-top: 2px solid #433a71;
+  padding-top: 0.5em;
+}
+:root[data-wh-theme="dark"] .section > .sectiontitle {
+  color: #c9c2f0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85em;
+}
+
+/* Tables: hairlines, not black boxes */
+:root[data-wh-theme="dark"] table.simpletable,
+:root[data-wh-theme="dark"] table.table {
+  border-color: #3a3c4a !important;
+  background: #171926;
+  border-radius: 6px;
+}
+:root[data-wh-theme="dark"] .simpletable .stentry,
+:root[data-wh-theme="dark"] .table .entry {
+  border-color: #2a2d3a !important;
+  color: #dcdce6;
+}
+:root[data-wh-theme="dark"] .simpletable .sthead .stentry {
+  background: #1f2233;
+  color: #a9aabb;
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: left;
+}
+
+/* Analysis fields: a recessed input, not khaki */
+:root[data-wh-theme="dark"] td.interactive {
+  background-color: #0d0e18;
+  box-shadow: inset 0 0 0 1px #3a3c4a;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+:root[data-wh-theme="dark"] td.interactive:focus {
+  outline: 2px solid #aca2e5;
+  outline-offset: -2px;
+}
+
+/* Quiz answer controls */
+:root[data-wh-theme="dark"] .qd-quiz-interactive .qd-quiz-input {
+  background: #0d0e18;
+  color: #dcdce6;
+  border-color: #3a3c4a;
+}
+/* Numbers read like the gram tool's readouts */
+:root[data-wh-theme="dark"] .qd-quiz-interactive input.qd-quiz-input {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+:root[data-wh-theme="dark"] .qd-quiz-interactive .qd-quiz-input:focus {
+  outline: 2px solid #aca2e5;
+  outline-offset: 1px;
+}
+
+/* Home page tiles */
+:root[data-wh-theme="dark"] .wh_tile {
+  background-color: #171926;
+  border: 1px solid #2a2d3a;
+  border-radius: 8px;
+}
+:root[data-wh-theme="dark"] .wh_tile:hover {
+  border-color: #7768c4;
+}
+
+/* Header: one dark bar, flush with the gram tool */
+:root[data-wh-theme="dark"] header.wh_header,
+:root[data-wh-theme="dark"] .wh_header {
+  background-color: #0d0e18;
+  border-bottom: 1px solid #2a2d3a;
+}
+
+/* Related links panel */
+:root[data-wh-theme="dark"] .related-links {
+  background: transparent;
+}
+
+/* f13ldman.css paints the floating related-links panel #EFEFFA */
+:root[data-wh-theme="dark"] .wh_related_links,
+:root[data-wh-theme="dark"] .rh_notes,
+:root[data-wh-theme="dark"] .relinfo,
+:root[data-wh-theme="dark"] .relref {
+  background-color: #171926;
+  border-left: 1px solid #2a2d3a;
+}
+:root[data-wh-theme="dark"] .wh_related_links .relinfo strong,
+:root[data-wh-theme="dark"] .related-links .linklist .relinfotitle {
+  color: #a9aabb;
+}
