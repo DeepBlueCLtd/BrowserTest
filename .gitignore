@@ -148,3 +148,6 @@ test-results/
 dita/template/resources/sonar-quiz.iife.js.map
 dita-demo/oxygen-webhelp/template/resources/sonar-quiz.iife.js
 dita-demo/oxygen-webhelp/template/resources/sonar-quiz.iife.js.map
+
+# Per-machine Claude Code settings (shared rules live in .claude/settings.json)
+.claude/settings.local.json

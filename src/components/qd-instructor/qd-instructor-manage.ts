@@ -147,7 +147,7 @@ export class QdInstructorManage extends LitElement {
     }
 
     try {
-      // Clear persisted data (IndexedDB: students, backups, audit log) ...
+      // Clear persisted data (IndexedDB: students, audit log) ...
       await getStorageService().clearAll();
       // ... then the session cache (sessionStorage qd/* keys)
       clearQuizData();

@@ -27,7 +27,7 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 | `src/enhancers/` | Table upgrades (`quiz-table.ts`, `analysis-table.ts`), persistence tails, instructor overlays, `home-badges.ts` | `quiz-table-columns.ts` is where answers are stripped from the DOM |
 | `src/components/` | 22 Lit elements, all `qd-*` | `qd-instructor/` holds the instructor toolbar and its sub-panels |
 | `src/services/` | Parsers, state calculation, scores, session, `storage-service.ts` | `auth/` = instructor password + student PIN + rate limiter |
-| `src/services/storage/` | IndexedDB adapter, connection/schema (`DB_VERSION = 4`), codec, obfuscation, migrations | Key format `qd/{release}/u{serviceId}` |
+| `src/services/storage/` | IndexedDB adapter, connection/schema (`DB_VERSION = 5`), codec, obfuscation, migrations | Key format `qd/{release}/u{serviceId}` |
 | `src/config/` | Hidden-span config reader, feature flags, help text | `dom-config-reader.ts` is the config contract |
 | `src/types/contracts.ts` | Frozen types, event names, storage keys | Do not change without a schema bump |
 | `tests/unit`, `tests/integration`, `tests/e2e` | Vitest, Vitest (separate config), Playwright | E2E drives `dita-demo/` pages over `file://` |
@@ -84,7 +84,8 @@ Storybook started with `ENCRYPT_STORAGE=true` and `npm run test:e2e:encrypted`. 
 - **`window.SonarQuiz` has no `init()`.** Use `bootstrap(config)`; it is a guarded no-op after the first call. `cleanup()` tears down.
 - **Answers are removed from the DOM at load**, not just hidden. Instructor reveal restores them from in-memory metadata. If a parser change moves the Detail column, fix `quiz-table-columns.ts` in the same change.
 - **Obfuscation is not encryption.** The key is the release string, which is visible on the page. Say "obfuscation" in any user-facing text.
-- **Erase All Data** clears IndexedDB (three stores) and all `qd/*` and `qd:*` session keys. It asks for the typed phrase *and* the instructor password (SRD 013 SEC-03). It does not prompt to export first.
+- **Erase All Data** clears IndexedDB (both stores) and all `qd/*` and `qd:*` session keys. It asks for the typed phrase *and* the instructor password (SRD 013 SEC-03). It does not prompt to save a backup first.
+- **Backups are files, not a store.** Save backup writes the release's decoded records, PIN verifiers included, to a JSON file (`src/services/backup-file.ts`, format `browsertest-backup` version 1). Restore checks the format and release, asks for the instructor password, and writes a record only if the file's `updated` is newer than the browser's (`planRestore`), via `StorageService.restoreStudentRecord`, which keeps the record's own time. Change the file layout only with a version bump.
 - **Instructor mode is verified on every page load.** `qd/instructor` holds the password the instructor typed, and `restoreInstructorSession()` re-checks it against `#qd-instructor-hash` during bootstrap. Writing `'true'` there by hand no longer works. Tests use `tests/helpers/instructor.ts`.
 - **Two instructor unlock paths** (login-modal and toolbar) share one verifier. Both read `#qd-instructor-hash`, which may be the 12-hex short form or the full 64-hex digest.
 - **Sessions expire after 10 minutes idle** (shared machine). Expiry sets `qd:session-expired`, fires a `qd:session-expired` event, and the login form explains what happened.
@@ -100,7 +101,7 @@ Storybook started with `ENCRYPT_STORAGE=true` and `npm run test:e2e:encrypted`. 
 Tracked in `docs/PROJECT_STATE.md` §8. At the time of writing the open items are: **no visual
 regression testing** (Chromatic was dropped in September 2026; CI proves stories compile but
 nothing compares rendered output — Playwright screenshot assertions would be the replacement);
-no runtime validation banner for authoring errors; no `qd:storage-error` event; no cross-tab sync; `backups` store never written; no formal WCAG audit (an automated axe-core check of the demo pages runs in E2E since SRD 013, `tests/e2e/accessibility.spec.ts`); ESM bundle
+no runtime validation banner for authoring errors; no `qd:storage-error` event; no cross-tab sync; backups depend on the instructor saving the file (the unused `backups` store was dropped in DB v5); no formal WCAG audit (an automated axe-core check of the demo pages runs in E2E since SRD 013, `tests/e2e/accessibility.spec.ts`); ESM bundle
 unbudgeted.
 
 ## 7. Adding a feature

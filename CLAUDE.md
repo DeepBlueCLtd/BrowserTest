@@ -27,7 +27,7 @@ User Input → DOM Handler → Service Layer → Storage Adapter
 **Storage Strategy**:
 - **IndexedDB**: Primary persistence with composite keys `qd/{release}/u{serviceId}`
   - Database name: `BrowserTest` (defined in `src/services/storage/indexeddb.ts`)
-  - Object stores: `students`, `backups`, `auditLog` (DB version 4, see `src/services/storage/idb-connection.ts`; `students` has no indexes, reads scan it)
+  - Object stores: `students`, `auditLog` (DB version 5, see `src/services/storage/idb-connection.ts`; `students` has no indexes, reads scan it)
 - **sessionStorage**: Active session + R/A/G cache (expires after 10 min idle; SRD 013)
 - **No network**: All data remains local, no telemetry/CDN/remote config
 
@@ -76,7 +76,8 @@ Consolidated control center with:
   - For analysis tables: Shows student entries in comparison format
 - **Button**: "View All Scores" → Opens `<qd-scores-modal>`
 - **Button**: "Export to CSV" → Downloads detailed answer data
-- **Button**: "Erase All Data" → Clears IndexedDB (students, backups, audit log) and all `qd/*` sessionStorage keys (typed confirmation required)
+- **Buttons**: "Save backup" / "Restore backup" → Saves the release's student records to a JSON file on disk, and loads one back (`src/services/backup-file.ts`). Restore asks for the instructor password and only writes records newer in the file than in the browser. This is the only copy that survives clearing browser data
+- **Button**: "Erase All Data" → Clears IndexedDB (students, audit log) and all `qd/*` sessionStorage keys (typed confirmation required)
 - **Button**: "Logout"
 
 #### **Scores Modal** (`<qd-scores-modal>`)
@@ -103,6 +104,18 @@ Modal overlay (Esc to close) showing:
 - R/A/G badges injected into navigation links (class `quizPageBtn`)
 - Real-time updates from session cache
 - Listen to `qd:answer-saved` events for immediate refresh
+
+## Status Updates
+
+Send a ping at key milestones (or at least every 30 minutes) without asking:
+
+```bash
+scripts/notify.sh "short status message"
+```
+
+It is allowed in `.claude/settings.json`, so it runs without a prompt in local and
+single-repo cloud sessions. Send brief status lines only: the topic is public, so no code,
+file contents, secrets, answer keys or personal data. Don't call `curl` to ntfy directly.
 
 ## Development Commands
 
