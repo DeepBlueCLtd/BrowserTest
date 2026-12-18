@@ -1,0 +1,13 @@
+<!--
+    Deliberately empty. Full-text search is removed (SRD 013 ANS-01): its
+    result snippets showed quiz answers.
+
+    browsertest-quiz.opt sets both webhelp.fragment.custom.search.engine.script
+    and webhelp.fragment.custom.search.engine.results to this file. Oxygen only
+    treats the custom search engine as enabled when both are set, and then it:
+      - drops the app/search/ scripts (including app/search/index/keywords.js)
+        from every page's libraries, and
+      - skips building app/search/index/ altogether.
+    Without this, Oxygen 2026 references keywords.js on every page.
+-->
+<div xmlns="http://www.w3.org/1999/xhtml" class="qd-no-search"></div>
