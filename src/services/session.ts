@@ -70,7 +70,7 @@ export class SessionService {
 
       return session;
     } catch (err) {
-      error('Failed to parse session data', err as Error);
+      error('Failed to parse session data', err);
       return null;
     }
   }

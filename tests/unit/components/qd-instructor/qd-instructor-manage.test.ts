@@ -49,11 +49,11 @@ describe('qd-instructor-manage', () => {
     resetInstructorForTest();
     container.remove();
     // Clean up modal from document.body
-    document.querySelector('.qd-manage-modal-container')?.remove();
   });
 
   // Helper to get modal container from document.body
-  const getModalContainer = () => document.querySelector('.qd-manage-modal-container');
+  // The dialog's content is the light DOM of the open qd-modal in this shadow root
+  const getModalContainer = () => element.shadowRoot?.querySelector('qd-modal[open]') ?? null;
 
   describe('rendering', () => {
     it('should render clear data button', () => {
@@ -280,11 +280,11 @@ describe('qd-instructor-manage', () => {
   });
 
   describe('accessibility', () => {
-    it('should have modal overlay role', async () => {
+    it('renders the erase dialog content', async () => {
       element['showConfirmDialog'] = true;
       await element.updateComplete;
 
-      const modal = getModalContainer()?.querySelector('.qd-manage-modal-overlay');
+      const modal = getModalContainer()?.querySelector('.qd-erase-dialog');
       expect(modal).toBeTruthy();
     });
 

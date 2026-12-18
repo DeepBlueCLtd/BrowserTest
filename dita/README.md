@@ -40,8 +40,7 @@ publication that keeps them.
 ### The committed quiz script
 
 `template/resources/sonar-quiz.iife.js` is **committed**, so a clone publishes from Oxygen with
-no npm step, and the zip is just the tracked files. It is the obfuscated-storage build
-(SRD 013 SEC-08). Its source map is not committed.
+no npm step, and the zip is just the tracked files. Its source map is not committed.
 
 After changing anything under `src/`, rebuild and commit it in the same pull request:
 
@@ -52,12 +51,20 @@ git add dita/template/resources/sonar-quiz.iife.js
 
 CI's `npm run check:template-script` builds it afresh and fails when the committed bytes differ,
 and `package:template` runs the same check, so neither a merge nor a zip can carry a stale script.
-`npm run build:dita:plain` writes a plain-storage script over it; do not commit that one (the
-check will fail if you do).
 
 The build is reproducible: the info tooltip shows the version and a **build id**, the first eight
-hex digits of a SHA-256 over `src/`, the build config, `package-lock.json` (version and locked dependencies) and the storage flag
-(`vite.config.ts`), rather than a build date, which would make every rebuild differ.
+hex digits of a SHA-256 over the finished bundle (`vite.config.ts`), rather than a build date,
+which would make every rebuild differ. A change that leaves the bundle's bytes alone, such as a
+test-only dependency update, leaves the id and the committed script alone too.
+
+### Theme tokens
+
+The script draws its panels in Shadow DOM, where page CSS cannot reach, and takes every colour
+and its font from a `--qd-*` custom property with the built-in value as fallback
+(`var(--qd-color-danger, #d32f2f)`). Custom properties do cross into Shadow DOM, so
+`template/browsertest-theme.css`, loaded last by `browsertest-quiz.opt`, restyles them with no
+rebuild. Add a property there whenever a component gains one: `tests/unit/styles/theme-tokens.test.ts`
+fails on a bare colour in `src/` and on a property the theme file does not list.
 
 ### How the template protects answers (SRD 013 WP3)
 
@@ -95,9 +102,3 @@ project file are public defaults.
 Publish in Oxygen (above) and commit `dita-demo/`. No npm step: CI's E2E tests, the PR
 previews and the Pages deploy use it as committed. Oxygen does not empty the folder first, so
 when a topic is renamed or removed, delete its old page; the stale-page check in CI names it.
-
-Without Oxygen, `npm run protect-dita-demo` applies the template's protection to the existing
-`dita-demo/` output instead: it encodes answers and tolerances with the default key, adds the
-`#qd-answer-key` and `#qd-question-total` spans, removes search and its index, and turns off
-search autocomplete. It follows the template's rules (`scripts/protect-demo-output.js`), but it
-is a stand-in: a real Oxygen publish is still the check that the template works.

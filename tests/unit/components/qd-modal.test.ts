@@ -21,9 +21,6 @@ describe('qd-modal', () => {
 
   afterEach(() => {
     container.remove();
-    // Clean up any modal containers and qd-modal elements rendered to body
-    document.querySelectorAll('.qd-modal-container').forEach((el) => el.remove());
-    document.querySelectorAll('body > qd-modal').forEach((el) => el.remove());
   });
 
   async function createModal(
@@ -38,11 +35,15 @@ describe('qd-modal', () => {
   }
 
   /**
-   * Helper to get modal elements from shadow DOM
-   * When open, element is moved to body but shadow DOM structure is preserved
+   * The native dialog. A click whose target is the dialog itself, not its
+   * content, is a click on the backdrop.
    */
+  function getDialog(): HTMLDialogElement | null {
+    return element?.shadowRoot?.querySelector('dialog') ?? null;
+  }
+
   function getModalBackdrop(): HTMLElement | null {
-    return element?.shadowRoot?.querySelector('.backdrop') ?? null;
+    return getDialog();
   }
 
   function getModalContent(): HTMLElement | null {
@@ -60,9 +61,7 @@ describe('qd-modal', () => {
       expect(el.open).toBe(false);
       // Element does not have open attribute
       expect(el.hasAttribute('open')).toBe(false);
-      // Backdrop element exists in shadow DOM
-      const backdrop = getModalBackdrop();
-      expect(backdrop).toBeTruthy();
+      expect(getDialog()?.open).toBe(false);
     });
 
     it('shows modal when open=true', async () => {
@@ -71,10 +70,9 @@ describe('qd-modal', () => {
       expect(el.open).toBe(true);
       // Element has open attribute
       expect(el.hasAttribute('open')).toBe(true);
-      // Modal is visible
-      expect(getModalBackdrop()).toBeTruthy();
-      // Element should be in body
-      expect(el.parentElement).toBe(document.body);
+      // The native dialog is shown modally; the top layer needs no move to body
+      expect(getDialog()?.open).toBe(true);
+      expect(el.parentElement).toBe(container);
     });
 
     it('hides modal when open changes to false', async () => {
@@ -85,7 +83,7 @@ describe('qd-modal', () => {
 
       // Element no longer has open attribute
       expect(el.hasAttribute('open')).toBe(false);
-      // Element restored to original parent
+      expect(getDialog()?.open).toBe(false);
       expect(el.parentElement).toBe(container);
     });
 
@@ -143,6 +141,50 @@ describe('qd-modal', () => {
     });
   });
 
+  describe('native dialog events', () => {
+    it('stops the browser closing on Escape when closable=false', async () => {
+      await createModal({ open: true, closable: false });
+
+      const event = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+      document.dispatchEvent(event);
+
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('routes a cancel request through closable', async () => {
+      const el = await createModal({ open: true, closable: false });
+
+      const cancel = new Event('cancel', { cancelable: true });
+      getDialog()?.dispatchEvent(cancel);
+      await el.updateComplete;
+
+      expect(cancel.defaultPrevented).toBe(true);
+      expect(el.open).toBe(true);
+    });
+
+    it('closes on a cancel request when closable', async () => {
+      const el = await createModal({ open: true });
+
+      getDialog()?.dispatchEvent(new Event('cancel', { cancelable: true }));
+      await el.updateComplete;
+
+      expect(el.open).toBe(false);
+    });
+
+    it('follows the dialog when something else closes it', async () => {
+      const el = await createModal({ open: true });
+
+      getDialog()?.close();
+      await el.updateComplete;
+
+      expect(el.open).toBe(false);
+    });
+  });
+
   describe('backdrop click handling', () => {
     it('closes on backdrop click when closable=true (default)', async () => {
       const el = await createModal({ open: true });
@@ -197,7 +239,6 @@ describe('qd-modal', () => {
       el.innerHTML = '<button class="first">First</button><button class="last">Last</button>';
       await el.updateComplete;
 
-      // Content is rendered to body
       const modalContent = getModalContent();
       expect(modalContent).toBeTruthy();
     });
@@ -303,11 +344,10 @@ describe('qd-modal', () => {
   });
 
   describe('accessibility', () => {
-    it('has role="dialog"', async () => {
+    it('is a native dialog element', async () => {
       const el = await createModal({ open: true });
 
-      // Dialog role is on content element in shadow DOM
-      const dialog = el.shadowRoot?.querySelector('[role="dialog"]');
+      const dialog = el.shadowRoot?.querySelector('dialog');
       expect(dialog).toBeTruthy();
     });
 

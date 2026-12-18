@@ -35,14 +35,11 @@ export class QdHelpTrigger extends LitElement {
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      background: #0066cc;
-      color: white;
+      background: var(--qd-color-primary, #0066cc);
+      color: var(--qd-color-on-accent, white);
       font-size: 12px;
       font-weight: bold;
-      font-family:
-        system-ui,
-        -apple-system,
-        sans-serif;
+      font-family: var(--qd-font-family, system-ui, -apple-system, sans-serif);
       cursor: pointer;
       border: none;
       padding: 0;
@@ -50,16 +47,16 @@ export class QdHelpTrigger extends LitElement {
     }
 
     .help-icon:hover {
-      background: #0052a3;
+      background: var(--qd-color-primary-strong, #0052a3);
     }
 
     .help-icon:focus {
-      outline: 2px solid #0066cc;
+      outline: 2px solid var(--qd-color-primary, #0066cc);
       outline-offset: 2px;
     }
 
     .help-icon:active {
-      background: #004080;
+      background: var(--qd-color-primary-strong, #004080);
     }
   `;
 

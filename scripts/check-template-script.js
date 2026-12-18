@@ -4,9 +4,9 @@
  *
  * dita/template/resources/sonar-quiz.iife.js is committed so that a checkout,
  * and the author zip, publish from Oxygen with no npm step. This check keeps
- * it honest: it builds the storage-obfuscated bundle (the one build:dita
- * copies in) into a temporary folder and compares the bytes. The build is
- * reproducible because the tooltip's build id is a source fingerprint, not a
+ * it honest: it builds the bundle (the one build:dita copies in) into a
+ * temporary folder and compares the bytes. The build is
+ * reproducible because the tooltip's build id is a hash of the bundle, not a
  * date (vite.config.ts).
  *
  * Fix a failure with `npm run build:dita` and commit the script.
@@ -26,7 +26,6 @@ const out = mkdtempSync(join(tmpdir(), 'qd-template-script-'));
 try {
   const build = spawnSync('npx', ['vite', 'build', '--outDir', out, '--emptyOutDir'], {
     cwd: root,
-    env: { ...process.env, ENCRYPT_STORAGE: 'true' },
     stdio: ['ignore', 'ignore', 'inherit'],
     shell: process.platform === 'win32',
   });

@@ -11,10 +11,9 @@ what nothing tests. Checked against `.github/workflows/` and `tests/` on 18 Dece
 |---|---|---|
 | Type check, lint, format | The code compiles under strict TypeScript and meets the style rules | `npm run typecheck`, `npm run lint`, `npm run format:check` |
 | Unit and integration tests, with coverage thresholds | Behaviour of each module, including every security control below. Coverage may not fall below the recorded level | `npm run test:coverage:unit`, `npm run test:coverage:integration` |
-| Untested-file ratchet | The number of source files with no test may not grow | `npm run test:gaps` |
 | Bundle size | The script stays under 100 KB gzip, which catches a dependency bundled by accident | `npm run size-check` |
 | Committed template script | The script authors publish with is byte-for-byte what the reviewed source builds | `npm run check:template-script` |
-| End-to-end tests, plain and obfuscated storage | Student and instructor journeys in a real browser against the demo publication, opened from `file://` | `npm run test:e2e`, `npm run test:e2e:encrypted` |
+| End-to-end tests | Student and instructor journeys in a real browser against the demo publication, opened from `file://` | `npm run test:e2e` |
 | Accessibility | No critical or serious WCAG 2.1 A/AA findings from axe-core on the quiz, numeric, analysis and index pages | Part of the end-to-end run |
 | Documentation | Every link in this package resolves, and every page is reachable | `npm run docs:check` |
 
@@ -57,11 +56,10 @@ what nothing tests. Checked against `.github/workflows/` and `tests/` on 18 Dece
 
 ### PINs
 
-- `tests/unit/services/auth/pin-service.test.ts` covers PBKDF2 derivation, legacy verification
-  and the upgrade on login.
+- `tests/unit/services/auth/pin-service.test.ts` covers PBKDF2 derivation and verification;
+  `tests/unit/services/auth/pin-record.test.ts` covers setting and resetting a PIN.
 - `tests/unit/services/auth/rate-limiter.test.ts` covers lockout.
-- `tests/e2e/workflows/pin-authentication.spec.ts` covers the journeys. Four of its cases run only
-  in the obfuscated-storage E2E job.
+- `tests/e2e/workflows/pin-authentication.spec.ts` covers the journeys.
 
 ### Sessions and erase
 
@@ -70,10 +68,8 @@ what nothing tests. Checked against `.github/workflows/` and `tests/` on 18 Dece
 
 ### Stored data
 
-- `tests/unit/services/storage/obfuscation.test.ts`,
-  `tests/unit/services/storage/obfuscation-migration.test.ts` and
-  `tests/integration/storage/encrypted-storage.test.ts` cover obfuscation and migration.
-- `tests/e2e/encrypted-storage.spec.ts` runs only in the obfuscated-storage E2E job.
+- `tests/unit/services/storage/stored-answer-encoding.test.ts` covers the `qs1:` answer encoding.
+- `tests/integration/concurrent-saves.test.ts` covers saves in flight together: none is lost.
 
 ### Output escaping
 

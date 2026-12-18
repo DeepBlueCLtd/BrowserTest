@@ -19,28 +19,28 @@ import './qd-modal.js';
 /** Inline styles for the slotted dialog body (see the note on `styles`). */
 const CONTENT_STYLES = {
   content: 'padding: 8px 0;',
-  message: 'font-size: 14px; color: #333; line-height: 1.5; margin-bottom: 16px;',
-  label: 'display: block; font-size: 13px; color: #333; margin: 0 0 4px;',
+  message:
+    'font-size: 14px; color: var(--qd-color-text, #333); line-height: 1.5; margin-bottom: 16px;',
+  label: 'display: block; font-size: 13px; color: var(--qd-color-text, #333); margin: 0 0 4px;',
   input:
-    'width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; margin-bottom: 16px;',
+    'width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--qd-color-border, #ccc); border-radius: 4px; font-size: 14px; margin-bottom: 16px;',
   row: 'display: flex; gap: 8px; justify-content: flex-end;',
   button:
     'padding: 8px 16px; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer;',
-  cancel: 'background: #e0e0e0; color: #333;',
-  confirm: 'background: #0066cc; color: white;',
-  destructive: 'background: #d32f2f; color: white;',
-  disabled: 'background: #ccc; color: white; cursor: not-allowed;',
+  cancel: 'background: var(--qd-color-surface-muted, #e0e0e0); color: var(--qd-color-text, #333);',
+  confirm: 'background: var(--qd-color-primary, #0066cc); color: var(--qd-color-on-accent, white);',
+  destructive:
+    'background: var(--qd-color-danger, #d32f2f); color: var(--qd-color-on-accent, white);',
+  disabled:
+    'background: var(--qd-color-surface-muted, #ccc); color: var(--qd-color-on-accent, white); cursor: not-allowed;',
 } as const;
 
 @customElement('qd-confirm-dialog')
 export class QdConfirmDialog extends LitElement {
   /*
-   * The dialog body is slotted into <qd-modal>, which moves itself to
-   * document.body when it opens. Slotted light DOM then leaves this
-   * component's shadow root, so shadow-scoped styles stop applying and the
-   * dialog rendered with browser-default buttons (SRD 013 UX-01). The body is
-   * therefore styled inline (see CONTENT_STYLES), which survives the move and
-   * adds no global CSS.
+   * The dialog body is styled inline (see CONTENT_STYLES). That dates from
+   * when <qd-modal> moved itself to document.body (SRD 013 UX-01); it now
+   * stays in this shadow root, so shadow-scoped styles would work too.
    */
   static override styles = css`
     :host {
@@ -173,45 +173,51 @@ export class QdConfirmDialog extends LitElement {
         <div class="confirm-content" style=${CONTENT_STYLES.content}>
           <div class="message" style=${CONTENT_STYLES.message}>${unsafeHTML(this.message)}</div>
 
-          ${this.requirePassword
-            ? html`<label
-                  class="password-label"
-                  for="qd-confirm-password"
-                  style=${CONTENT_STYLES.label}
-                  >Instructor password</label
-                >
-                <input
-                  id="qd-confirm-password"
-                  class="password-input"
-                  type="password"
-                  autocomplete="current-password"
-                  .value=${this.password}
-                  @input=${this.handlePasswordInput}
-                  @keydown=${(e: KeyboardEvent) => e.key === 'Enter' && this.handleConfirm()}
-                  style=${CONTENT_STYLES.input}
-                />`
-            : nothing}
+          ${
+            this.requirePassword
+              ? html`<label
+                    class="password-label"
+                    for="qd-confirm-password"
+                    style=${CONTENT_STYLES.label}
+                    >Instructor password</label
+                  >
+                  <input
+                    id="qd-confirm-password"
+                    class="password-input"
+                    type="password"
+                    autocomplete="current-password"
+                    .value=${this.password}
+                    @input=${this.handlePasswordInput}
+                    @keydown=${(e: KeyboardEvent) => e.key === 'Enter' && this.handleConfirm()}
+                    style=${CONTENT_STYLES.input}
+                  />`
+              : nothing
+          }
 
           <div class="button-row" style=${CONTENT_STYLES.row}>
-            ${this.cancelText
-              ? html`<button
-                  type="button"
-                  class="cancel-btn"
-                  style=${CONTENT_STYLES.button + CONTENT_STYLES.cancel}
-                  @click=${this.handleCancel}
-                >
-                  ${this.cancelText}
-                </button>`
-              : nothing}
+            ${
+              this.cancelText
+                ? html`<button
+                    type="button"
+                    class="cancel-btn"
+                    style=${CONTENT_STYLES.button + CONTENT_STYLES.cancel}
+                    @click=${this.handleCancel}
+                  >
+                    ${this.cancelText}
+                  </button>`
+                : nothing
+            }
             <button
               type="button"
               class="confirm-btn ${this.destructive ? 'destructive' : ''}"
-              style=${CONTENT_STYLES.button +
-              (this.confirmBlocked
-                ? CONTENT_STYLES.disabled
-                : this.destructive
-                  ? CONTENT_STYLES.destructive
-                  : CONTENT_STYLES.confirm)}
+              style=${
+                CONTENT_STYLES.button +
+                (this.confirmBlocked
+                  ? CONTENT_STYLES.disabled
+                  : this.destructive
+                    ? CONTENT_STYLES.destructive
+                    : CONTENT_STYLES.confirm)
+              }
               ?disabled=${this.confirmBlocked}
               @click=${this.handleConfirm}
             >

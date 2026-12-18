@@ -72,16 +72,16 @@ test.describe('Shared machine (SRD 013)', () => {
       .locator('button')
       .filter({ hasText: /erase.*data/i })
       .click();
-    await page.locator('.qd-manage-modal-overlay input[type="text"]').fill('DELETE ALL DATA');
-    await page.locator('.qd-manage-modal-overlay input[type="password"]').fill('wrong');
+    await page.locator('.qd-erase-dialog input[type="text"]').fill('DELETE ALL DATA');
+    await page.locator('.qd-erase-dialog input[type="password"]').fill('wrong');
     await page
-      .locator('.qd-manage-modal-overlay button')
+      .locator('.qd-erase-dialog button')
       .filter({ hasText: /delete/i })
       .click();
 
-    await expect(page.locator('.qd-manage-modal-overlay [role="alert"]')).toHaveText(
+    await expect(page.locator('.qd-erase-dialog [role="alert"]')).toHaveText(
       'Incorrect instructor password',
     );
-    await expect(page.locator('.qd-manage-modal-overlay')).toBeVisible();
+    await expect(page.locator('.qd-erase-dialog')).toBeVisible();
   });
 });

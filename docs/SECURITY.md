@@ -36,7 +36,7 @@ emits into every page (`dita/template/xslt/inc/customHeader.xsl`, lines 22–40)
 | ---------------------- | ---------------------------------- | --------------------------------------------------------------------------------- |
 | `#qd-instructor-hash`  | Instructor password hash           | The only credential in the system; visible in page source                         |
 | `#qd-db-name`          | IndexedDB database name (required) | Namespaces all stored data                                                        |
-| `#qd-title-selector`   | Selector for the publication title | The title is the Release ID, which keys storage _and_ derives the obfuscation key |
+| `#qd-title-selector`   | Selector for the publication title | The title is the Release ID, which keys storage |
 | `#qd-status-container` | Where to mount the UI              | none                                                                              |
 
 ## 3. Instructor password
@@ -97,10 +97,9 @@ Spec: `specs/004-student-pin-auth/spec.md`. Code: `src/services/auth/auth-servic
   20 minutes rather than milliseconds, and the salt prevents one table covering every student.
   **This raises the effort; it does not make a 4-digit PIN secret** from someone holding the
   database.
-- Records written before SRD 013 hold an unsalted SHA-256 digest. They still verify
-  (`verifyStoredPin`), and the first successful login replaces the digest with a salted one and
-  stamps the record schema 3 (SEC-07). `needsMigration()` compares with `PIN_SCHEMA_VERSION`
-  (2), so the schema bump never sends PIN-bearing records back through PIN setup.
+- `verifyStoredPin` accepts only that salted form. The unsalted SHA-256 verifiers of earlier
+  builds, and their upgrade on login (SEC-07), were removed in December 2026: the system was
+  not in use before SRD 013, so no such record exists.
 - Verification uses a constant-time XOR compare over the two hex strings
   (`pin-service.ts` `constantTimeCompare`).
 - Lockout (`rate-limiter.ts`): `MAX_ATTEMPTS: 3`, then `LOCKOUT_MS: 30 * 1000` (30 s). Attempt
@@ -110,10 +109,10 @@ Spec: `specs/004-student-pin-auth/spec.md`. Code: `src/services/auth/auth-servic
   record and sets the PIN (`auth-service.ts`, "New student" branch). Anyone who knows a service
   ID before its owner logs in owns that record.
 - Instructor PIN reset (`src/services/pin-reset-service.ts`, `resetPin` in
-  `src/services/storage/migration.ts`) sets `pinHash: ''` and appends a `PinResetEvent` to the
-  `auditLog` object store. The next login for that ID, by whoever presents it, sets a new PIN
-  (`!hasPinSet(existingStudent)` branch). Records from schema versions before PINs behave the
-  same way on first login after upgrade.
+  `src/services/auth/pin-record.ts`) sets `pinHash: ''`. No record of the reset is kept (an
+  `auditLog` store that nothing read was dropped in DB version 6). The next login for that ID, by whoever presents it, sets a new PIN
+  (`!hasPinSet(existingStudent)` branch). The reset is applied to the stored record in one
+  transaction, so answers the student saved after the instructor's list loaded are kept.
 
 ## 5. Quiz answer hiding
 
@@ -159,50 +158,30 @@ What this does **not** do: the key is in every page, so a student who reads the 
 XSL can decode answers by hand, and a debugger on `parseQuizTable` sees them decoded. The
 encoding stops a student reading answers at a glance in view-source or a text editor.
 
-## 6. Stored-data obfuscation
+## 6. Stored data
 
-Spec: `specs/009-encrypt-stored-data/spec.md`. Code: `src/services/storage/obfuscation.ts`,
-`src/services/storage/idb-codec.ts`, `src/config/feature-flags.ts`,
-`src/services/storage/obfuscation-migration.ts`.
+Code: `src/services/storage/idb-codec.ts`, `src/services/storage/stored-answer-encoding.ts`.
 
-**This is obfuscation, not encryption.** The names `ENCRYPT_STORAGE`, `build:encrypted`, and
-`isEncryptionEnabled()` are misleading and should be read as "obfuscate".
+Records are stored as JSON objects in one format in every build. Until December 2026 a build
+flag (`ENCRYPT_STORAGE`, SRD 013 SEC-08) also XOR-ed the whole record with a key derived from
+the publication title, with a migration dialog to switch formats. It was removed (PR #119):
+the key was on every page, so it stopped nobody who opened DevTools with intent, while it
+doubled the builds and tests and made the shipped build differ from the tested one. Only the
+answers are encoded, below.
 
-- Scheme (`encode`): `JSON.stringify` → UTF-8 bytes → XOR with a repeating key → base64 →
-  prefix `OBF:`. `decode` reverses it and throws on bad base64/UTF-8/JSON.
-- Key (`deriveKey`): the Release ID (the publication title text from the page) with each
-  character replaced by its decimal char code, concatenated. The key is therefore derived from
-  **public text on every page** and from nothing else. Anyone with the page and the bundle can
-  decode every record in one line of JavaScript.
-- Switch: `ENCRYPT_STORAGE` is a **build-time** constant injected by Vite
-  (`vite.config.ts` `define: { __ENCRYPT_STORAGE__ }` from the `ENCRYPT_STORAGE=true` env var;
-  `npm run build:encrypted`). The source default is `false`, but since SRD 013 (SEC-08) the
-  builds that ship are obfuscated: `npm run build:dita` (the bundle copied into the Oxygen
-  template) and the `release.yml` asset. `npm run build:dita:plain` is for development and the
-  plain-storage E2E job. It cannot be changed per deployment without rebuilding.
-- Scope: only values in the `students` object store go through `encodeForStore` /
-  `decodeStoredValue`. `auditLog` entries (service ID, timestamps) are always stored plain.
-  sessionStorage (session, R/A/G cache including per-page answers,
-  instructor flag) is never obfuscated.
-- Format mismatch is fatal by design (FR-009): reading a plain record with the flag on, or
-  vice versa, throws `StorageFormatError`; the login flow surfaces this as `needs-migration`
-  and offers `qd-migration-dialog`, which runs `migrateObfuscation` in place.
-
-What it buys: a student opening DevTools → Application → IndexedDB sees `OBF:...` strings
-instead of names and answers. What it does not buy: confidentiality against anyone who reads
-this page.
+What a student opening DevTools → Application → IndexedDB sees: names, service IDs, scores,
+each answer's right/wrong flag and timestamps, and each answer as `qs1:…`.
 
 ### 6a. Stored answers
 
-Code: `src/services/storage/stored-answer-encoding.ts`, `src/services/storage/plain-record-sweep.ts`.
+Code: `src/services/storage/stored-answer-encoding.ts`.
 
-Whole-record obfuscation is a build flag, and builds without it (the v0.2.0 release, PR
-previews, a bare `npm run build`) stored every answer beside its `success` flag in plain text, so
-a trainee could read other trainees' correct answers in DevTools. So, in every build:
+A plain answer beside its `success` flag would let a trainee read other trainees' correct
+answers in DevTools. So:
 
 - Each quiz `answer` is stored as `qs1:` plus a letter substitution of its characters, the scheme
   the publish uses for the answer key. `encodeForStore` encodes, and every read path
-  (`decodeStoredValue`, the instructor scan, the plain `getStudentsByRelease`) decodes, so the
+  (`decodeStoredValue`, `getStudentsByRelease`) decodes, so the
   instructor views and the CSV export see the answers as given. Values outside the answer
   alphabet (`0-9 - + .`) cannot be correct answers and are stored as typed.
 - The key is fixed in the bundle, not `#qd-answer-key`: the page key can change on a republish,
@@ -212,7 +191,7 @@ a trainee could read other trainees' correct answers in DevTools. So, in every b
   plain) and are encoded the next time that student saves. They are not converted in bulk: the
   system was not yet in use on the target network when this was added.
 
-Still readable in plain builds, by design: names, service IDs, scores, and each answer's
+Still readable, by design: names, service IDs, scores, and each answer's
 `success`, `attempts` and timestamps. They show who got a question right, not the answer.
 
 The sessionStorage cache `qd/state` holds the logged-in student's own answers and right/wrong
@@ -224,8 +203,8 @@ is per tab and removed on logout and on the 10-minute timeout. It was left reada
 ## 7. Data isolation, sessions, erase
 
 - **Keys**: `qd/{release}/u{serviceId}` (`getStorageKey` in
-  `src/services/storage/adapter-utils.ts`). Stores: `students`, `auditLog`
-  (`src/services/storage/idb-connection.ts`, `DB_VERSION = 5`). The database name comes from
+  `src/services/storage/adapter-utils.ts`). One store, `students`
+  (`src/services/storage/idb-connection.ts`, `DB_VERSION = 6`). The database name comes from
   `#qd-db-name` and is required. Isolation between releases is by key prefix inside one
   database, not by browser origin; any script that can open the database sees all releases.
 - **Session**: `SESSION_TIMEOUT_MS = 10 * 60 * 1000` (`src/types/contracts.ts`; 30 minutes
@@ -243,7 +222,7 @@ is per tab and removed on logout and on the 10-minute timeout. It was left reada
   `qd/` or `qd:` — the latter covers PIN lockout entries (`qd:pin-attempts:*`), which were
   previously left behind. It does not delete the database itself or touch other open tabs.
 - **Backup file**: `src/components/qd-instructor/qd-instructor-backup.ts`. Save backup writes
-  the release's student records to a JSON file, **unobfuscated and with PIN verifiers**, so a
+  the release's student records to a JSON file, **as stored and with PIN verifiers**, so a
   restore lets students log in again. A 4-digit PIN verifier can be brute-forced offline, so the
   file is as sensitive as the database: keep it where the class data is kept. Restore requires
   the instructor password (SEC-03), rejects a file for another release or with a damaged
@@ -290,8 +269,7 @@ IndexedDB database, so the lookup discloses nothing that was otherwise protected
 - No network, no server, no accounts: nothing here authenticates a person, only a tab.
 - No real cryptography at rest: SHA-256 is used for the instructor hash and PBKDF2 for PIN
   verifiers; there is no encryption and no key management.
-- No integrity protection: IndexedDB and sessionStorage values can be edited freely; the only
-  check is that obfuscated JSON still parses.
+- No integrity protection: IndexedDB and sessionStorage values can be edited freely.
 - No cross-tab messaging, no BroadcastChannel, no `.env` files, no build-time secrets. The
   instructor hash is deliberately in the published HTML so authors can change it per
   publication without a rebuild (Constitution VII).
@@ -305,35 +283,28 @@ IndexedDB database, so the lookup discloses nothing that was otherwise protected
    brute-forcible offline; treat the password as a speed bump, not a secret. A publication can
    configure the full 64-hex hash instead.
 3. Student PINs are 4 digits. PBKDF2 with a per-student salt slows an offline guess to minutes
-   per student, but cannot prevent it. Legacy unsalted hashes remain until each student next
-   logs in. Lockout state is per tab and resets on reload of sessionStorage.
+   per student, but cannot prevent it. Lockout state is per tab and resets on reload of sessionStorage.
 4. Service IDs are self-asserted; the first person to log in with an ID owns it, including
    after an instructor reset.
 5. Answers in the published HTML are encoded with a key that is also in the page (§5). This
    stops reading at a glance, not a student who decodes by hand. Output published before the
    October 2026 template still holds plain answers and a search index until it is rebuilt.
-6. Storage "encryption" is XOR with a key derived from the visible page title (§6). It is on in
-   shipped builds since SRD 013 but off in plain development builds. Audit-log entries are never
-   obfuscated.
+6. Stored records are readable in DevTools apart from the answers (§6), which are encoded with
+   a key in the script.
 7. `qd-confirm-dialog` still renders its message with `unsafeHTML`; the two known callers now
    escape their inputs, but the component itself is unsafe by default for future callers.
-8. `ENCRYPT_STORAGE` is fixed at build time; a deployment cannot switch it without a rebuild
-   and a migration of existing data.
 
 ## 11. Tests that cover this page
 
 `tests/unit/instructor-auth.test.ts`, `tests/unit/services/auth/instructor-session.test.ts`,
 `tests/unit/components/qd-pin-reset-dialog.test.ts`,
 `tests/unit/components/qd-instructor/qd-instructor-manage.test.ts`,
-`tests/unit/services/auth/pin-service.test.ts`, `tests/unit/services/storage/migration.test.ts`,
+`tests/unit/services/auth/pin-service.test.ts`, `tests/unit/services/auth/pin-record.test.ts`,
 `tests/unit/services/auth/rate-limiter.test.ts`, `tests/unit/auth-service.test.ts`,
-`tests/unit/services/storage/obfuscation.test.ts`,
-`tests/unit/services/storage/obfuscation-migration.test.ts`,
-`tests/integration/storage/encrypted-storage.test.ts`,
+`tests/integration/concurrent-saves.test.ts`,
 `tests/integration/instructor-answer-reveal.test.ts`, `tests/unit/enhancers/` (quiz table
-column hiding), and the E2E flows `tests/e2e/workflows/pin-authentication.spec.ts` (four cases
-skipped unless `ENCRYPT_STORAGE=true`) and `tests/e2e/encrypted-storage.spec.ts` (all skipped
-unless `ENCRYPT_STORAGE=true`). `tests/unit/utils/security.test.ts` tests the unreachable path
+column hiding), and the E2E flow `tests/e2e/workflows/pin-authentication.spec.ts`.
+`tests/unit/utils/security.test.ts` tests the unreachable path
 in §3.
 
 ---

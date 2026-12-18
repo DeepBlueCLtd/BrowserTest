@@ -38,8 +38,8 @@ export class QdBuildInfo extends LitElement {
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background: #6c757d;
-      color: white;
+      background: var(--qd-color-neutral, #6c757d);
+      color: var(--qd-color-on-accent, white);
       font-size: 10px;
       font-weight: bold;
       font-style: italic;
@@ -49,7 +49,7 @@ export class QdBuildInfo extends LitElement {
     }
 
     .info-icon:hover {
-      background: #5a6268;
+      background: var(--qd-color-neutral-strong, #5a6268);
     }
 
     .tooltip {
@@ -59,14 +59,11 @@ export class QdBuildInfo extends LitElement {
       transform: translateY(-50%);
       margin-right: 8px;
       padding: 8px 12px;
-      background: #333;
-      color: white;
+      background: var(--qd-color-text, #333);
+      color: var(--qd-color-on-accent, white);
       font-size: 11px;
       font-style: normal;
-      font-family:
-        system-ui,
-        -apple-system,
-        sans-serif;
+      font-family: var(--qd-font-family, system-ui, -apple-system, sans-serif);
       border-radius: 4px;
       white-space: nowrap;
       opacity: 0;
@@ -85,7 +82,7 @@ export class QdBuildInfo extends LitElement {
       left: 100%;
       transform: translateY(-50%);
       border: 5px solid transparent;
-      border-left-color: #333;
+      border-left-color: var(--qd-color-text, #333);
     }
 
     .info-icon:hover + .tooltip,

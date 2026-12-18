@@ -85,7 +85,7 @@ export async function showStudentAnswersForTable(
 
     info(`Displayed student answers for ${students.length} students on page ${pageId}`);
   } catch (err) {
-    logError('Failed to load student answers', err as Error);
+    logError('Failed to load student answers', err);
   }
 }
 

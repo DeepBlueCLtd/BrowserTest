@@ -25,6 +25,10 @@ Sources: owner answers recorded in
 | Stored quiz answers are encoded (`qs1:`) in every build, with a key fixed in the bundle. Whole-record obfuscation is not made the default. | A trainee could read others' correct answers in plain builds. The page key can change on a republish, and decoding with the wrong key gives wrong digits without an error. Names and right/wrong flags stay readable on purpose. | PR #106, [security controls §6a](../../SECURITY.md#6a-stored-answers) |
 | The sessionStorage cache `qd/state` stays readable. | It holds only the logged-in student's own answers and results, which the page already shows them. | [Security controls §6a](../../SECURITY.md#6a-stored-answers) |
 | No conversion of old stored records. | The system is not yet in use on the target network, so no real data exists in the old format. | PR #106 |
+| One storage format in every build: records as JSON, answers encoded (`qs1:`). The whole-record obfuscation build flag, its migration dialog, the v1 PIN migration and the unsalted PIN upgrade are removed. | The obfuscation key was on every page, so it stopped no one with DevTools open, while it doubled the builds and E2E runs and made the shipped build differ from the tested one. No record in the older forms exists. Names and scores were already meant to be readable. | PR #119, [security controls §6](../../SECURITY.md#6-stored-data) |
+| Every change to a stored record is one read-modify-write transaction. | Separate load and save steps let two saves in flight overwrite each other, losing a student's answer. | PR #119 |
+| The PIN-reset audit log is dropped (DB version 6). | Nothing ever read it, and Erase All Data cleared it with everything else, so it recorded nothing anyone could use. | PR #119 |
+| Storybook is removed. End-to-end tests run against the published demo over `file://`, with the browser's default security. | Only one spec used it, as a web server. Testing the real publish under real browser settings is the closer check. | PR #119 |
 
 ## October 2026 (SRD 013, classroom hardening)
 
@@ -36,7 +40,7 @@ Sources: owner answers recorded in
 | Answers are encoded at publish time (`qd1:`), with the key in the page. | Plain answers were readable in view-source and in a text editor. This is obfuscation, not secrecy, and the docs say so. | SRD 013 WP3 |
 | The idle timeout is 10 minutes, not 30. | The next student at a shared machine must not inherit a session. | SRD 013 SEC-09 |
 | Export CSV does not ask for the password again. Erase All Data and Reset PIN do. | Export is routine and harmless to the data. The two destructive actions are not. | SRD 013 Q3, SEC-03, SEC-04 |
-| Release builds obfuscate stored records. | A student opening DevTools should not see names and answers at a glance. | SRD 013 SEC-08 |
+| Release builds obfuscate stored records. Reversed December 2026: see above. | A student opening DevTools should not see names and answers at a glance. | SRD 013 SEC-08 |
 | Authors cannot run commands, so nothing in the publish path may need one. | Authors only have Oxygen. | SRD 013 §10 |
 
 ## September 2026 (consolidation)
@@ -44,14 +48,14 @@ Sources: owner answers recorded in
 | Decision | Why | Where |
 |---|---|---|
 | Visual regression testing (Chromatic) is dropped. | It had been silently broken since the June 2026 refactor, with its failures masked in CI. CI still proves the stories compile. Playwright screenshot checks are the suggested replacement, not yet built. | [Audit §6](../../PROJECT_STATE.md) |
-| Stored-data protection is called obfuscation everywhere a person reads it. | The key is derived from the publication title, which is on every page. Calling it encryption misleads reviewers. | [Security controls §6](../../SECURITY.md#6-stored-data-obfuscation) |
+| Stored-data protection is called obfuscation everywhere a person reads it. | The key is derived from the publication title, which is on every page. Calling it encryption misleads reviewers. | [Security controls §6](../../SECURITY.md#6-stored-data) |
 | Login reveals whether a service ID already has an account. | A first-time user faced a Login button that could never work. Anyone at the keyboard can read the database anyway. | [Security controls, account enumeration](../../SECURITY.md#account-enumeration) |
 
 ## November 2025 (original design)
 
 | Decision | Why | Where |
 |---|---|---|
-| Offline-first: everything runs from `file://` with no network. | The target network is air-gapped. | Constitution I in [`CLAUDE.md`](../../../CLAUDE.md) |
+| Offline-first: everything runs from `file://` with no network. | The target network is air-gapped. | Constitution I in [`.specify/memory/constitution.md`](../../../.specify/memory/constitution.md) |
 | Progressive enhancement of unmodified DITA output. | Authors keep their normal workflow, and pages still read without JavaScript. | Constitution II |
 | Lit 3 web components in Shadow DOM. | Small runtime, and no style leaks into or out of the WebHelp page. | [Architecture flows](../../../ARCHITECTURE_FLOWS.md#why-shadow-dom-for-components) |
 | IndexedDB for records, sessionStorage for the session and cache. | Both work from `file://` with no setup. sessionStorage ends with the tab. | [Technical design §7](../../../Technical_Design.md#7-data-and-session-model) |

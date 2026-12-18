@@ -37,16 +37,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build bundle (compile check only, ignore test failures)
-        run: npm run build && npm run copy-to-dita
-        continue-on-error: false
-
-      - name: Copy bundle to DITA demo
-        run: npm run copy-to-dita
-
-      - name: Build Storybook static site
-        run: npm run build-storybook
-        continue-on-error: true
+      - name: Build bundle into the DITA demo (compile check only, ignore test failures)
+        run: npm run build:dita
 
       - name: Prepare PR preview directory
         run: |
@@ -68,15 +60,6 @@ jobs:
           node scripts/build-docs.mjs _site/pr-${PR_NUMBER}
           node scripts/check-docs.mjs _site/pr-${PR_NUMBER}
           echo "✅ Documentation built at _site/pr-${PR_NUMBER}/docs/"
-
-          # Copy Storybook build to PR directory
-          if [ -d "storybook-static" ]; then
-            mkdir -p _site/pr-${PR_NUMBER}/storybook
-            cp -r storybook-static/* _site/pr-${PR_NUMBER}/storybook/
-            echo "✅ Storybook copied to _site/pr-${PR_NUMBER}/storybook/"
-          else
-            echo "⚠️ Warning: storybook-static not found, skipping Storybook deployment"
-          fi
 
       - name: Checkout gh-pages branch (or create if missing)
         uses: actions/checkout@v4
@@ -170,8 +153,8 @@ jobs:
             exit 0
           fi
 
-          # Keep the demo and walkthrough; Storybook (~6 MB of framework
-          # code, the same in every PR) is only kept while the PR is open
+          # Previews published before Storybook was removed (December 2026)
+          # carry a ~6 MB storybook/ folder; drop it when their PR closes
           rm -rf "previews/pr-${PR_NUMBER}/storybook" "pr-${PR_NUMBER}/storybook"
 
           node ../scripts/preview-index.js .

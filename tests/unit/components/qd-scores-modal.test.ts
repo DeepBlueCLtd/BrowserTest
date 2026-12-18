@@ -7,6 +7,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { QdScoresModal } from '../../../src/components/qd-scores-modal';
 import type { StudentRecord } from '../../../src/types/contracts';
+import { findOpenModal } from '../../helpers/open-modal.js';
 
 // Import component (will fail until implemented)
 import '../../../src/components/qd-scores-modal.js';
@@ -22,9 +23,6 @@ describe('qd-scores-modal', () => {
 
   afterEach(() => {
     container.remove();
-    // Clean up any modal containers and qd-modal elements rendered to body
-    document.querySelectorAll('.qd-modal-container').forEach((el) => el.remove());
-    document.querySelectorAll('body > qd-modal').forEach((el) => el.remove());
   });
 
   function createStudent(overrides: Partial<StudentRecord> = {}): StudentRecord {
@@ -56,17 +54,17 @@ describe('qd-scores-modal', () => {
     if (options.open) {
       element.open = true;
       await element.updateComplete;
-      // Wait for nested qd-modal to move to body
+      // Wait for the nested qd-modal to open
       await new Promise((r) => requestAnimationFrame(r));
     }
     return element;
   }
 
   /**
-   * Helper to find the active qd-modal (moved to body when open)
+   * Helper to find the active qd-modal (rendered in the component's shadow root)
    */
   function findActiveModal() {
-    return document.querySelector('qd-modal[open]');
+    return findOpenModal();
   }
 
   /**
@@ -102,9 +100,8 @@ describe('qd-scores-modal', () => {
     it('shows when open=true', async () => {
       const el = await createModal({ open: true });
       expect(el.open).toBe(true);
-      // qd-modal is moved to body when open
       const modal = findActiveModal();
-      expect(modal?.parentElement).toBe(document.body);
+      expect(modal).toBeTruthy();
     });
 
     it('closes on Escape key', async () => {
@@ -121,9 +118,9 @@ describe('qd-scores-modal', () => {
       const closeHandler = vi.fn();
       el.addEventListener('close', closeHandler);
 
-      // Backdrop is in qd-modal's shadow DOM (modal is in body when open)
+      // Backdrop is in qd-modal's shadow DOM
       const modal = findActiveModal();
-      const backdrop = modal?.shadowRoot?.querySelector('.backdrop') as HTMLElement;
+      const backdrop = modal?.shadowRoot?.querySelector('dialog') as HTMLElement;
       backdrop?.click();
       await el.updateComplete;
 
@@ -365,9 +362,9 @@ describe('qd-scores-modal', () => {
   describe('accessibility', () => {
     it('has dialog role', async () => {
       await createModal({ open: true });
-      // Dialog role is in qd-modal's shadow DOM (modal is in body when open)
+      // Dialog role is in qd-modal's shadow DOM
       const modal = findActiveModal();
-      const dialog = modal?.shadowRoot?.querySelector('[role="dialog"]');
+      const dialog = modal?.shadowRoot?.querySelector('dialog');
       expect(dialog).toBeTruthy();
     });
 
@@ -385,7 +382,7 @@ describe('qd-scores-modal', () => {
 
 describe('qd-scores-modal analysis summary (SRD 013 ANA-05)', () => {
   afterEach(() => {
-    document.querySelectorAll('qd-scores-modal, body > qd-modal').forEach((el) => el.remove());
+    document.querySelectorAll('qd-scores-modal').forEach((el) => el.remove());
   });
 
   it('shows how many analysis cells a student has filled on each page', async () => {
@@ -413,14 +410,14 @@ describe('qd-scores-modal analysis summary (SRD 013 ANA-05)', () => {
     el.open = true;
     await el.updateComplete;
     await new Promise((r) => requestAnimationFrame(r));
-    const text = document.body.textContent ?? '';
+    const text = findOpenModal()?.textContent ?? '';
     expect(text).toContain('Analysis: 2 of 6 cells');
   });
 });
 
 describe('qd-scores-modal unanswered questions', () => {
   afterEach(() => {
-    document.querySelectorAll('qd-scores-modal, body > qd-modal').forEach((el) => el.remove());
+    document.querySelectorAll('qd-scores-modal').forEach((el) => el.remove());
   });
 
   it('shows no badge for questions skipped before a later one was answered', async () => {
@@ -453,7 +450,7 @@ describe('qd-scores-modal unanswered questions', () => {
     el.open = true;
     await el.updateComplete;
     await new Promise((r) => requestAnimationFrame(r));
-    const badges = Array.from(document.querySelectorAll('qd-modal[open] .answer-badge')).map((b) =>
+    const badges = Array.from(findOpenModal()?.querySelectorAll('.answer-badge') ?? []).map((b) =>
       b.textContent?.replace(/\s+/g, ' ').trim(),
     );
     expect(badges).toEqual(['Q3: 1500']);

@@ -123,7 +123,7 @@ export class StorageService {
       await this.adapter.init();
       info(`Storage service initialized (IndexedDB "${this.dbName}" ready)`);
     } catch (err) {
-      logError('Failed to initialize storage service', err as Error);
+      logError('Failed to initialize storage service', err);
       throw err;
     }
   }
@@ -158,26 +158,35 @@ export class StorageService {
   }
 
   /**
-   * Save student record to IndexedDB
+   * Apply a change to the session's student record and save it, as one
+   * read-modify-write transaction. Creates the record if the student has none.
    *
-   * @param record - Student record to save
+   * Use this for every change to a stored record: loading, changing and saving
+   * in separate steps lets two saves in flight (two quick answers, an analysis
+   * autosave beside a quiz answer, or two tabs) overwrite each other.
+   *
+   * @param session - Current session data
+   * @param mutate - Synchronous change to the current record
+   * @returns The record as saved
    */
-  async saveStudentRecord(record: StudentRecord): Promise<void> {
-    try {
-      // Update timestamp
-      record.updated = new Date().toISOString();
-
-      // Recalculate totals from pages using calculation helper
-      const totals = recalculateTotalsFromPages(record.pages);
-      record.attempted = totals.attempted;
-      record.correct = totals.correct;
-
-      await this.adapter.saveStudent(record);
-      info(`Saved student record for ${record.serviceId} to IndexedDB`);
-    } catch (err) {
-      logError('Failed to save student record', err as Error);
-      throw err;
-    }
+  async updateStudentRecord(
+    session: SessionData,
+    mutate: (record: StudentRecord) => StudentRecord,
+  ): Promise<StudentRecord> {
+    const saved = await this.adapter.updateStudent(
+      session.release,
+      session.serviceId,
+      (current) => {
+        const record = mutate(current ?? createEmptyStudentRecord(session));
+        record.updated = new Date().toISOString();
+        const totals = recalculateTotalsFromPages(record.pages);
+        record.attempted = totals.attempted;
+        record.correct = totals.correct;
+        return record;
+      },
+    );
+    info(`Saved student record for ${session.serviceId} to IndexedDB`);
+    return saved;
   }
 
   /**
@@ -192,7 +201,7 @@ export class StorageService {
       await this.adapter.saveStudent(record);
       info(`Restored student record for ${record.serviceId} from a backup`);
     } catch (err) {
-      logError('Failed to restore student record', err as Error);
+      logError('Failed to restore student record', err);
       throw err;
     }
   }
@@ -341,7 +350,7 @@ export class StorageService {
     try {
       return await this.adapter.getStudentsByRelease(release);
     } catch (err) {
-      logError('Failed to get students by release', err as Error);
+      logError('Failed to get students by release', err);
       throw err;
     }
   }
@@ -356,9 +365,8 @@ export class StorageService {
    */
   async refreshCacheOnLogin(session: SessionData): Promise<void> {
     try {
-      const record = await this.loadStudentRecord(session);
-      // Save (creates if new, updates if exists) then cache.
-      await this.saveStudentRecord(record);
+      // Creates the record if new; an update with no change otherwise
+      const record = await this.updateStudentRecord(session, (current) => current);
       setJSON(STORAGE_KEYS.CACHE, this.buildCache(record));
       info(`Cache built from IndexedDB for ${session.serviceId}`);
     } catch {
@@ -378,7 +386,7 @@ export class StorageService {
       await this.adapter.clearAll();
       info('Cleared all data from IndexedDB');
     } catch (err) {
-      logError('Failed to clear all data', err as Error);
+      logError('Failed to clear all data', err);
       throw err;
     }
   }

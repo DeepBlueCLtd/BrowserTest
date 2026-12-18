@@ -28,7 +28,6 @@ jobs:
 
             **📋 Live PR Preview Links:**
             - 🌐 [DITA WebHelp Preview](https://${owner}.github.io/${repo}/previews/pr-${prNumber}/)
-            - 📚 [Storybook Preview](https://${owner}.github.io/${repo}/previews/pr-${prNumber}/storybook/)
             - 🎞️ [Walkthrough slides](https://${owner}.github.io/${repo}/previews/pr-${prNumber}/walkthrough/)
             - 📖 [System documentation](https://${owner}.github.io/${repo}/previews/pr-${prNumber}/docs/)
 
@@ -46,7 +45,7 @@ jobs:
             **🧪 Testing Locally:**
             \`\`\`bash
             npm install
-            npm run build:dita:plain
+            npm run build:dita
             # Open dita-demo/index.html in your browser (use file:// or http-server)
             \`\`\`
 

@@ -39,7 +39,6 @@ jobs:
         # documentation at main/docs/. Fails on a broken docs link.
         run: |
           npm run docs:site
-          cp -r dist _site/
 
       - name: Checkout gh-pages branch
         uses: actions/checkout@v4

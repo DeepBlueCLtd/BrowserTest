@@ -5,19 +5,17 @@
  * inline, before the duplicated flow was consolidated into AuthService:
  *   - success (existing student, correct PIN)        → pin-verified
  *   - new student created                            → pin-created
- *   - existing legacy/no-PIN student sets a PIN      → pin-created
+ *   - existing student whose PIN was reset sets one  → pin-created
  *   - lockout (threshold reached / already locked)   → lockout
  *   - bad PIN (still attempts remaining)             → bad-pin
- *   - needs-migration (storage format mismatch)      → needs-migration
- *   - retry-after-migration shares the success path
+ *   - storage failure                                → error
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { AuthService } from '../../src/services/auth/auth-service.js';
 import type { StudentLoginInput } from '../../src/services/auth/auth-service.js';
 import { getStorageAdapter, resetStorageAdapter } from '../../src/services/storage/indexeddb.js';
-import { hashPin } from '../../src/services/auth/pin-service.js';
-import { StorageFormatError } from '../../src/services/storage/adapter-utils.js';
+import { createPinCredential } from '../../src/services/auth/pin-service.js';
 import { SCHEMA_VERSION } from '../../src/types/contracts.js';
 import type { StudentRecord } from '../../src/types/contracts.js';
 
@@ -48,7 +46,7 @@ async function seedStudent(overrides: Partial<StudentRecord> = {}): Promise<void
     correct: 0,
     updated: new Date().toISOString(),
     pages: {},
-    pinHash: await hashPin('1234'),
+    ...(await createPinCredential('1234', 1000)),
     pinCreatedAt: new Date().toISOString(),
     ...overrides,
   };
@@ -120,8 +118,8 @@ describe('AuthService', () => {
     expect(result.kind).toBe('pin-verified');
   });
 
-  it('sets a PIN for a legacy student without one (pin-created)', async () => {
-    await seedStudent({ pinHash: '', pinCreatedAt: undefined, schema: 1 });
+  it('sets a PIN for a student whose PIN was reset (pin-created)', async () => {
+    await seedStudent({ pinHash: '', pinCreatedAt: undefined });
     const result = await auth.loginStudent(makeInput({ pin: '5678' }));
     expect(result.kind).toBe('pin-created');
   });
@@ -157,32 +155,12 @@ describe('AuthService', () => {
     expect(locked.kind).toBe('lockout');
   });
 
-  it('surfaces a storage format mismatch as needs-migration', async () => {
+  it('returns error when storage fails', async () => {
     await seedStudent();
     const storage = getStorageAdapter(DB_NAME);
-    vi.spyOn(storage, 'getStudent').mockRejectedValueOnce(
-      new StorageFormatError('format mismatch', 'obfuscated', 'plain', 'qd/TEST-2026/u30012345'),
-    );
+    vi.spyOn(storage, 'getStudent').mockRejectedValueOnce(new Error('disk gone'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     const result = await auth.loginStudent(makeInput());
-    expect(result.kind).toBe('needs-migration');
-    if (result.kind === 'needs-migration') {
-      expect(result.error).toBeInstanceOf(StorageFormatError);
-    }
-  });
-
-  it('retryAfterMigration shares the success path (pin-verified) and skips lockout', async () => {
-    await seedStudent();
-    const result = await auth.retryAfterMigration(makeInput({ pin: '1234' }));
-    expect(result.kind).toBe('pin-verified');
-  });
-
-  it('retryAfterMigration treats a storage format mismatch as a generic error', async () => {
-    await seedStudent();
-    const storage = getStorageAdapter(DB_NAME);
-    vi.spyOn(storage, 'getStudent').mockRejectedValueOnce(
-      new StorageFormatError('format mismatch', 'obfuscated', 'plain', 'qd/TEST-2026/u30012345'),
-    );
-    const result = await auth.retryAfterMigration(makeInput());
     expect(result.kind).toBe('error');
   });
 });

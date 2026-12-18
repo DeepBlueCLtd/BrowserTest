@@ -2,7 +2,7 @@
 # Assembles the published site: the demo publication at the root, the slide
 # walkthrough at walkthrough/, and the system documentation at docs/.
 # Used by the Pages deploy, the PR preview and CI, so all three publish the
-# same layout. The workflows add their own extras (dist/, storybook/).
+# same layout.
 #
 #   bash scripts/assemble-site.sh <siteDir>     (default: _site)
 set -euo pipefail

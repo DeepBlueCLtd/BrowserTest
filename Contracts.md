@@ -101,16 +101,25 @@ export interface SessionCache {
 
 ```ts
 export interface StorageAdapter {
-  getUserRelease(release: ReleaseId, sid: ServiceId):
-    Promise<UserReleaseRecord | null>;
-  putUserRelease(record: UserReleaseRecord):
-    Promise<void>;
-  eraseAll(): Promise<void>;
+  init(): Promise<void>;
+  getStudent(release: ReleaseId, serviceId: ServiceId): Promise<StudentRecord | null>;
+  saveStudent(record: StudentRecord): Promise<void>;
+  updateStudent(
+    release: ReleaseId,
+    serviceId: ServiceId,
+    mutate: (current: StudentRecord | null) => StudentRecord,
+  ): Promise<StudentRecord>;
+  getStudentsByRelease(release: ReleaseId): Promise<StudentRecord[]>;
+  clearAll(): Promise<void>;
 }
 ```
 
-- Phase 0: in-memory adapter for Storybook.
-- Phase 5: IndexedDB adapter using same interface.
+- `src/services/storage/indexeddb.ts` implements it over IndexedDB.
+- Every change to an existing record goes through `updateStudent`: one readwrite transaction
+  that reads, changes and writes the record. IndexedDB runs overlapping readwrite transactions
+  one at a time, across tabs too, so two saves in flight cannot overwrite each other.
+  `saveStudent` writes a whole record as given and is only for creating one or restoring a
+  backup.
 
 ---
 

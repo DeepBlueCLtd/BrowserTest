@@ -165,15 +165,6 @@ export function readDOMConfig(): DOMConfig {
 }
 
 /**
- * Get default configuration
- *
- * @returns Default configuration object
- */
-export function getDefaultConfig(): DOMConfig {
-  return { ...DEFAULT_CONFIG };
-}
-
-/**
  * Read the configured publication-title CSS selector.
  *
  * Centralizes the `#qd-title-selector` read so components do not call
@@ -181,7 +172,7 @@ export function getDefaultConfig(): DOMConfig {
  *
  * @returns The configured selector, or the default when unset
  */
-export function readTitleSelector(): string {
+function readTitleSelector(): string {
   return readConfigElement(CONFIG_IDS.titleSelector, DEFAULT_CONFIG.titleSelector);
 }
 

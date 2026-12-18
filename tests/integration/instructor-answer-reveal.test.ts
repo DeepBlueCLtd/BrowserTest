@@ -146,7 +146,7 @@ describe('revealInstructorAnswers', () => {
         },
       },
     };
-    await storageService.saveStudentRecord(student);
+    await storageService.restoreStudentRecord(student);
 
     const table = createMCQTable();
     container.appendChild(table);

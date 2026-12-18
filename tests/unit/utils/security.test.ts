@@ -2,7 +2,7 @@
  * Unit tests for security utilities
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { RateLimiter, constantTimeCompare, hashPassword } from '../../../src/utils/security.js';
 
 describe('RateLimiter', () => {
@@ -11,6 +11,12 @@ describe('RateLimiter', () => {
   beforeEach(() => {
     limiter = new RateLimiter();
     vi.useFakeTimers();
+  });
+
+  // Vitest 5 fakes performance.now() too, so a leaked fake clock would stop
+  // the timing test below from measuring anything
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('should allow first attempt', () => {

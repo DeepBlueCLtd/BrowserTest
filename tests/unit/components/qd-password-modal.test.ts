@@ -6,6 +6,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { QdPasswordModal } from '../../../src/components/qd-password-modal';
+import { findOpenModal } from '../../helpers/open-modal.js';
 
 // Import component (will fail until implemented)
 import '../../../src/components/qd-password-modal.js';
@@ -21,9 +22,6 @@ describe('qd-password-modal', () => {
 
   afterEach(() => {
     container.remove();
-    // Clean up any modal containers and qd-modal elements rendered to body
-    document.querySelectorAll('.qd-modal-container').forEach((el) => el.remove());
-    document.querySelectorAll('body > qd-modal').forEach((el) => el.remove());
   });
 
   async function createModal(
@@ -42,17 +40,17 @@ describe('qd-password-modal', () => {
     if (options.open) {
       element.open = true;
       await element.updateComplete;
-      // Wait for nested qd-modal to move to body
+      // Wait for the nested qd-modal to open
       await new Promise((r) => requestAnimationFrame(r));
     }
     return element;
   }
 
   /**
-   * Helper to find the active qd-modal (moved to body when open)
+   * Helper to find the active qd-modal (rendered in the component's shadow root)
    */
   function findActiveModal() {
-    return document.querySelector('qd-modal[open]');
+    return findOpenModal();
   }
 
   /**
@@ -88,9 +86,8 @@ describe('qd-password-modal', () => {
     it('shows when open=true', async () => {
       const el = await createModal({ open: true });
       expect(el.open).toBe(true);
-      // qd-modal is moved to body when open
       const modal = findActiveModal();
-      expect(modal?.parentElement).toBe(document.body);
+      expect(modal).toBeTruthy();
     });
 
     it('closes on Escape key', async () => {
@@ -107,9 +104,9 @@ describe('qd-password-modal', () => {
       const closeHandler = vi.fn();
       el.addEventListener('close', closeHandler);
 
-      // Backdrop is in qd-modal's shadow DOM (modal is in body when open)
+      // Backdrop is in qd-modal's shadow DOM
       const modal = findActiveModal();
-      const backdrop = modal?.shadowRoot?.querySelector('.backdrop') as HTMLElement;
+      const backdrop = modal?.shadowRoot?.querySelector('dialog') as HTMLElement;
       backdrop?.click();
       await el.updateComplete;
 
@@ -358,9 +355,9 @@ describe('qd-password-modal', () => {
   describe('accessibility', () => {
     it('has dialog role', async () => {
       await createModal({ open: true });
-      // Dialog role is in qd-modal's shadow DOM (modal is in body when open)
+      // Dialog role is in qd-modal's shadow DOM
       const modal = findActiveModal();
-      const dialog = modal?.shadowRoot?.querySelector('[role="dialog"]');
+      const dialog = modal?.shadowRoot?.querySelector('dialog');
       expect(dialog).toBeTruthy();
     });
 

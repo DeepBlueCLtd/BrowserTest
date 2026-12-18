@@ -117,7 +117,7 @@ export function hideStudentEntriesForTable(table: HTMLTableElement): void {
  *
  * @returns Page ID or undefined
  */
-export function getCurrentPageId(): PageId | undefined {
+function getCurrentPageId(): PageId | undefined {
   // Try body data attribute first
   const bodyPageId = document.body.dataset.pageId;
   if (bodyPageId) {

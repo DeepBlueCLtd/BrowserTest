@@ -19,23 +19,23 @@
 - **No network:** No telemetry, no remote config, no CDNs, no dynamic imports.
 
 ## 3. UI Technology Decisions
-- **Framework:** Lit 3 custom elements, all prefixed `qd-`. 22 elements are registered (`src/components/`): `qd-login`, `qd-status`, `qd-instructor` and its four sub‑panels (`-unlock`, `-scores`, `-export`, `-manage`), `qd-instructor-login`, `qd-modal`, `qd-password-modal`, `qd-confirm-dialog`, `qd-scores-modal`, `qd-student-table`, `qd-student-answers`, `qd-student-entries`, `qd-pin-reset-dialog`, `qd-lockout-banner`, `qd-migration-dialog`, `qd-help-trigger`, `qd-help-popup`, `qd-build-info`, `qd-spinner`.
+- **Framework:** Lit 3 custom elements, all prefixed `qd-`. 21 elements are registered (`src/components/`): `qd-login`, `qd-status`, `qd-instructor` and its five sub‑panels (`-unlock`, `-scores`, `-export`, `-backup`, `-manage`), `qd-instructor-login`, `qd-modal`, `qd-password-modal`, `qd-confirm-dialog`, `qd-scores-modal`, `qd-student-table`, `qd-student-answers`, `qd-student-entries`, `qd-pin-reset-dialog`, `qd-lockout-banner`, `qd-help-trigger`, `qd-help-popup`, `qd-build-info`. Dialogs are built on `qd-modal`, a native `<dialog>` opened with `showModal()` (top layer, inert page, native focus handling); `qd-help-popup` and the PIN-creation overlay are still hand-built overlays.
 - **Why Lit:** Small runtime, clean reactivity, strong encapsulation.
 - **Injection:** `qd-login`, `qd-status` and `qd-instructor` are appended as children of the container matched by the `#qd-status-container` selector (default `.wh_top_menu_and_indexterms_link`). There is no `#qd-status` placeholder; if the selector matches nothing, nothing is injected and a warning is logged.
 - **Styling:** Component styles live in Shadow DOM; a shared `sharedStyles` module covers the instructor sub‑panels. CSS variables are not used for theming.
 - **Author‑visible contracts:** At most one `table.qd-quiz` and one `table.qd-analysis` per page. All matching tables are enhanced; the "one per page" rule is a documented authoring constraint, not enforced at runtime.
 
 ## 4. Packaging and Distribution
-- **Bundles:** IIFE `dist/sonar-quiz.iife.js` (global `window.SonarQuiz`, auto‑init) and ESM `dist/sonar-quiz.esm.js` with `index.d.ts`.
-- **Byte budget:** IIFE ≤ 100 KB min+gzip, enforced by `npm run size-check` in CI. Raised from 40 KB by SRD 013 (NFR-01) because content runs from local disk; the ceiling remains to catch an accidentally bundled dependency. The ESM build is **not budgeted**; it is for integrators who tree‑shake.
+- **Bundle:** one IIFE, `dist/sonar-quiz.iife.js` (global `window.SonarQuiz`, auto‑init), with its source map. There is no ESM build: nothing integrates with the script except the Oxygen template's `<script>` tag.
+- **Byte budget:** IIFE ≤ 100 KB min+gzip, enforced by `npm run size-check` in CI. Raised from 40 KB by SRD 013 (NFR-01) because content runs from local disk; the ceiling remains to catch an accidentally bundled dependency.
 - **Assets:** No external CSS or fonts.
 - **Release artifacts:** `release.yml` runs on a `v*` tag and attaches the built bundle to a GitHub Release (see `docs/RELEASE.md`). There is no CHANGELOG file; release notes are generated from commits.
-- **Version stamp:** `VERSION` is injected from `package.json` at build time (`__APP_VERSION__`), alongside `BUILD_ID` (a fingerprint of the source, not a date, so builds are reproducible), and both are shown by `<qd-build-info>`.
+- **Version stamp:** `VERSION` is injected from `package.json` at build time (`__APP_VERSION__`), alongside `BUILD_ID` (the first 8 hex digits of a SHA-256 over the finished bundle, not a date, so builds are reproducible and a change that leaves the bundle alone leaves the id alone), and both are shown by `<qd-build-info>`.
 
 ## 5. Build Strategy
-- **Tooling:** Vite (library mode) + Rollup; TypeScript 5; `vite-plugin-dts` for typings.
-- **Build‑time defines:** `__BUILD_ID__`, `__APP_VERSION__`, `__ENCRYPT_STORAGE__` (from the `ENCRYPT_STORAGE` env var).
-- **CI (`.github/workflows/ci.yml`):** lint + format; unit and integration tests with coverage thresholds (a ratchet, raised as tests are added); test‑gap ratchet (`scripts/check-test-gaps.js --max-gaps N`); build + bundle size; Playwright E2E in default and encrypted modes; Storybook build.
+- **Tooling:** Vite (library mode) + Rollup; TypeScript 5.
+- **Build‑time defines:** `__BUILD_ID__`, `__APP_VERSION__`.
+- **CI (`.github/workflows/ci.yml`):** lint + format; unit and integration tests with coverage thresholds (a ratchet, raised as tests are added); build + bundle size; Playwright E2E.
 
 ## 6. Integration with DITA / Oxygen
 - **Include:** Single `<script defer src="sonar-quiz.iife.js">` in the Oxygen template footer.
@@ -50,8 +50,8 @@
 
 ## 7. Data and Session Model
 - **Record key:** `qd/{release}/u{serviceId}` (`src/services/storage/adapter-utils.ts`).
-- **Object stores:** `students` (no indexes since v4), `auditLog`; `DB_VERSION = 5` (`src/services/storage/idb-connection.ts`). Missing stores trigger a delete‑and‑recreate recovery. v5 dropped the `backups` store, which nothing ever wrote: a copy in the same database is lost with it, so backup is to be a file the instructor saves to disk.
-- **Schema:** `SCHEMA_VERSION = 2`; v1 records are migrated lazily on read (`migration.ts`).
+- **Object store:** `students`, with no indexes (reads scan it); `DB_VERSION = 6` (`src/services/storage/idb-connection.ts`). An upgrade drops anything else an earlier version created (the `backups` and `auditLog` stores, which nothing read). A missing store triggers a delete‑and‑recreate recovery. Backup is a file the instructor saves to disk.
+- **Schema:** `SCHEMA_VERSION = 3`. There is no migration of older records: the system is not yet in use.
 - **Page object:** `answers[]`, `firstAttempted`, `lastAttempted`, `state`, optional `analysis{tableId, cells, firstEdited, lastEdited}` (`src/types/contracts.ts`).
 - **Persistence:** Atomic read‑modify‑write per save through `StorageService` → `IndexedDBStorageAdapter`.
 - **Session (`sessionStorage`):** `qd/session` (active user), `qd/state` (R/A/G cache), `qd/instructor` (unlock flag), `qd:pin-attempts:*` (PIN rate limiting).
@@ -62,7 +62,7 @@ See `docs/SECURITY.md` for the full description and known limitations. In brief:
 - **Instructor unlock:** Password hashed client‑side (SHA‑256, truncated to 12 hex chars) and compared with `#qd-instructor-hash`. Two UI paths (the login‑modal and the toolbar button) share `src/services/auth/instructor-auth.ts`.
 - **Student PIN:** 4‑digit PIN hashed with Web Crypto; 3 failed attempts → 30 s lockout.
 - **Answer hiding:** On load the Answer column text is deleted from the DOM and the Detail column (options, tolerances) is stripped and held in memory; both are restored only on the instructor reveal path.
-- **Storage obfuscation:** Optional, build‑time (`ENCRYPT_STORAGE=true`). XOR + base64 keyed by the release string only. This is obfuscation, not encryption; it deters casual DevTools inspection and nothing more.
+- **Stored data:** Records are stored as JSON in every build; each quiz answer is encoded (`qs1:`, a letter substitution keyed in the script). This is obfuscation, not encryption; it stops answers being read at a glance in DevTools and nothing more.
 - **Data residency:** All data stays in the browser profile.
 - **PII:** Name and service ID only.
 
@@ -91,8 +91,8 @@ See `docs/SECURITY.md` for the full description and known limitations. In brief:
 ## 13. Testing Strategy
 - **Unit (Vitest, jsdom, fake‑indexeddb):** parsers, state calculation, services, components, init layer. `tests/unit/`.
 - **Integration (Vitest, separate config):** DOM upgrade flows, storage round‑trips, instructor reveal. `tests/integration/`.
-- **E2E (Playwright, Chromium):** Drives the committed DITA output under `dita-demo/` over `file://`; Storybook is started as the Playwright web server. Runs in default and `ENCRYPT_STORAGE=true` modes. `tests/e2e/`.
-- **Visual regression:** none. Chromatic was removed in September 2026 when the account lapsed; CI proves every story still compiles (`npm run build-storybook`) but nothing compares rendered output. Playwright screenshot assertions are the obvious replacement if visual coverage is wanted again.
+- **E2E (Playwright, Chromium):** Drives the committed DITA output under `dita-demo/` over `file://`, with no web server. `tests/e2e/`.
+- **Visual regression:** none. Chromatic was removed in September 2026 when the account lapsed; nothing compares rendered output. Playwright screenshot assertions are the obvious replacement if visual coverage is wanted again.
 - **Coverage:** Thresholds in the two Vitest configs are enforced in CI and raised as coverage improves.
 
 ## 14. Browser and Platform Support
@@ -110,13 +110,13 @@ See `docs/SECURITY.md` for the full description and known limitations. In brief:
 - **Build info:** `<qd-build-info>` shows `VERSION` and `BUILD_ID`.
 
 ## 17. Feature Flags
-- **Build‑time only:** `ENCRYPT_STORAGE` (`src/config/feature-flags.ts`). There are no runtime flags; the `data-qd-*` mechanism in the original design was not implemented.
+- **None.** There are no build or runtime feature flags; the `data-qd-*` mechanism in the original design was not implemented.
 
 ## 18. Instructor Operations
 - **Unlock:** Via the "Instructor" button in `qd-login` (password modal) or the `qd-instructor` toolbar; both verify against `#qd-instructor-hash`. Unlock is session‑scoped (`qd/instructor`).
 - **Reveal answers:** `src/enhancers/instructor-answer-reveal.ts` restores the Answer and Detail columns from in‑memory data. This is the only place correct answers are re‑injected into the DOM.
 - **Per‑student views:** Toggle overlays on the current page for quiz answers and analysis cell entries (`quiz-instructor-overlay.ts`, `analysis-instructor-overlay.ts`).
-- **Scores / export:** `qd-scores-modal` and CSV export (`qd-instructor-export`) read decoded records via `getStudentsByRelease()`, so they work with obfuscation on.
+- **Scores / export:** `qd-scores-modal` and CSV export (`qd-instructor-export`) read decoded records via `getStudentsByRelease()`, which decodes the stored answers.
 - **Erase all data:** Requires typing `DELETE ALL DATA`; clears the three IndexedDB stores and all `qd/*` and `qd:*` `sessionStorage` keys, then emits `qd:data-cleared`. There is no automatic CSV‑export prompt before erasing; export is a separate button.
 
 ## 19. Extensibility
@@ -125,9 +125,9 @@ See `docs/SECURITY.md` for the full description and known limitations. In brief:
   - Quiz/analysis activity: `qd:answer-saved`, `qd:state-changed`, `qd:analysis-saved`
   - Cache/UI coordination (emitted by `EventCoordinator`): `qd:cache-rebuild`, `qd:cache-update`, `qd:cache-clear`, `qd:badge-update`
   - Instructor: `qd:instructor-show-answers`, `qd:instructor-hide-answers`, `qd:data-cleared`
-  - Component‑local (bubble from the element): `qd:pin-created`, `qd:pin-verified`, `qd:pin-reset`, `qd:lockout-expired`, `qd:help-open`, `qd:modal-close`, `qd:confirm`, `qd:cancel`, `qd:password-submit`, `qd:migration-complete`, `qd:migration-cancel`
+  - Component‑local (bubble from the element): `qd:pin-created`, `qd:pin-verified`, `qd:pin-reset`, `qd:lockout-expired`, `qd:help-open`, `qd:modal-close`, `qd:confirm`, `qd:cancel`, `qd:password-submit`
   - Declared but never dispatched: `qd:session-expired`, `qd:storage-error`.
-- **Public API (`window.SonarQuiz`, the IIFE namespace of `src/index.ts`):** `bootstrap(config)`, `cleanup()`, `isInitialized()`, `injectComponents()`, the enhancer functions, parsers, `migrateObfuscation()`, `setDebugMode()`, `VERSION`, `BUILD_ID`, and the contract types. There is no `init()`; `bootstrap()` is guarded and is a no‑op if already initialised.
+- **`window.SonarQuiz`** (the IIFE namespace of `src/index.ts`): `setDebugMode()`, `VERSION` and `BUILD_ID`, for the DevTools console. The script initialises itself; there is no integration API.
 - **Add‑ons:** New UI islands can be added as Lit elements without touching the upgrade logic.
 
 ## 20. Risks and Mitigations
@@ -142,4 +142,4 @@ See `docs/SECURITY.md` for the full description and known limitations. In brief:
 - Enhancements are idempotent on re‑init (`bootstrap()` guard; per‑table `WeakMap` metadata).
 - IndexedDB writes are atomic; the session cache reflects saved state.
 - Instructor unlock, reveal and erase‑all work without leaving stale UI or stale data.
-- Unit, integration and both E2E modes pass in CI; Storybook builds.
+- Unit, integration and E2E pass in CI.

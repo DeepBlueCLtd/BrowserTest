@@ -29,7 +29,7 @@ export class QdStudentEntries extends LitElement {
       display: block;
       margin-top: 12px;
       padding-top: 8px;
-      border-top: 2px solid #3b82f6;
+      border-top: 2px solid var(--qd-color-primary, #3b82f6);
     }
 
     :host([data-empty]) {
@@ -39,7 +39,7 @@ export class QdStudentEntries extends LitElement {
     }
 
     .qd-no-entries {
-      color: #9ca3af;
+      color: var(--qd-color-text-subtle, #9ca3af);
       font-style: italic;
       font-size: 13px;
       padding: 8px 0;
@@ -47,14 +47,14 @@ export class QdStudentEntries extends LitElement {
 
     .qd-entry {
       padding: 8px 0;
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid var(--qd-color-border-subtle, #e5e7eb);
       font-size: 13px;
-      color: #1f2937;
+      color: var(--qd-color-text, #1f2937);
     }
 
     .qd-entry-name {
       font-weight: 600;
-      color: #374151;
+      color: var(--qd-color-text, #374151);
     }
 
     .qd-entry-content {

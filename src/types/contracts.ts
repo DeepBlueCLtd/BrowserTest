@@ -1,11 +1,18 @@
 /**
  * Frozen Type Contracts for Sonar Quiz System
- * Version: 1.2.0 (Removed StorageAdapter.backup)
+ * Version: 1.4.0 (Removed PinResetEvent and unused constants)
  *
  * These types are FROZEN and must not be modified without version bump.
  * Any changes require migration strategy and backwards compatibility.
  *
  * Changelog:
+ * - 1.4.0: Removed `PinResetEvent`. The `auditLog` store it was written to had no
+ *   reader; DB v6 drops it. No migration: the app is not yet in use.
+ *   Also removed `QuizExport`, `EVENT_NAMESPACE`, `CSS_CLASSES`, `ELEMENT_IDS`,
+ *   `INJECTION_SELECTORS` and `LIMITS`, which nothing used.
+ * - 1.3.0: Added `StorageAdapter.updateStudent()`, a read-modify-write in one
+ *   transaction. A separate get then save let two saves in flight overwrite each
+ *   other. Additive: no stored data changes.
  * - 1.2.0: Removed `StorageAdapter.backup()`. Nothing called it; the `backups`
  *   store it wrote is dropped in DB v5. No migration: nothing was ever stored.
  * - 1.1.0: Added missing `answers` field to PageCache (fixes 78 eslint-disable comments)
@@ -177,20 +184,6 @@ export interface PinAttemptState {
   lastAttempt: string;
 }
 
-/** Audit trail for instructor PIN resets (stored in IndexedDB) */
-export interface PinResetEvent {
-  /** UUID v4 */
-  eventId: string;
-  /** Student affected */
-  serviceId: ServiceId;
-  /** Actor type */
-  resetBy: 'instructor';
-  /** ISO 8601 timestamp */
-  resetAt: string;
-  /** Context */
-  release: ReleaseId;
-}
-
 // ============================================================================
 // SESSION MANAGEMENT
 // ============================================================================
@@ -275,24 +268,6 @@ export interface StudentSummary {
   lastActive: string;
 }
 
-/** Quiz results export format */
-export interface QuizExport {
-  /** Export timestamp */
-  timestamp: string;
-  /** Release version */
-  release: ReleaseId;
-  /** Document ID */
-  docId: string;
-  /** Student results */
-  students: StudentSummary[];
-  /** Detailed answers by page */
-  details?: {
-    pageId: PageId;
-    studentId: ServiceId;
-    answers: AnswerRecord[];
-  }[];
-}
-
 // ============================================================================
 // DOM ENHANCEMENT
 // ============================================================================
@@ -338,6 +313,17 @@ export interface StorageAdapter {
   /** Save student record */
   saveStudent(record: StudentRecord): Promise<void>;
 
+  /**
+   * Read, change and write one student record in a single transaction, so two
+   * updates in flight (in one tab or two) cannot overwrite each other. `mutate`
+   * must be synchronous; it receives null when the record does not exist yet.
+   */
+  updateStudent(
+    release: ReleaseId,
+    serviceId: ServiceId,
+    mutate: (current: StudentRecord | null) => StudentRecord,
+  ): Promise<StudentRecord>;
+
   /** Get all students for a release */
   getStudentsByRelease(release: ReleaseId): Promise<StudentRecord[]>;
 
@@ -348,9 +334,6 @@ export interface StorageAdapter {
 // ============================================================================
 // EVENTS
 // ============================================================================
-
-/** Custom event namespace */
-export const EVENT_NAMESPACE = 'qd';
 
 /** Event type definitions */
 export interface QuizEvents {
@@ -379,19 +362,10 @@ export interface QuizEvents {
 /**
  * Current schema version.
  *
- * v3 (SRD 013) adds only optional fields (salted PIN KDF, answer attempts,
- * analysis labels), so v2 records stay valid and are stamped v3 lazily.
+ * v3 (SRD 013) added the salted PIN KDF, answer attempts and analysis labels.
+ * The system was not in use before v3, so no earlier record is read.
  */
 export const SCHEMA_VERSION = 3;
-
-/**
- * First schema version that carries a student PIN.
- *
- * Records below this need the PIN-setup flow. Kept separate from
- * {@link SCHEMA_VERSION} so later bumps never send PIN-bearing records
- * back through PIN setup.
- */
-export const PIN_SCHEMA_VERSION = 2;
 
 /**
  * Session timeout in milliseconds (10 minutes; SRD 013 SEC-09).
@@ -423,37 +397,4 @@ export const PIN_CONSTANTS = {
   KDF_ITERATIONS: 600_000,
   /** Random salt length in bytes for the PIN KDF */
   SALT_BYTES: 16,
-} as const;
-
-/** CSS classes for DOM selection */
-export const CSS_CLASSES = {
-  QUIZ_TABLE: 'qd-quiz',
-  ANALYSIS_TABLE: 'qd-analysis',
-  TEST_LINK: 'quizPageBtn',
-} as const;
-
-/** Element IDs */
-export const ELEMENT_IDS = {
-  STATUS_PANEL: 'qd-status',
-} as const;
-
-/**
- * CSS selectors for DOM injection points
- *
- * These are default/reference values. Actual selectors are configurable
- * via SonarQuizConfig.statusPanelContainer option.
- *
- * @see SonarQuizConfig in src/index.ts
- */
-export const INJECTION_SELECTORS = {
-  /** Default navbar container for Oxygen WebHelp templates */
-  NAVBAR_CONTAINER: '.wh_top_menu_and_indexterms_link',
-} as const;
-
-/** Validation limits */
-export const LIMITS = {
-  MAX_QUESTIONS_PER_PAGE: 100,
-  MAX_CELL_CONTENT_LENGTH: 500,
-  MAX_NAME_LENGTH: 100,
-  MAX_SERVICE_ID_LENGTH: 10,
 } as const;

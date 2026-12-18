@@ -68,11 +68,11 @@ export class QdPinResetDialog extends LitElement {
     }
 
     .error-message {
-      color: #d32f2f;
+      color: var(--qd-color-danger-strong, #d32f2f);
       font-size: 11px;
       margin-top: 8px;
       padding: 8px;
-      background: #ffebee;
+      background: var(--qd-color-danger-tint, #ffebee);
       border-radius: 4px;
     }
   `;
@@ -198,10 +198,9 @@ export class QdPinResetDialog extends LitElement {
     // Student name and service ID come from stored records: escape them before
     // they reach qd-confirm-dialog, which renders the message with unsafeHTML.
     const confirmMessage = student
-      ? `Reset PIN for <strong>${escapeHtml(student.name)}</strong> (${escapeHtml(student.serviceId)})?<br><span style="font-size: 11px; color: #666;">They will need to create a new PIN on next login.</span>`
+      ? `Reset PIN for <strong>${escapeHtml(student.name)}</strong> (${escapeHtml(student.serviceId)})?<br><span style="font-size: 11px; color: var(--qd-color-text-muted, #666);">They will need to create a new PIN on next login.</span>`
       : '';
 
-    // Always render qd-modal so it can properly restore position when closing
     return html`
       <qd-modal
         .open=${this.open && !this.confirmDialogOpen}
@@ -209,27 +208,31 @@ export class QdPinResetDialog extends LitElement {
       >
         <span slot="header">Reset Student PIN</span>
 
-        ${this.open
-          ? html`
-              <div class="pin-reset-content">
-                <qd-student-table
-                  .students=${this.students}
-                  actionLabel="Reset"
-                  @select=${(e: CustomEvent<StudentRecord>) => this.handleResetClick(e.detail)}
-                ></qd-student-table>
+        ${
+          this.open
+            ? html`
+                <div class="pin-reset-content">
+                  <qd-student-table
+                    .students=${this.students}
+                    actionLabel="Reset"
+                    @select=${(e: CustomEvent<StudentRecord>) => this.handleResetClick(e.detail)}
+                  ></qd-student-table>
 
-                ${this.errorMessage
-                  ? html`<div
-                      class="error-message"
-                      role="alert"
-                      style="color: #d32f2f; font-size: 12px; margin-top: 8px; padding: 8px; background: #ffebee; border-radius: 4px;"
-                    >
-                      ${this.errorMessage}
-                    </div>`
-                  : ''}
-              </div>
-            `
-          : nothing}
+                  ${
+                    this.errorMessage
+                      ? html`<div
+                          class="error-message"
+                          role="alert"
+                          style="color: var(--qd-color-danger-strong, #d32f2f); font-size: 12px; margin-top: 8px; padding: 8px; background: var(--qd-color-danger-tint, #ffebee); border-radius: 4px;"
+                        >
+                          ${this.errorMessage}
+                        </div>`
+                      : ''
+                  }
+                </div>
+              `
+            : nothing
+        }
       </qd-modal>
 
       <qd-confirm-dialog

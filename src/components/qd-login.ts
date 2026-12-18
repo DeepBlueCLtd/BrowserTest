@@ -30,9 +30,7 @@ import './qd-instructor-login.js';
 import './qd-lockout-banner.js';
 import './qd-help-trigger.js';
 import './qd-help-popup.js';
-import './qd-migration-dialog.js';
 import { getHelpContent } from '../config/help-content.js';
-import { StorageFormatError } from '../services/storage/adapter-utils.js';
 
 /** Login event data */
 interface LoginData {
@@ -77,18 +75,6 @@ export class QdLogin extends LitElement {
   @state() private helpOpen = false;
   /** Why the student was logged out, shown above the form (SRD 013 SEC-10) */
   @state() private sessionNotice = '';
-  /** Whether the migration dialog is shown */
-  @state() private showMigrationDialog = false;
-  /** Storage format error that triggered the migration dialog */
-  @state() private migrationError: StorageFormatError | null = null;
-  /** Pending login data to retry after migration */
-  @state() private pendingLoginData: {
-    serviceId: string;
-    name: string;
-    release: string;
-    pin: string;
-    dbName: string;
-  } | null = null;
 
   /** Student authentication service (storage/crypto/rate-limit logic) */
   private authService = new AuthService();
@@ -178,11 +164,13 @@ export class QdLogin extends LitElement {
       <div class="login-container">
         <div class="header-row">
           <div class="message-slot">
-            ${this.errorMessage
-              ? html`<div class="error-message" role="alert">${this.errorMessage}</div>`
-              : this.validationHint
-                ? html`<div class="hint-message" role="status">${this.validationHint}</div>`
-                : ''}
+            ${
+              this.errorMessage
+                ? html`<div class="error-message" role="alert">${this.errorMessage}</div>`
+                : this.validationHint
+                  ? html`<div class="hint-message" role="status">${this.validationHint}</div>`
+                  : ''
+            }
             <qd-lockout-banner
               .untilMs=${this.lockoutUntil}
               @qd:lockout-expired=${this.handleLockoutExpired}
@@ -198,9 +186,11 @@ export class QdLogin extends LitElement {
           </div>
         </div>
 
-        ${this.sessionNotice
-          ? html`<div class="notice-message" role="status">${this.sessionNotice}</div>`
-          : ''}
+        ${
+          this.sessionNotice
+            ? html`<div class="notice-message" role="status">${this.sessionNotice}</div>`
+            : ''
+        }
         <form class="login-form" @submit=${(e: Event) => this.handleStudentLogin(e)}>
           <input
             type="text"
@@ -261,15 +251,6 @@ export class QdLogin extends LitElement {
         .content=${getHelpContent('login').body}
         @qd:modal-close=${this.handleHelpClose}
       ></qd-help-popup>
-      <qd-migration-dialog
-        .open=${this.showMigrationDialog}
-        .expected=${this.migrationError?.expected ?? 'plain'}
-        .found=${this.migrationError?.found ?? 'plain'}
-        .dbName=${this.pendingLoginData?.dbName ?? ''}
-        .releaseId=${this.pendingLoginData?.release ?? ''}
-        @qd:migration-complete=${this.handleMigrationComplete}
-        @qd:migration-cancel=${this.handleMigrationCancel}
-      ></qd-migration-dialog>
     `;
   }
 
@@ -400,7 +381,7 @@ export class QdLogin extends LitElement {
 
   /**
    * Handle student login: validate, resolve release/db-name, delegate to
-   * {@link AuthService}, and apply the result (or open the migration dialog).
+   * {@link AuthService}, and apply the result.
    */
   private async handleStudentLogin(e: Event) {
     e.preventDefault();
@@ -452,14 +433,6 @@ export class QdLogin extends LitElement {
 
     const result = await this.authService.loginStudent({ serviceId, name, pin, release, dbName });
 
-    if (result.kind === 'needs-migration') {
-      this.migrationError = result.error;
-      this.pendingLoginData = { serviceId, name, release, pin, dbName };
-      this.showMigrationDialog = true;
-      this.isSubmitting = false;
-      return;
-    }
-
     this.applyLoginResult(result);
   }
 
@@ -505,47 +478,6 @@ export class QdLogin extends LitElement {
       }),
     );
   }
-
-  /** On successful migration, retry login with the pending (validated) data. */
-  private handleMigrationComplete = (): void => {
-    this.showMigrationDialog = false;
-    this.migrationError = null;
-
-    if (this.pendingLoginData) {
-      const { serviceId, name, release } = this.pendingLoginData;
-      this.pendingLoginData = null;
-      void this.retryLoginAfterMigration(serviceId, name, release);
-    }
-  };
-
-  /** Retry login after migration (skips the lockout pre-check). */
-  private async retryLoginAfterMigration(
-    serviceId: string,
-    name: string,
-    release: string,
-  ): Promise<void> {
-    this.isSubmitting = true;
-    this.errorMessage = '';
-
-    const result = await this.authService.retryAfterMigration({
-      serviceId,
-      name,
-      pin: this.pin,
-      release,
-      dbName: readDbName(),
-    });
-
-    this.applyLoginResult(result);
-  }
-
-  /** On migration cancel, show a contact-instructor message. */
-  private handleMigrationCancel = (): void => {
-    this.showMigrationDialog = false;
-    this.migrationError = null;
-    this.pendingLoginData = null;
-    this.errorMessage = 'Data migration cancelled. Please contact your instructor for assistance.';
-    this.isSubmitting = false;
-  };
 
   /** Create the student session, emit `qd:login`, and hide the form. */
   private completeLogin(serviceId: string, name: string, release: string): void {

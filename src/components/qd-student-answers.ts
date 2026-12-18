@@ -26,9 +26,9 @@ export class QdStudentAnswers extends LitElement {
       display: block;
       margin-top: 12px;
       padding: 8px;
-      background: #f8f9fa;
+      background: var(--qd-color-surface-alt, #f8f9fa);
       border-radius: 4px;
-      border: 1px solid #dee2e6;
+      border: 1px solid var(--qd-color-border-subtle, #dee2e6);
     }
 
     .qd-student-answer {
@@ -38,11 +38,11 @@ export class QdStudentAnswers extends LitElement {
     }
 
     .qd-student-answer.qd-correct {
-      color: #28a745;
+      color: var(--qd-color-success-strong, #28a745);
     }
 
     .qd-student-answer.qd-incorrect {
-      color: #dc3545;
+      color: var(--qd-color-danger-strong, #dc3545);
     }
 
     .qd-student-name {
@@ -54,7 +54,7 @@ export class QdStudentAnswers extends LitElement {
     }
 
     .qd-timestamp {
-      color: #6c757d;
+      color: var(--qd-color-neutral, #6c757d);
       font-size: 11px;
       margin-left: 8px;
     }

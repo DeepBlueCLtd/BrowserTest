@@ -149,7 +149,7 @@ export function restoreDetailColumn(table: HTMLTableElement): void {
 const authorAnswerHeader = new WeakMap<HTMLTableElement, string>();
 
 /** Header shown over the student's input column (SRD 013 UX-04). */
-export const STUDENT_ANSWER_HEADER = 'Your answer';
+const STUDENT_ANSWER_HEADER = 'Your answer';
 
 /**
  * Label the Answer column "Your answer" while it holds the student's input.

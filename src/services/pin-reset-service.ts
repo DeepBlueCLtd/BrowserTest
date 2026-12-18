@@ -6,9 +6,9 @@
  * so the dialog only renders the result.
  */
 
-import type { StudentRecord, PinResetEvent } from '../types/contracts.js';
+import type { StudentRecord } from '../types/contracts.js';
 import { getStorageAdapter } from './storage/indexeddb.js';
-import { resetPin } from './storage/migration.js';
+import { resetPin } from './auth/pin-record.js';
 import { readDbName, CONFIG_IDS } from '../config/dom-config-reader.js';
 
 /**
@@ -41,17 +41,11 @@ export async function resetStudentPin(student: StudentRecord): Promise<PinResetR
     const storage = getStorageAdapter(dbName);
     await storage.init();
 
-    const updated = resetPin(student);
-    await storage.saveStudent(updated);
-
-    const auditEvent: PinResetEvent = {
-      eventId: crypto.randomUUID(),
-      serviceId: student.serviceId,
-      resetBy: 'instructor',
-      resetAt: new Date().toISOString(),
-      release: student.release,
-    };
-    await storage.saveAuditEvent(auditEvent);
+    // Reset the stored record, not the instructor's copy: the student may have
+    // answered more since the instructor's list was loaded
+    const updated = await storage.updateStudent(student.release, student.serviceId, (current) =>
+      resetPin(current ?? student),
+    );
 
     return { ok: true, updated };
   } catch (err) {

@@ -69,6 +69,13 @@ digits, a minus or plus sign and a decimal point; fix it in the DITA source. A m
 4. Hover the **i** next to the panel: it shows the quiz script's version and build id. Quote
    them when reporting a problem.
 
+## Changing the look of the quiz panels
+
+The login form, progress panel, instructor tools and dialogs take their colours and font from
+`template/browsertest-theme.css`. Every setting in it is commented out, so the panels keep their
+built-in look. Uncomment a line, change its value and publish again: no other step is needed.
+Keep text readable against its background (a contrast of at least 4.5:1).
+
 ## Writing quiz and analysis tables
 
 - **Quiz table**: output class `qd-quiz`, exactly three columns: Question, Answer, Detail.

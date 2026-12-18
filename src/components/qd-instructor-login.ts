@@ -48,12 +48,12 @@ export class QdInstructorLogin extends LitElement {
       cursor: pointer;
       transition: all 0.2s;
       white-space: nowrap;
-      background: #6c757d;
-      color: white;
+      background: var(--qd-color-neutral, #6c757d);
+      color: var(--qd-color-on-accent, white);
     }
 
     button:hover:not(:disabled) {
-      background: #5a6268;
+      background: var(--qd-color-neutral-strong, #5a6268);
     }
 
     button:disabled {

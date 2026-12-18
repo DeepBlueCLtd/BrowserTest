@@ -4,11 +4,11 @@
  * Captures the adapter's externally observable behavior across get/save
  * student, getStudentsByRelease, audit-event, clearAll, and DB
  * open/recovery before/after the adapter is decomposed into idb-helpers,
- * idb-codec, idb-connection, and audit-log-repository.
+ * idb-codec and idb-connection.
  *
  * The bulk of the per-method assertions live in the existing unit suite
  * (tests/unit/services/storage/indexeddb.test.ts); this suite focuses on the
- * full round-trip plus the audit-log and corruption-recovery paths that the
+ * full round-trip plus the corruption-recovery paths that the
  * unit suite does not exercise.
  */
 
@@ -17,7 +17,7 @@ import {
   IndexedDBStorageAdapter,
   resetStorageAdapter,
 } from '../../src/services/storage/indexeddb.js';
-import type { StudentRecord, PinResetEvent } from '../../src/types/contracts.js';
+import type { StudentRecord } from '../../src/types/contracts.js';
 
 const DB_NAME = 'idb-adapter-characterization';
 const RELEASE = '06-2026';
@@ -77,18 +77,7 @@ describe('IndexedDBStorageAdapter (characterization)', () => {
     expect(forRelease.map((s) => s.serviceId).sort()).toEqual(['A1', 'A2']);
   });
 
-  it('saves a PIN-reset audit event', async () => {
-    const event: PinResetEvent = {
-      eventId: crypto.randomUUID(),
-      serviceId: 'A1',
-      resetBy: 'instructor',
-      resetAt: new Date().toISOString(),
-      release: RELEASE,
-    };
-    await expect(adapter.saveAuditEvent(event)).resolves.toBeUndefined();
-  });
-
-  it('clears all stores', async () => {
+  it('clears the store', async () => {
     await adapter.saveStudent(makeStudent('A1'));
     await adapter.clearAll();
     expect(await adapter.getStudent(RELEASE, 'A1')).toBeNull();

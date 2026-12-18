@@ -44,7 +44,6 @@ export class QdScoresModal extends LitElement {
   @property({ type: Array })
   students: StudentRecord[] = [];
 
-  // Styles are in light DOM (render method) since content is slotted into qd-modal which moves to body
   static styles = css`
     :host {
       display: contents;
@@ -52,7 +51,7 @@ export class QdScoresModal extends LitElement {
   `;
 
   render() {
-    // Styles must be in light DOM since content is slotted into qd-modal which moves to body
+    // A <style> beside the slotted content, so it applies within this shadow root
     return html`
       <qd-modal .open=${this.open} @qd:modal-close=${this.handleModalClose}>
         <span slot="header">Student Scores</span>
@@ -62,7 +61,7 @@ export class QdScoresModal extends LitElement {
             max-width: 800px;
           }
           .scores-content .empty-message {
-            color: #666;
+            color: var(--qd-color-text-muted, #666);
             padding: 20px;
             text-align: center;
           }
@@ -73,29 +72,29 @@ export class QdScoresModal extends LitElement {
           .scores-content thead th {
             padding: 6px 8px;
             text-align: left;
-            border-bottom: 1px solid #ddd;
-            background: #f5f5f5;
+            border-bottom: 1px solid var(--qd-color-border, #ddd);
+            background: var(--qd-color-surface-alt, #f5f5f5);
             font-weight: 600;
             font-size: 12px;
           }
           .scores-content .student-row td {
             padding: 4px 8px;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid var(--qd-color-border-subtle, #eee);
             vertical-align: middle;
             font-size: 12px;
           }
           .scores-content .student-row:nth-child(even) {
-            background: #e8e8e8;
+            background: var(--qd-color-surface-alt, #e8e8e8);
           }
           .scores-content .student-row:hover {
-            background: #f0f0f0;
+            background: var(--qd-color-surface-alt, #f0f0f0);
           }
           .scores-content .score-perfect {
-            color: #28a745;
+            color: var(--qd-color-success-strong, #28a745);
             font-weight: 500;
           }
           .scores-content .score-zero {
-            color: #dc3545;
+            color: var(--qd-color-danger-strong, #dc3545);
           }
           .scores-content .answers-cell {
             display: flex;
@@ -110,7 +109,7 @@ export class QdScoresModal extends LitElement {
           .scores-content .page-name {
             font-weight: 500;
             font-size: 10px;
-            color: #555;
+            color: var(--qd-color-text-muted, #555);
             min-width: 80px;
           }
           .scores-content .page-answers {
@@ -126,33 +125,35 @@ export class QdScoresModal extends LitElement {
             font-weight: 500;
           }
           .scores-content .answer-badge.correct {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
+            background: var(--qd-color-success-tint, #d4edda);
+            color: var(--qd-color-success-strong, #155724);
+            border: 1px solid var(--qd-color-success-tint, #c3e6cb);
           }
           .scores-content .answer-badge.incorrect {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
+            background: var(--qd-color-danger-tint, #f8d7da);
+            color: var(--qd-color-danger-strong, #721c24);
+            border: 1px solid var(--qd-color-danger-tint, #f5c6cb);
           }
           .scores-content .analysis-badge {
             padding: 2px 6px;
             border-radius: 3px;
             font-size: 11px;
-            background: #e8eaf6;
-            color: #283593;
+            background: var(--qd-color-primary-tint, #e8eaf6);
+            color: var(--qd-color-primary-strong, #283593);
           }
 
           .scores-content .no-answers {
-            color: #999;
+            color: var(--qd-color-text-subtle, #999);
             font-style: italic;
             font-size: 11px;
           }
         </style>
         <div class="scores-content">
-          ${this.students.length === 0
-            ? html`<p class="empty-message">No student data available.</p>`
-            : this.renderScoresTable()}
+          ${
+            this.students.length === 0
+              ? html`<p class="empty-message">No student data available.</p>`
+              : this.renderScoresTable()
+          }
         </div>
       </qd-modal>
     `;
@@ -194,45 +195,50 @@ export class QdScoresModal extends LitElement {
         </td>
         <td>${this.firstTimeText(student)}</td>
         <td>
-          ${pages.length === 0
-            ? html`<span class="no-answers">—</span>`
-            : html`
-                <div class="answers-cell">
-                  ${pages.map(
-                    ([pageId, pageData]) => html`
-                      <div class="page-row">
-                        <span class="page-name">${pageId}</span>
-                        <div class="page-answers">
-                          ${pageData.analysis
-                            ? html`<span class="analysis-badge"
-                                >${this.analysisSummary(pageData.analysis)}</span
-                              >`
-                            : ''}
-                          ${pageData.answers.map((answer, idx) =>
-                            // Skipped questions are padded with empty
-                            // placeholders; they are not wrong answers
-                            !answer || answer.answer.trim() === ''
-                              ? ''
-                              : html`
-                                  <span
-                                    class="answer-badge ${answer?.success
-                                      ? 'correct'
-                                      : 'incorrect'}"
-                                  >
-                                    Q${idx + 1}:
-                                    ${answer?.answer ?? '—'}${answer?.attempts &&
-                                    answer.attempts > 1
-                                      ? ` (${answer.attempts} tries)`
-                                      : ''}
-                                  </span>
-                                `,
-                          )}
+          ${
+            pages.length === 0
+              ? html`<span class="no-answers">—</span>`
+              : html`
+                  <div class="answers-cell">
+                    ${pages.map(
+                      ([pageId, pageData]) => html`
+                        <div class="page-row">
+                          <span class="page-name">${pageId}</span>
+                          <div class="page-answers">
+                            ${
+                              pageData.analysis
+                                ? html`<span class="analysis-badge"
+                                    >${this.analysisSummary(pageData.analysis)}</span
+                                  >`
+                                : ''
+                            }
+                            ${pageData.answers.map((answer, idx) =>
+                              // Skipped questions are padded with empty
+                              // placeholders; they are not wrong answers
+                              !answer || answer.answer.trim() === ''
+                                ? ''
+                                : html`
+                                    <span
+                                      class="answer-badge ${
+                                        answer?.success ? 'correct' : 'incorrect'
+                                      }"
+                                    >
+                                      Q${idx + 1}:
+                                      ${answer?.answer ?? '—'}${
+                                        answer?.attempts && answer.attempts > 1
+                                          ? ` (${answer.attempts} tries)`
+                                          : ''
+                                      }
+                                    </span>
+                                  `,
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    `,
-                  )}
-                </div>
-              `}
+                      `,
+                    )}
+                  </div>
+                `
+          }
         </td>
       </tr>
     `;

@@ -6,6 +6,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { QdConfirmDialog } from '../../../src/components/qd-confirm-dialog';
+import { findOpenModal } from '../../helpers/open-modal.js';
 
 // Import component (will fail until implemented)
 import '../../../src/components/qd-confirm-dialog.js';
@@ -21,9 +22,6 @@ describe('qd-confirm-dialog', () => {
 
   afterEach(() => {
     container.remove();
-    // Clean up any modal containers and qd-modal elements rendered to body
-    document.querySelectorAll('.qd-modal-container').forEach((el) => el.remove());
-    document.querySelectorAll('body > qd-modal').forEach((el) => el.remove());
   });
 
   async function createDialog(
@@ -48,17 +46,17 @@ describe('qd-confirm-dialog', () => {
     if (options.open) {
       element.open = true;
       await element.updateComplete;
-      // Wait for nested qd-modal to move to body
+      // Wait for the nested qd-modal to open
       await new Promise((r) => requestAnimationFrame(r));
     }
     return element;
   }
 
   /**
-   * Helper to find the active qd-modal (moved to body when open)
+   * Helper to find the active qd-modal (rendered in the component's shadow root)
    */
   function findActiveModal() {
-    return document.querySelector('qd-modal[open]');
+    return findOpenModal();
   }
 
   /**
@@ -94,9 +92,8 @@ describe('qd-confirm-dialog', () => {
     it('shows when open=true', async () => {
       const el = await createDialog({ open: true, title: 'Confirm', message: 'Are you sure?' });
       expect(el.open).toBe(true);
-      // qd-modal is moved to body when open
       const modal = findActiveModal();
-      expect(modal?.parentElement).toBe(document.body);
+      expect(modal).toBeTruthy();
     });
 
     it('closes on Escape key', async () => {
@@ -113,9 +110,9 @@ describe('qd-confirm-dialog', () => {
       const cancelHandler = vi.fn();
       el.addEventListener('qd:cancel', cancelHandler);
 
-      // Backdrop is in qd-modal's shadow DOM (modal is in body when open)
+      // Backdrop is in qd-modal's shadow DOM
       const modal = findActiveModal();
-      const backdrop = modal?.shadowRoot?.querySelector('.backdrop') as HTMLElement;
+      const backdrop = modal?.shadowRoot?.querySelector('dialog') as HTMLElement;
       backdrop?.click();
       await el.updateComplete;
 
@@ -352,9 +349,9 @@ describe('qd-confirm-dialog', () => {
   describe('accessibility', () => {
     it('has dialog role', async () => {
       await createDialog({ open: true, title: 'Test', message: 'Test' });
-      // Dialog role is in qd-modal's shadow DOM (modal is in body when open)
+      // Dialog role is in qd-modal's shadow DOM
       const modal = findActiveModal();
-      const dialog = modal?.shadowRoot?.querySelector('[role="dialog"]');
+      const dialog = modal?.shadowRoot?.querySelector('dialog');
       expect(dialog).toBeTruthy();
     });
 
@@ -379,7 +376,6 @@ describe('qd-confirm-dialog additions (SRD 013)', () => {
 
   afterEach(() => {
     container.remove();
-    document.querySelectorAll('body > qd-modal').forEach((el) => el.remove());
   });
 
   async function open(props: Partial<QdConfirmDialog>): Promise<QdConfirmDialog> {
@@ -393,13 +389,13 @@ describe('qd-confirm-dialog additions (SRD 013)', () => {
     return el;
   }
 
-  const modal = () => document.querySelector('qd-modal[open]')!;
+  const modal = () => findOpenModal()!;
 
-  it('keeps its button styles after qd-modal moves to document.body (UX-01)', async () => {
+  it('styles its buttons (UX-01)', async () => {
     await open({ destructive: true, confirmText: 'Reset PIN' });
     const btn = modal().querySelector<HTMLButtonElement>('.confirm-btn')!;
     // Styles are inline, so they apply outside this component's shadow root
-    expect(btn.getAttribute('style')).toContain('background: #d32f2f');
+    expect(btn.getAttribute('style')).toContain('background: var(--qd-color-danger, #d32f2f)');
     expect(btn.getAttribute('style')).toContain('border-radius');
   });
 

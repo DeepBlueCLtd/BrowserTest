@@ -10,6 +10,7 @@ import '../../../../src/components/qd-instructor/qd-instructor-scores.js';
 import type { QdInstructorScores } from '../../../../src/components/qd-instructor/qd-instructor-scores.js';
 import type { QdScoresModal } from '../../../../src/components/qd-scores-modal.js';
 import type { StudentRecord } from '../../../../src/types/contracts.js';
+import { findOpenModal } from '../../../helpers/open-modal.js';
 
 describe('qd-instructor-scores', () => {
   let element: QdInstructorScores;
@@ -27,8 +28,6 @@ describe('qd-instructor-scores', () => {
 
   afterEach(() => {
     container.remove();
-    // Clean up any qd-modal elements that moved to body
-    document.querySelectorAll('body > qd-modal').forEach((el) => el.remove());
   });
 
   // Helper to get nested qd-scores-modal
@@ -36,17 +35,17 @@ describe('qd-instructor-scores', () => {
     return element.shadowRoot?.querySelector('qd-scores-modal') || null;
   };
 
-  // Helper to find the active qd-modal (moved to body when open)
+  // Helper to find the active qd-modal (rendered in the component's shadow root)
   const findActiveModal = () => {
-    return document.querySelector('qd-modal[open]');
+    return findOpenModal();
   };
 
-  // Helper to get modal content text (from qd-modal that moved to body)
+  // Helper to get modal content text (from the open qd-modal)
   const getModalText = async (): Promise<string> => {
     const scoresModal = getScoresModal();
     if (!scoresModal) return '';
     await scoresModal.updateComplete;
-    // Wait for nested qd-modal to move to body
+    // Wait for the nested qd-modal to open
     await new Promise((r) => requestAnimationFrame(r));
     const modal = findActiveModal();
     return modal?.textContent || '';
