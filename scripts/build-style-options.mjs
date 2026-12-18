@@ -7,7 +7,7 @@
  *
  *   node scripts/build-style-options.mjs <siteDir>
  *
- * writes <siteDir>/style-options/ (the demo) and <siteDir>/style-options/_options/
+ * writes <siteDir>/style-options/ (the demo) and <siteDir>/style-options/options/
  * (the switcher, the themes and the about page). Nothing here is part of the
  * template; see docs/style-options/README.md.
  */
@@ -23,7 +23,8 @@ if (!siteDir) {
 }
 
 const out = resolve(siteDir, 'style-options');
-const options = join(out, '_options');
+// Not "_options": GitHub Pages runs Jekyll, which drops folders starting with "_".
+const options = join(out, 'options');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(root, 'dita-demo'), out, { recursive: true });
