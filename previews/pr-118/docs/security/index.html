@@ -43,21 +43,21 @@ reviewed source builds. The build tools (npm packages, pinned in <code>package-l
 the classroom machine, but a compromised build tool could alter the script it builds.</p>
 <p>The assets, in order: the correct quiz answers, other students&#39; answers and names, and the
 instructor role, which unlocks both and can erase the class&#39;s data.</p>
-<h2 id="intended-use-real-tests-under-supervision">Intended use: real tests, under supervision</h2>
+<h2 id="intended-use-real-tests">Intended use: real tests</h2>
 <p>BrowserTest is used for real classroom tests as well as practice. The project owner has accepted
 the risk that comes with that (see <a href="#accepted-risk-obfuscated-answers">the risk acceptance</a>
-below). The design rests on two practices that authors are told to follow:</p>
+below). A reviewer should weigh two limits, which this section states and the author pages do
+not repeat:</p>
 <ul>
-<li><strong>Score on &quot;right first time&quot;.</strong> Students may retry a question as often as they like, which
-helps learning. The instructor sees each student&#39;s attempts and whether the first was right, and
-that figure is the test score.</li>
-<li><strong>Run tests under supervision.</strong> The answers are on the student&#39;s machine, obfuscated with a key
-that is also in the page. Obfuscation stops a student reading answers at a glance, in the page,
-its source or a text editor. It does not stop a student who reads the script or uses the
-browser&#39;s developer tools to decode them. Supervision is what closes that gap.</li>
+<li><strong>Answers can be decoded by a determined student.</strong> The answers are on the student&#39;s machine,
+obfuscated with a key that is also in the page. Obfuscation stops a student reading answers at
+a glance, in the page, its source or a text editor. It does not stop a student who reads the
+script or uses the browser&#39;s developer tools to decode them. Supervising a test reduces this
+risk; nothing in the software removes it.</li>
+<li><strong>Questions can be retried without limit.</strong> Retries help learning. The instructor sees each
+student&#39;s attempts and whether the first was right, and that first-attempt figure is the fair
+test score. A final score that counts retries overstates what a student knew.</li>
 </ul>
-<p>A reviewer should judge it as suitable for supervised tests on a classroom machine, and not for
-unsupervised or high-stakes assessment, where a determined student has time to decode answers.</p>
 <h3 id="accepted-risk-obfuscated-answers">Accepted risk: obfuscated answers</h3>
 <p>On 18 December 2026 the project owner accepted the risk of shipping quiz answers obfuscated rather
 than protected. Answers in the published pages are encoded with a key that is also published in

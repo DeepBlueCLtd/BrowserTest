@@ -558,14 +558,14 @@
   },
   "118": {
     "number": 118,
-    "published": "2026-12-18T15:23:34.383Z",
+    "published": "2026-12-18T15:32:47.700Z",
     "title": "Docs: real tests under supervision, and the accepted risk of obfuscated answers",
     "author": "IanMayo",
     "branch": "claude/project-thread-nxhshv",
-    "sha": "1117f7f2c96168729440bda906bb8961dfa8934d",
+    "sha": "c1e11cf6f35c603d578ecefd1fd1ec05159237f3",
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/118",
     "state": "open",
-    "updated": "2026-12-18T15:23:34.383Z"
+    "updated": "2026-12-18T15:32:47.700Z"
   },
   "119": {
     "number": 119,
