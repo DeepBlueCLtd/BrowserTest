@@ -141,21 +141,24 @@ npm run size-check      # Verify bundle ≤100KB min+gzip
 **Branch-based**: Both workflows push to `gh-pages` branch, GitHub Pages serves from there.
 
 ### Production (Main Branch)
-Live at: `https://DeepBlueCLtd.github.io/BrowserTest/main/`
-- Deploys demo files to `main/` folder in `gh-pages` branch
+Live at: `https://DeepBlueCLtd.github.io/BrowserTest/main/` (the site root is a landing page linking it and the PR preview index)
+- Deploys demo files to `main/` folder in `gh-pages` branch, replacing `main/` only; nothing else on the branch is touched
 - Auto-deploys on every push to `main`
 - Workflow: `.github/workflows/pages.yml`
-- Content: demo HTML files + dist/ bundle
+- Content: DITA demo (`dita-demo/`) + dist/ bundle + walkthrough slides
 
 ### PR Preview Deployments
-Each PR automatically gets a preview deployment:
-- **DITA WebHelp**: `https://DeepBlueCLtd.github.io/BrowserTest/pr-{number}/`
-- **Storybook**: `https://DeepBlueCLtd.github.io/BrowserTest/pr-{number}/storybook/`
+Each PR automatically gets a preview deployment, **kept after the PR closes**:
+- **Index**: `https://DeepBlueCLtd.github.io/BrowserTest/previews/` lists every published preview, most recently published first, with its state (open/merged/closed)
+- **DITA WebHelp**: `https://DeepBlueCLtd.github.io/BrowserTest/previews/pr-{number}/`
+- **Storybook**: `https://DeepBlueCLtd.github.io/BrowserTest/previews/pr-{number}/storybook/`
 - **Auto-posted**: PR comment includes live preview links
-- **Auto-cleanup**: Preview deleted when PR closes/merges
+- **On close**: the preview stays; the index records it as merged or closed
 - **Build policy**: Requires successful compilation, ignores test failures
-- **Workflow**: `.github/workflows/pr-preview.yml`
-- Content: DITA output + Storybook static build
+- **Workflow**: `.github/workflows/pr-preview.yml`; the index is written by `scripts/preview-index.js` from `previews/previews.json`
+- Content: DITA output + Storybook static build + walkthrough
+- Both workflows share the `gh-pages-deploy` concurrency group, so only one writes to `gh-pages` at a time
+- Size: a preview is ~15 MB and GitHub Pages sites are capped at 1 GB, so old previews will eventually need pruning by hand (delete `previews/pr-N/` and its entry in `previews.json`)
 
 **Prerequisites**:
 - GitHub Pages enabled with "Deploy from a branch" → `gh-pages` branch (Settings → Pages)
@@ -170,17 +173,19 @@ Each PR automatically gets a preview deployment:
 **Path structure on gh-pages branch**:
 ```
 gh-pages/
+├── index.html               # Landing page
 ├── main/                    # Production demo (main branch)
-│   ├── quiz-index.html
+│   ├── index.html
 │   ├── dist/
-│   └── ...
-├── pr-123/                  # PR #123 preview
-│   ├── oxygen-webhelp/      # DITA output (from dita-demo/)
-│   └── storybook/           # Storybook static build
-├── pr-124/                  # PR #124 preview
-│   ├── oxygen-webhelp/
-│   └── storybook/
-...
+│   └── walkthrough/
+└── previews/
+    ├── index.html           # PR preview index, newest first
+    ├── previews.json        # Record of every preview published
+    ├── pr-123/              # PR #123 preview (kept after close)
+    │   ├── index.html       # DITA output (from dita-demo/)
+    │   ├── storybook/       # Storybook static build
+    │   └── walkthrough/
+    └── ...
 ```
 
 ## Demo & Manual Testing

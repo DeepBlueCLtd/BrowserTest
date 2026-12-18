@@ -8,10 +8,11 @@ on:
 permissions:
   contents: write
 
-# Allow one concurrent deployment
+# One writer to gh-pages at a time, shared with pr-preview.yml. Queued, not
+# cancelled, so a main deploy never aborts a PR preview half-recorded.
 concurrency:
-  group: "pages"
-  cancel-in-progress: true
+  group: gh-pages-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -87,39 +88,41 @@ jobs:
           # Pull latest changes
           git pull origin gh-pages || echo "No remote changes"
 
-          # Clean up: Remove all root-level files and non-folder items
-          # Keep only main/ and pr-*/ directories
-          find . -maxdepth 1 -type f -delete
-          find . -maxdepth 1 -type d ! -name '.' ! -name '.git' ! -name 'main' ! -name 'pr-*' -exec rm -rf {} +
-
-          # Remove old main/ folder and recreate
+          # Replace main/ only. Everything else on gh-pages, PR previews
+          # included, is left as it is.
           rm -rf main/
           mkdir -p main
+          cp -r ../_site/. main/
 
-          # Copy new demo files to main/
-          cp -r ../_site/* main/
-
-          # The site root has no content of its own, so without this the
-          # repository's homepage URL (/BrowserTest/) is a 404. Written after
-          # the clean-up above, which deletes root-level files.
+          # A landing page at the site root, which is the repository's
+          # homepage URL and was otherwise a 404
           cat > index.html <<'HTML'
           <!DOCTYPE html>
           <html lang="en">
           <head>
             <meta charset="utf-8">
-            <title>BrowserTest demo</title>
-            <meta http-equiv="refresh" content="0; url=main/">
-            <link rel="canonical" href="main/">
+            <title>BrowserTest</title>
+            <style>body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; }</style>
           </head>
           <body>
-            <p>The demo has moved to <a href="main/">main/</a>.</p>
+            <h1>BrowserTest</h1>
+            <ul>
+              <li><a href="main/">Demo publication (main branch)</a></li>
+              <li><a href="main/walkthrough/">Walkthrough slides</a></li>
+              <li><a href="previews/">PR previews</a>, newest first</li>
+            </ul>
           </body>
           </html>
           HTML
 
+          # Moves any old root-level pr-N/ preview into previews/ and
+          # rewrites the preview index
+          node ../scripts/preview-index.js .
+
           # Add and commit
           git add -A
-          git commit -m "Deploy demo from main branch to main/ (cleaned root)" || echo "No changes to commit"
-
-          # Push to gh-pages
-          git push origin gh-pages
+          git commit -m "Deploy demo from main branch to main/" || echo "No changes to commit"
+          for i in 1 2 3 4; do
+            git push origin gh-pages && break
+            sleep $((i * 5)); git pull --rebase origin gh-pages
+          done

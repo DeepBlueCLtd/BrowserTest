@@ -27,14 +27,14 @@ jobs:
             ✅ Your changes are being built and deployed to a preview environment.
 
             **📋 Live PR Preview Links:**
-            - 🌐 [DITA WebHelp Preview](https://${owner}.github.io/${repo}/pr-${prNumber}/)
-            - 📚 [Storybook Preview](https://${owner}.github.io/${repo}/pr-${prNumber}/storybook/)
-            - 🎞️ [Walkthrough slides](https://${owner}.github.io/${repo}/pr-${prNumber}/walkthrough/)
+            - 🌐 [DITA WebHelp Preview](https://${owner}.github.io/${repo}/previews/pr-${prNumber}/)
+            - 📚 [Storybook Preview](https://${owner}.github.io/${repo}/previews/pr-${prNumber}/storybook/)
+            - 🎞️ [Walkthrough slides](https://${owner}.github.io/${repo}/previews/pr-${prNumber}/walkthrough/)
 
             **ℹ️ About PR Previews:**
             - Preview deploys automatically when you push commits to this PR
             - Preview URL is unique to this PR (#${prNumber})
-            - Preview will be automatically deleted when this PR is closed/merged
+            - Preview stays published after this PR closes, listed in the [PR preview index](https://${owner}.github.io/${repo}/previews/)
             - Build ignores test failures (only requires successful compilation)
 
             **📦 Production Demo (main branch):**
