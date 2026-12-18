@@ -16,7 +16,8 @@ The login panel is at the top of every page. Enter your name, your service ID (2
 and digits) and a 4-digit PIN.
 
 - **First time:** the button reads **Create**. You type the PIN twice, and it becomes your PIN
-  for this course.
+  for this course. After you press **Create**, the cursor is already in the PIN field, ready for
+  the second entry.
 - **After that:** the button reads **Login**, and you use the same PIN.
 - If the form will not let you log in, it lists every problem under the fields.
 - Three wrong PINs lock that service ID for 30 seconds.
