@@ -54,7 +54,7 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 | Unit + coverage | `npm run test:coverage:unit` | CI enforces thresholds in `vitest.config.ts` |
 | Integration + coverage | `npm run test:coverage:integration` | CI enforces thresholds in `vitest.integration.config.ts` |
 | Bundle size | `npm run build && npm run size-check` | CI, 100 KB gzip on the IIFE (raised from 40 KB by SRD 013) |
-| Accessibility | `tests/e2e/accessibility.spec.ts` (axe-core, WCAG 2.1 A/AA) | CI, part of E2E |
+| Accessibility | `tests/e2e/accessibility.spec.ts` (axe-core, WCAG 2.1 A/AA), `tests/e2e/accessibility-keyboard.spec.ts` (focus, Escape, 320 px reflow, contrast of answered questions) | CI, part of E2E |
 | Oxygen template zip | `npm run package:template` | CI artifact on every PR; attached to each release. Content authors cannot run npm, so this zip (project file, sample, template with the committed script, `dita/AUTHORS.md` as its README) is how they publish (`dita/README.md`) |
 | Published output | `npm run check:answer-leak -- dita-demo`, `npm run check:stale-pages -- dita-demo` | CI: plaintext answers, and pages left over from an earlier publish |
 | E2E | `npm run test:e2e` | CI |
@@ -98,7 +98,7 @@ differs from a fresh build, so commit it with any `src/` change.
 Tracked in `docs/PROJECT_STATE.md` §8. At the time of writing the open items are: **no visual
 regression testing** (Chromatic was dropped in September 2026; CI proves stories compile but
 nothing compares rendered output — Playwright screenshot assertions would be the replacement);
-no runtime validation banner for authoring errors; no `qd:storage-error` event; no cross-tab sync; backups depend on the instructor saving the file (the unused `backups` store was dropped in DB v5); no formal WCAG audit (an automated axe-core check of the demo pages runs in E2E since SRD 013, `tests/e2e/accessibility.spec.ts`).
+no runtime validation banner for authoring errors; no `qd:storage-error` event; no cross-tab sync; backups depend on the instructor saving the file (the unused `backups` store was dropped in DB v5); no screen-reader testing yet (the December 2026 keyboard, focus, reflow and contrast audit and its open items are in `docs/system/maintainers/accessibility.md`).
 
 ## 7. Adding a feature
 
