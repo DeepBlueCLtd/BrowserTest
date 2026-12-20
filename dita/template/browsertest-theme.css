@@ -24,6 +24,7 @@
   /* --qd-color-on-accent: #fff;     text on primary, danger, success and neutral buttons */
   /* --qd-color-on-dark: #fff;       text on the instructor bar */
   /* --qd-color-divider-on-dark: rgba(255, 255, 255, 0.35);  rule before Erase on that bar */
+  /* --qd-color-danger-on-dark: #ffcdd2;  Reset PINs and Erase All Data text on that bar */
 
   /* Surfaces and lines */
   /* --qd-color-surface: #fff;       panels, dialogs, inputs */

@@ -34,6 +34,16 @@ export default tseslint.config(
     },
   },
 
+  // Plain browser scripts published with the site (the style-options switcher)
+  {
+    files: ['docs/style-options/**/*.js'],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+      },
+    },
+  },
+
   // TypeScript files
   {
     files: ['**/*.ts'],

@@ -1,0 +1,188 @@
+/*
+ * Option: "Arcade". A retro bitmap look, original to BrowserTest: no art,
+ * palette or names taken from any real game.
+ *
+ * Load after page-base.css and question-cards.css, so its overrides win. Press Start 2P (SIL OFL 1.1,
+ * fonts/PressStart2P-OFL.txt) is used for headings, labels and badges only;
+ * body text and the quiz panels stay in a plain sans-serif so questions read
+ * easily. Pixel corners are stepped box-shadows; the star field is static.
+ */
+
+@font-face {
+  font-family: 'Press Start 2P';
+  src: url('../fonts/press-start-2p.woff2') format('woff2');
+  font-display: swap;
+}
+
+@media screen {
+  :root[data-wh-theme="dark"] {
+    --wh-primary-bg: #0b0b2b;
+    --wh-primary-color: #f2f2ff;
+    --wh-secondary-bg: #06061a;
+    --wh-secondary-color: #f2f2ff;
+    --wh-subtle-color: #1f1f5e;
+    --wh-top-menu-bg: #16164a;
+    --wh-link-color: #ffd23f;
+    --wh-related-links-color: #ffd23f;
+    --wh-label-color: #b8b8e6;
+    --wh-tile-bg: #16164a;
+    --wh-tile-link-color: #ffd23f;
+    --wh-main-page-shortdesc-color: #b8b8e6;
+    --wh-publication-toc-bg: #16164a;
+    --wh-publication-toc-color: #b8b8e6;
+    --wh-publication-toc-border-color: #2c2c7a;
+    --wh-fig-border: #4a4ab8;
+    --wh-footer-bg: #06061a;
+  }
+}
+
+:root {
+  --qd-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --qd-color-text: #f2f2ff;
+  --qd-color-text-muted: #b8b8e6;
+  --qd-color-text-subtle: #9a9ad6;
+  --qd-color-on-accent: #1a1033;
+  --qd-color-on-dark: #f2f2ff;
+  --qd-color-divider-on-dark: rgba(242, 242, 255, 0.25);
+  --qd-color-danger-on-dark: #ff9db0;
+
+  --qd-color-surface: #16164a;
+  --qd-color-surface-alt: #1f1f5e;
+  --qd-color-surface-muted: #2c2c7a;
+  --qd-color-border: #4a4ab8;
+  --qd-color-border-subtle: #2c2c7a;
+  --qd-color-border-strong: #7a7ae0;
+  --qd-color-overlay: rgba(4, 4, 20, 0.78);
+  --qd-color-shadow: rgba(0, 0, 0, 0.6);
+
+  --qd-color-primary: #ffd23f;
+  --qd-color-primary-strong: #ffe27a;
+  --qd-color-primary-tint: #33290a;
+  --qd-color-focus-ring: rgba(255, 210, 63, 0.45);
+  --qd-color-neutral: #9ad1ff;
+  --qd-color-neutral-strong: #c2e4ff;
+
+  --qd-color-success: #5df27a;
+  --qd-color-success-strong: #9cf7ad;
+  --qd-color-success-tint: #0d2e1a;
+  --qd-color-danger: #ff5c7a;
+  --qd-color-danger-strong: #ff9db0;
+  --qd-color-danger-tint: #3a0f1c;
+  --qd-color-warning: #ffa53f;
+  --qd-color-warning-strong: #ffc47f;
+  --qd-color-warning-tint: #33200a;
+
+  --sx-recess: #06061a;
+  --sx-surface: #16164a;
+  --sx-surface-alt: #1f1f5e;
+  --sx-line: #2c2c7a;
+  --sx-border: #4a4ab8;
+  --sx-accent-dim: #5a2d91;
+  --sx-accent-hover: #ff6ec7;
+  --sx-accent: #ffd23f;
+  --sx-accent-text: #ffd23f;
+  --sx-text: #f2f2ff;
+  --sx-muted: #b8b8e6;
+  --sx-ok: #9cf7ad;
+  --sx-mono: ui-monospace, Menlo, Consolas, monospace;
+  --sx-heading-font: 'Press Start 2P', monospace;
+  --sx-label-font: 'Press Start 2P', monospace;
+  --sx-badge-font: 'Press Start 2P', monospace;
+  --sx-radius: 0px;
+  --sx-px: 4px;
+}
+
+/* A static star field */
+:root[data-wh-theme="dark"] body {
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #f2f2ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 140px 90px, #9ad1ff 50%, transparent 51%),
+    radial-gradient(2px 2px at 260px 160px, #ffd23f 50%, transparent 51%),
+    radial-gradient(1px 1px at 320px 40px, #f2f2ff 50%, transparent 51%);
+  background-size: 360px 220px;
+}
+
+/* Headings: the pixel face is wide, so it runs smaller than a normal heading */
+:root[data-wh-theme="dark"] h1,
+:root[data-wh-theme="dark"] h1.title.topictitle1 {
+  font-size: 1.5em;
+  line-height: 1.5;
+  color: #ffd23f;
+  text-shadow: 3px 3px 0 #5a2d91;
+}
+:root[data-wh-theme="dark"] .wh_publication_title {
+  font-size: 0.85em;
+  line-height: 1.6;
+  color: #ffd23f;
+}
+:root[data-wh-theme="dark"] .section > .sectiontitle {
+  font-size: 0.7em;
+  color: #9ad1ff;
+}
+:root[data-wh-theme="dark"] .section {
+  border-top: var(--sx-px) solid #5a2d91;
+}
+
+/* Pixel-cornered panels: a stepped outline instead of a border */
+:root .qd-quiz tbody > tr,
+:root[data-wh-theme="dark"] .wh_tile {
+  border: 0 !important;
+  border-radius: 0 !important;
+  margin-left: var(--sx-px);
+  margin-right: var(--sx-px);
+  box-shadow:
+    0 calc(-1 * var(--sx-px)) 0 0 var(--sx-border),
+    0 var(--sx-px) 0 0 var(--sx-border),
+    calc(-1 * var(--sx-px)) 0 0 0 var(--sx-border),
+    var(--sx-px) 0 0 0 var(--sx-border);
+}
+:root[data-wh-theme="dark"] .wh_tile:hover {
+  box-shadow:
+    0 calc(-1 * var(--sx-px)) 0 0 #ffd23f,
+    0 var(--sx-px) 0 0 #ffd23f,
+    calc(-1 * var(--sx-px)) 0 0 0 #ffd23f,
+    var(--sx-px) 0 0 0 #ffd23f;
+}
+:root .qd-quiz tbody > tr {
+  margin-bottom: 1.25em;
+}
+
+/* Answered cards light their outline instead of an edge bar */
+:root .qd-quiz:not(.qd-quiz-instructor) tbody > tr:has(.qd-answer-correct),
+:root .qd-quiz:not(.qd-quiz-instructor) tbody > tr:has(.qd-answer-incorrect) {
+  border-left: 0;
+}
+:root .qd-quiz:not(.qd-quiz-instructor) tbody > tr:has(.qd-answer-correct) {
+  --sx-border: #5df27a;
+}
+:root .qd-quiz:not(.qd-quiz-instructor) tbody > tr:has(.qd-answer-incorrect) {
+  --sx-border: #ff5c7a;
+}
+
+/* Question badge: "Q01", gold on purple */
+:root .qd-quiz tbody > tr {
+  grid-template-columns: 3.5em 1fr minmax(220px, 300px);
+}
+:root .qd-quiz tbody > tr::before {
+  content: 'Q' counter(qd-q, decimal-leading-zero);
+  font-size: 0.6em;
+  line-height: 2.6;
+  color: #ffd23f;
+  background: #5a2d91;
+  border: 0;
+}
+:root .qd-quiz-instructor tbody > tr {
+  grid-template-columns: 3.5em 1fr;
+}
+:root .qd-analysis tbody > tr > td:first-child {
+  font-size: 0.6em;
+  line-height: 1.8;
+  color: #9ad1ff;
+}
+:root .qd-quiz-instructor tbody > tr > td:nth-child(2)::before,
+:root .qd-quiz-instructor tbody > tr > td:nth-child(3)::before {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.55em;
+  color: #9ad1ff;
+}
