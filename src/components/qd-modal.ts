@@ -273,6 +273,13 @@ export class QdModal extends LitElement {
     const content = this.shadowRoot?.querySelector('.content');
     if (!content) return;
 
+    // This runs a frame after opening. If the user has already moved into a
+    // field of the modal by then, leave them there: pulling focus back to the
+    // first field would send the rest of their typing into the wrong one.
+    const root = this.getRootNode() as Document | ShadowRoot;
+    const active = root.activeElement;
+    if (active && active !== this && this.contains(active)) return;
+
     // Check slotted content for focusable elements
     const slot = this.shadowRoot?.querySelector('slot:not([name])') as HTMLSlotElement;
     if (slot) {
