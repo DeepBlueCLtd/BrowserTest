@@ -3,6 +3,50 @@
 Target: **WCAG 2.1 AA** in Chrome or Edge on the classroom machine. This page records what has
 been checked, what was fixed, and what is still open. Update it after every audit.
 
+## Audit of 20 December 2026: real screen reader
+
+How it was done: **Orca 46** (the GNOME screen reader) with headed Chrome, driven by real key
+presses, on the published demo; what Orca said was read from its speech log. Also axe-core
+(WCAG 2.2 AA and best practice) on every page and every state reached, keyboard-only journeys,
+reflow at 320 px, Windows High Contrast (forced colours) and WCAG text spacing. Full report,
+transcripts and scripts are kept outside the repository with the project. Orca is not NVDA, so
+[Still to check by hand](#still-to-check-by-hand) still applies.
+
+### Found and fixed
+
+| # | WCAG | Finding | Fix |
+|---|---|---|---|
+| F1 | 3.3.4, 2.1.1 | Arrow keys on a closed MCQ drop-down saved an attempt for every option passed, so keyboard users lost "right first time". | Keyboard steps are held; the answer commits on Enter or on leaving the control. Mouse picks commit at once. |
+| F2 | 1.3.1, 4.1.2 | Every analysis cell was named after the bearing value. | Each cell is named by its row's first label cell and its column header. |
+| F3 | 2.4.7 | The numeric answer box and analysis cells had no focus ring. | A 2 px `--qd-color-primary` outline on `:focus-visible`. |
+| F4 | 4.1.3, 3.3.1 | "Incorrect password" in the instructor dialog was not announced. | The error is an alert, and the field is `aria-invalid` and described by it. |
+| F5 | 1.4.1 | Page badges were colour only, and vanished in High Contrast. | Each link says "Not started", "In progress" or "Complete" in a bordered pill. |
+| F6 | 2.2.1 | The 10-minute idle logout had no warning, and screen-reader reading did not count as activity. | A warning with **Stay logged in** a minute before; focus moves count as activity. |
+| F7 | 1.4.3 | Muted text and ✓/✗ marks in the instructor's answer view were below 4.5:1. | `--qd-color-text-muted` default `#555`; strong success/danger defaults; marks have text for screen readers. |
+| F8 | 1.3.1, 2.4.6 | Student search box unlabelled; every row button just "Reset". | Search labelled; buttons named "Reset PIN for <name>". |
+| F9 | 2.5.8 | Help and build-info icons were under 24 × 24 px. | 24 × 24 px; build info is a real button with its tooltip as description, closed by Escape. |
+| F10 | 1.4.10 | The login header overflowed at 320 px. | Header and form wrap. |
+| F11 | 1.4.10 | The Reset PIN dialog was 400 px wide at 320 px. | Width capped at the screen. |
+| F12 | 3.3.2, 1.3.1 | Login fields had placeholders and `aria-label` but no visible labels. | Visible labels: Name, Service ID, PIN (4 digits), Confirm PIN. |
+| F13 | 3.3.1 | A disabled Login button gave no reason. | Login stays enabled; an invalid submit announces the problems and focuses the first bad field. |
+| F14 | 1.3.1 | The Erase All Data dialog's warning was not read when it opened. | The confirm field is described by the warning text. |
+| F15 | 4.1.3 | A numeric verdict was announced on every keystroke. | Verdicts are styled and announced only when the answer is committed. |
+| F16 | 1.4.3, 2.5.8 | The red row buttons in instructor tables were small and low contrast. | Strong danger colour, 24 px high. |
+| F17 | 1.3.1 | The masked service ID was read as "star star 5555". | Read as "ID ending 5555". |
+
+Dialogs no longer fade in when the user asks for reduced motion. `tests/e2e/accessibility-audit.spec.ts`
+checks each finding, with axe (WCAG 2.2 AA) in the states the earlier run missed: correct answers,
+open dialogs, the idle warning, High Contrast.
+
+### Still open (not in this project's code)
+
+- GramFrame and Oxygen's own chrome (the protection banner landmark, tile reflow) carry the issues
+  listed above and in the report; they are fixed upstream or in the template, not here.
+- Several dark trial looks in the style options (PR 120) fail contrast on the started-page tiles
+  and the danger-button hover. Choose a look before fixing them.
+- The sample's welcome page image has no useful alt text (DITA source).
+- The walkthrough screenshot of the login panel still shows the old disabled button.
+
 ## Audit of 18 December 2026 (issue #124)
 
 How it was done: the published demo (`dita-demo/`) was driven in headless Chrome by Playwright
@@ -42,7 +86,7 @@ environment. See [Still to check by hand](#still-to-check-by-hand).
 |---|---|---|
 | 1.4.10 Reflow | On the assessment index page, at 320 px the WebHelp link tiles are wider than the screen. | The tiles' style is in the publishing template (`dita/template/*.css`), so the fix needs an Oxygen republish to check. Tracked as an open item. |
 | Best practice | The "COMMERCIAL IN CONFIDENCE" banner is a second `banner` landmark (axe, moderate). | It is Oxygen's own protection banner, not this project's code. |
-| 2.4.7 Focus visible | Login and password fields show focus by a blue border and a very faint ring. That is visible, but weak. | It meets 2.1 AA. Strengthen the ring if 2.2's focus-appearance rule is adopted. |
+| 2.4.7 Focus visible | Login and password fields show focus by a blue border and a very faint ring. That is visible, but weak. | It meets 2.1 AA. The ring was strengthened (`--qd-color-focus-ring` default 0.45 alpha) on 20 December. |
 | 1.4.10 Reflow | At 320 px a long MCQ option is cut off in the closed drop-down. | The full text shows when the list opens. Narrow drop-downs behave like this in every browser. |
 
 ## Still to check by hand
@@ -55,6 +99,8 @@ Do these on a classroom machine with **NVDA** and Chrome or Edge before v1:
 3. Analysis table: is each editable cell read as an edit field named after its row?
 4. Instructor: are the scores table headers read with each cell? Is the Erase All Data dialog
    read in full when it opens?
-5. Windows High Contrast mode: are the R/A/G page badges and the "✓ / ✗" marks still clear?
+5. Windows High Contrast mode: are the page state labels and the "✓ / ✗" marks still clear?
+6. MCQ with NVDA in browse and focus mode: does arrowing through options save nothing until
+   Enter or Tab (F1)?
 
 Record the result here, with the NVDA and browser versions.

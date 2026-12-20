@@ -174,7 +174,7 @@ export class QdInstructorBackup extends LitElement {
       : ` saved ${new Date(backup.savedAt).toLocaleString()}`;
     return (
       `Restore ${n} student${n === 1 ? '' : 's'} from this backup${saved}?` +
-      '<br><span style="font-size: 12px; color: var(--qd-color-text-muted, #666);">A student whose work in this browser is newer than the backup is left as it is.</span>'
+      '<br><span style="font-size: 12px; color: var(--qd-color-text-muted, #555);">A student whose work in this browser is newer than the backup is left as it is.</span>'
     );
   }
 

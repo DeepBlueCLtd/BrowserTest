@@ -168,7 +168,7 @@ export class QdLogin extends LitElement {
               this.errorMessage
                 ? html`<div class="error-message" role="alert">${this.errorMessage}</div>`
                 : this.validationHint
-                  ? html`<div class="hint-message" role="status">${this.validationHint}</div>`
+                  ? html`<div class="hint-message">${this.validationHint}</div>`
                   : ''
             }
             <qd-lockout-banner
@@ -191,54 +191,62 @@ export class QdLogin extends LitElement {
             ? html`<div class="notice-message" role="status">${this.sessionNotice}</div>`
             : ''
         }
-        <form class="login-form" @submit=${(e: Event) => this.handleStudentLogin(e)}>
-          <input
-            type="text"
-            name="name"
-            placeholder="Name (J Smith)"
-            aria-label="Name"
-            aria-invalid=${this.fieldErrors.name ? 'true' : 'false'}
-            .value=${this.name}
-            @input=${(e: Event) => this.handleNameInput(e)}
-            @blur=${() => this.touch('name')}
-            ?disabled=${this.isSubmitting}
-            required
-          />
-          <input
-            type="text"
-            name="serviceId"
-            placeholder="Service ID (30012345)"
-            aria-label="Service ID"
-            aria-invalid=${this.fieldErrors.serviceId ? 'true' : 'false'}
-            .value=${this.serviceId}
-            @input=${(e: Event) => this.handleServiceIdInput(e)}
-            @blur=${() => this.touch('serviceId')}
-            ?disabled=${this.isSubmitting}
-            pattern="[A-Za-z0-9]{2,10}"
-            title="2-10 alphanumeric characters"
-            required
-          />
-          <input
-            type="password"
-            name="pin"
-            class="pin-input"
-            placeholder=${this.pendingPin ? 'Re-enter PIN' : 'PIN (4 digits)'}
-            inputmode="numeric"
-            pattern="[0-9]*"
-            maxlength="4"
-            autocomplete="off"
-            aria-label="Enter your 4-digit PIN"
-            aria-invalid=${this.fieldErrors.pin ? 'true' : 'false'}
-            .value=${this.pin}
-            @input=${(e: Event) => this.handlePinInput(e)}
-            @blur=${() => this.touch('pin')}
-            ?disabled=${this.isSubmitting || this.isLockedOut()}
-            required
-          />
+        <form class="login-form" novalidate @submit=${(e: Event) => this.handleStudentLogin(e)}>
+          <label class="field">
+            <span class="field-label">Name</span>
+            <input
+              type="text"
+              name="name"
+              placeholder="J Smith"
+              autocomplete="off"
+              aria-invalid=${this.fieldErrors.name ? 'true' : 'false'}
+              .value=${this.name}
+              @input=${(e: Event) => this.handleNameInput(e)}
+              @blur=${() => this.touch('name')}
+              ?disabled=${this.isSubmitting}
+              required
+            />
+          </label>
+          <label class="field">
+            <span class="field-label">Service ID</span>
+            <input
+              type="text"
+              name="serviceId"
+              placeholder="30012345"
+              autocomplete="off"
+              aria-invalid=${this.fieldErrors.serviceId ? 'true' : 'false'}
+              .value=${this.serviceId}
+              @input=${(e: Event) => this.handleServiceIdInput(e)}
+              @blur=${() => this.touch('serviceId')}
+              ?disabled=${this.isSubmitting}
+              pattern="[A-Za-z0-9]{2,10}"
+              title="2-10 letters or digits"
+              required
+            />
+          </label>
+          <label class="field">
+            <span class="field-label">${this.pendingPin ? 'Confirm PIN' : 'PIN (4 digits)'}</span>
+            <input
+              type="password"
+              name="pin"
+              class="pin-input"
+              placeholder=${this.pendingPin ? 'Re-enter PIN' : ''}
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="4"
+              autocomplete="off"
+              aria-invalid=${this.fieldErrors.pin ? 'true' : 'false'}
+              .value=${this.pin}
+              @input=${(e: Event) => this.handlePinInput(e)}
+              @blur=${() => this.touch('pin')}
+              ?disabled=${this.isSubmitting || this.isLockedOut()}
+              required
+            />
+          </label>
           <button
             type="submit"
             class="login-btn"
-            ?disabled=${this.isSubmitting || !this.isValid() || this.isLockedOut()}
+            ?disabled=${this.isSubmitting || this.isLockedOut()}
           >
             ${this.submitLabel}
           </button>
@@ -387,8 +395,14 @@ export class QdLogin extends LitElement {
     e.preventDefault();
 
     if (!this.isValid()) {
+      // Say every problem, and move to the first, so a keyboard or
+      // screen-reader user is not left at a button that did nothing (audit F13)
+      const errors = validateStudentFields(this.name, this.serviceId, this.pin);
       this.touched = new Set(['name', 'serviceId', 'pin']);
-      this.errorMessage = 'Please enter name, service ID, and 4-digit PIN';
+      this.errorMessage = Object.values(errors).join(' · ');
+      const first = (['name', 'serviceId', 'pin'] as const).find((field) => errors[field]);
+      await this.updateComplete;
+      this.renderRoot.querySelector<HTMLInputElement>(`input[name="${first}"]`)?.focus();
       return;
     }
 

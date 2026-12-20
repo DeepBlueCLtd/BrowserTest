@@ -14,7 +14,7 @@
  */
 
 import { LitElement, html, css } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, state } from 'lit/decorators.js';
 
 // Type declaration for Vite build-time constant
 declare const __BUILD_ID__: string;
@@ -35,17 +35,20 @@ export class QdBuildInfo extends LitElement {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 16px;
-      height: 16px;
+      /* 24 px: the WCAG 2.2 minimum target size (audit F9) */
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: var(--qd-color-neutral, #6c757d);
       color: var(--qd-color-on-accent, white);
-      font-size: 10px;
+      font-size: 13px;
       font-weight: bold;
       font-style: italic;
       font-family: Georgia, serif;
       cursor: help;
       user-select: none;
+      border: none;
+      padding: 0;
     }
 
     .info-icon:hover {
@@ -91,19 +94,45 @@ export class QdBuildInfo extends LitElement {
       visibility: visible;
     }
 
+    /* Escape hides it until focus leaves (WCAG 1.4.13) */
+    .info-icon + .tooltip.dismissed {
+      opacity: 0;
+      visibility: hidden;
+    }
+
     .tooltip-line {
       display: block;
       line-height: 1.4;
     }
   `;
 
+  /** Hidden by Escape until the button loses focus */
+  @state() private dismissed = false;
+
+  private handleKeydown = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape') this.dismissed = true;
+  };
+
+  private handleBlur = (): void => {
+    this.dismissed = false;
+  };
+
   render() {
     const version = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'development';
     const buildId = typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'development';
 
     return html`
-      <span class="info-icon" tabindex="0" role="button" aria-label="Build information">i</span>
-      <div class="tooltip" role="tooltip">
+      <button
+        type="button"
+        class="info-icon"
+        aria-label="Build information"
+        aria-describedby="build-tip"
+        @keydown=${this.handleKeydown}
+        @blur=${this.handleBlur}
+      >
+        i
+      </button>
+      <div class="tooltip ${this.dismissed ? 'dismissed' : ''}" id="build-tip" role="tooltip">
         <span class="tooltip-line">BrowserTest, from Deep Blue C Ltd</span>
         <span class="tooltip-line">Version ${version}, build ${buildId}</span>
       </div>

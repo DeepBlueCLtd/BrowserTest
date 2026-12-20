@@ -262,6 +262,17 @@ describe('qd-password-modal', () => {
       expect(errorElement).toBeFalsy();
     });
 
+    it('announces the error and ties it to the field (audit F4)', async () => {
+      await createModal({ open: true, error: 'Incorrect password' });
+      const errorElement = queryModalContent('.error-message');
+      const input = queryModalContent<HTMLInputElement>('input[type="password"]');
+      expect(errorElement?.getAttribute('role')).toBe('alert');
+      expect(input?.getAttribute('aria-invalid')).toBe('true');
+      expect(input?.getAttribute('aria-describedby')).toBe(errorElement?.id);
+      // Named by its visible label, so speech users can say what they see
+      expect(input?.hasAttribute('aria-label')).toBe(false);
+    });
+
     it('has proper error styling', async () => {
       await createModal({ open: true, error: 'Test error' });
       const errorElement = queryModalContent('.error-message');

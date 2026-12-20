@@ -95,9 +95,13 @@ test.describe('PIN Authentication', () => {
       await loginForm.locator('input[name="serviceId"]').fill('TEST01');
       await loginForm.locator('input[name="pin"]').fill('123');
 
-      // Login button should be disabled
+      // Login stays enabled (a disabled button tells a keyboard user nothing);
+      // pressing it says what is wrong and moves to the PIN (audit F13)
       const loginBtn = loginForm.locator('button[type="submit"]');
-      await expect(loginBtn).toBeDisabled();
+      await loginBtn.click();
+      await expect(loginForm.getByRole('alert')).toContainText('PIN must be exactly 4 digits');
+      await expect(loginForm.locator('input[name="pin"]')).toBeFocused();
+      await expect(page.locator('qd-status')).toBeHidden();
     });
 
     test('should store PIN hash in IndexedDB', async ({ page }) => {

@@ -157,8 +157,10 @@ test.describe('DITA Student Flow', () => {
     const numericInput = quizTable.locator('.qd-quiz-input').first();
     await expect(numericInput).toBeVisible();
 
-    // Enter numeric value
+    // Enter numeric value and leave the field, which commits it: right or
+    // wrong is shown on commit, not at every keystroke (audit F15)
     await numericInput.fill('42.5');
+    await numericInput.press('Tab');
 
     // Wait for auto-save
     await page.waitForTimeout(500);

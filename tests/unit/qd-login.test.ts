@@ -63,8 +63,9 @@ describe('QdLogin Component', () => {
       const nameInput = inputs![0] as HTMLInputElement;
       const serviceIdInput = inputs![1] as HTMLInputElement;
 
-      expect(nameInput.placeholder).toContain('Name');
-      expect(serviceIdInput.placeholder).toContain('Service ID');
+      // Visible labels name the fields; placeholders only give an example (audit F12)
+      expect(nameInput.labels?.[0]?.textContent).toContain('Name');
+      expect(serviceIdInput.labels?.[0]?.textContent).toContain('Service ID');
     });
 
     it('should render the Login button and the instructor-login child', () => {
@@ -340,11 +341,25 @@ describe('QdLogin Component', () => {
       expect(name.getAttribute('aria-invalid')).toBe('true');
     });
 
-    it('labels every field for screen readers', () => {
-      for (const field of ['name', 'serviceId', 'pin']) {
-        const input = element.shadowRoot?.querySelector(`input[name="${field}"]`);
-        expect(input?.getAttribute('aria-label')).toBeTruthy();
+    it('labels every field with a visible label (audit F12)', () => {
+      const labels: Record<string, string> = {
+        name: 'Name',
+        serviceId: 'Service ID',
+        pin: 'PIN (4 digits)',
+      };
+      for (const [field, text] of Object.entries(labels)) {
+        const input = element.shadowRoot?.querySelector<HTMLInputElement>(`input[name="${field}"]`);
+        expect(input?.labels?.[0]?.textContent?.trim()).toBe(text);
+        expect(input?.hasAttribute('aria-label')).toBe(false);
       }
+    });
+
+    it('is not a live region, so problems are not read out while typing (audit F13)', async () => {
+      const nameInput = element.shadowRoot?.querySelector('input[name="name"]') as HTMLInputElement;
+      nameInput.value = 'J Smith';
+      nameInput.dispatchEvent(new Event('input'));
+      await element.updateComplete;
+      expect(element.shadowRoot?.querySelector('.hint-message')?.hasAttribute('role')).toBe(false);
     });
 
     it('should name the PIN length rule when the PIN is too short', async () => {
@@ -382,8 +397,7 @@ describe('QdLogin Component', () => {
     it('should state the 4-digit requirement on the PIN field', () => {
       const pinInput = element.shadowRoot?.querySelector('input[name="pin"]') as HTMLInputElement;
 
-      expect(pinInput.placeholder).toContain('4 digits');
-      expect(pinInput.getAttribute('aria-label')).toContain('4-digit PIN');
+      expect(pinInput.labels?.[0]?.textContent).toContain('4 digits');
     });
   });
 
@@ -417,7 +431,9 @@ describe('QdLogin Component', () => {
 
       expect(submitButton().textContent?.trim()).toBe('Confirm');
       const pinInput = element.shadowRoot?.querySelector('input[name="pin"]') as HTMLInputElement;
-      expect(pinInput.placeholder).toBe('Re-enter PIN');
+      // The field's own name says it is the confirm step, not only a one-off
+      // message a screen-reader user may have missed (audit F12)
+      expect(pinInput.labels?.[0]?.textContent?.trim()).toBe('Confirm PIN');
     });
 
     it('should ask for the PIN again instead of creating on the first press', async () => {
@@ -498,14 +514,23 @@ describe('QdLogin Component', () => {
   });
 
   describe('UI Behavior', () => {
-    it('should disable Login button when form is invalid', () => {
-      const buttons = element.shadowRoot?.querySelectorAll('button');
-      const loginBtn = Array.from(buttons || []).find((b) =>
-        b.classList.contains('login-btn'),
-      ) as HTMLButtonElement;
+    it('keeps Login enabled, and on an incomplete form says why and moves to the first problem (audit F13)', async () => {
+      const loginBtn = element.shadowRoot?.querySelector('button.login-btn') as HTMLButtonElement;
+      // A disabled button gives a keyboard or screen-reader user no feedback
+      expect(loginBtn.disabled).toBe(false);
 
-      // Initially disabled (empty form)
-      expect(loginBtn.disabled).toBe(true);
+      const nameInput = element.shadowRoot?.querySelector('input[name="name"]') as HTMLInputElement;
+      nameInput.value = 'J Smith';
+      nameInput.dispatchEvent(new Event('input'));
+      await element.updateComplete;
+      loginBtn.click();
+      await element.updateComplete;
+
+      const alert = element.shadowRoot?.querySelector('[role="alert"]');
+      expect(alert?.textContent?.trim()).toBe('Service ID required · PIN required');
+      const serviceId = element.shadowRoot?.querySelector('input[name="serviceId"]');
+      expect(element.shadowRoot?.activeElement).toBe(serviceId);
+      expect(serviceId?.getAttribute('aria-invalid')).toBe('true');
     });
 
     it('should enable Login button when form is valid', async () => {

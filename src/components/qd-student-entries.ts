@@ -39,7 +39,9 @@ export class QdStudentEntries extends LitElement {
     }
 
     .qd-no-entries {
-      color: var(--qd-color-text-subtle, #9ca3af);
+      /* Muted text: the subtle grey was 1.81:1 on the analysis cell's yellow
+         (audit F7) */
+      color: var(--qd-color-text-muted, #555);
       font-style: italic;
       font-size: 13px;
       padding: 8px 0;
