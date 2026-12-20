@@ -109,3 +109,25 @@
 :root[data-sx] .related-links .linklist .relinfotitle {
   color: var(--sx-muted);
 }
+
+/*
+ * The page-index link buttons (f13ldman.css .enterBtn: #EEE with #333 text).
+ * Once a student starts a page, its R/A/G badge paints the option's dark tint
+ * behind that #333 text, which then all but disappears. Give the buttons the
+ * option's surface and text, so a badge only changes the tint and edge.
+ */
+:root[data-sx] .enterBtn,
+:root[data-sx] .enterBtn:link,
+:root[data-sx] .enterBtn:visited {
+  font-family: var(--sx-heading-font, inherit);
+  font-weight: 600;
+  color: var(--sx-text);
+  background-color: var(--sx-surface);
+  border: 1px solid var(--sx-border);
+  border-radius: calc(var(--sx-radius) * 1);
+}
+:root[data-sx] .enterBtn:hover,
+:root[data-sx] .enterBtn:focus {
+  color: var(--sx-accent-text);
+  border-color: var(--sx-accent);
+}
