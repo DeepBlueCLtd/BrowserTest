@@ -624,13 +624,13 @@
   },
   "128": {
     "number": 128,
-    "published": "2026-12-20T08:29:36.391Z",
+    "published": "2026-12-20T08:45:11.704Z",
     "title": "Focus the PIN field after Create",
     "author": "IanMayo",
     "branch": "claude/project-thread-i20ota",
-    "sha": "3cd775ba35cd2c35ffe4a02a3b25f7953650a869",
+    "sha": "c297382e75edeb5e3f0f7ad1f3583fff9549f164",
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/128",
     "state": "open",
-    "updated": "2026-12-20T08:29:36.391Z"
+    "updated": "2026-12-20T08:45:11.704Z"
   }
 }
