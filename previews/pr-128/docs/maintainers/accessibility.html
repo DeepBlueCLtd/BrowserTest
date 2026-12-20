@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility · BrowserTest system documentation</title>
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
+<div class="layout">
+<nav class="site-nav" aria-label="Documentation">
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="technical-design.html">Technical design</a></li><li><a href="architecture-flows.html">Architecture flows</a></li><li><a href="contracts.html">Data contracts</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html" aria-current="page">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li><li><a href="../authors/user-guide.html">Student and instructor guide</a></li></ul>
+<h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+</nav>
+<main>
+<p class="section-label">Maintainers and developers</p>
+<h1 id="accessibility-audit-and-statement">Accessibility audit and statement</h1>
+<p>Target: <strong>WCAG 2.1 AA</strong> in Chrome or Edge on the classroom machine. This page records what has
+been checked, what was fixed, and what is still open. Update it after every audit.</p>
+<h2 id="audit-of-18-december-2026-issue-124">Audit of 18 December 2026 (issue #124)</h2>
+<p>How it was done: the published demo (<code>dita-demo/</code>) was driven in headless Chrome by Playwright
+through the student and instructor journeys. That covered keyboard-only use, focus after each
+step, Escape on dialogs, reflow at 320 and 640 CSS px (400% and 200% zoom on a 1280 px screen),
+and axe-core on states that the existing run did not reach.</p>
+<p><strong>Not done yet: a screen reader.</strong> No NVDA or JAWS testing was possible in the build
+environment. See <a href="#still-to-check-by-hand">Still to check by hand</a>.</p>
+<h3 id="found-and-fixed">Found and fixed</h3>
+<table>
+<thead>
+<tr>
+<th>WCAG</th>
+<th>Finding</th>
+<th>Fix</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1.4.3 Contrast</td>
+<td>&quot;✓ Correct&quot; feedback text was 4.3:1 on its green cell. The axe run only answered questions wrongly, so it never saw this state.</td>
+<td><code>--qd-color-success-strong</code> default darkened from <code>#1e7b34</code> to <code>#1a6b2d</code> (5.3:1)</td>
+<td><code>accessibility-keyboard.spec.ts</code></td>
+</tr>
+<tr>
+<td>1.4.10 Reflow</td>
+<td>At 320 px the student status panel ran off-screen and cut Logout in half. The instructor toolbar was twice the screen width.</td>
+<td>Status rows and the instructor toolbar wrap</td>
+<td><code>accessibility-keyboard.spec.ts</code></td>
+</tr>
+<tr>
+<td>2.4.3 Focus order</td>
+<td>After logging in (student or instructor), focus fell back to the top of the page, so keyboard users had to tab back through the WebHelp header.</td>
+<td>Focus moves to the status panel or the instructor toolbar, which are named regions, but only when focus has been lost</td>
+<td><code>accessibility-keyboard.spec.ts</code>, unit tests</td>
+</tr>
+</tbody></table>
+<h3 id="checked-and-passing">Checked and passing</h3>
+<ul>
+<li>The login form and the quiz controls can be reached and used with the keyboard, in a sensible
+tab order. MCQ answers can be changed with the arrow keys, and Enter submits the forms. The
+instructor toolbar is made of native buttons and a checkbox, all of which are focusable.</li>
+<li>The instructor login and scores dialogs take focus when they open. Escape closes them and puts
+focus back on the button that opened them.</li>
+<li>The scores dialog and the instructor&#39;s index page have no WCAG A/AA findings from axe-core.</li>
+<li>At 640 px (200% zoom) the quiz page does not scroll sideways.</li>
+<li>Quiz controls are named after their question, and results are shown by text and icon as well as
+colour (SRD 013 A11Y-01 to A11Y-03).</li>
+</ul>
+<h3 id="known-issues-not-fixed">Known issues, not fixed</h3>
+<table>
+<thead>
+<tr>
+<th>WCAG</th>
+<th>Issue</th>
+<th>Why not fixed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1.4.10 Reflow</td>
+<td>On the assessment index page, at 320 px the WebHelp link tiles are wider than the screen.</td>
+<td>The tiles&#39; style is in the publishing template (<code>dita/template/*.css</code>), so the fix needs an Oxygen republish to check. Tracked as an open item.</td>
+</tr>
+<tr>
+<td>Best practice</td>
+<td>The &quot;COMMERCIAL IN CONFIDENCE&quot; banner is a second <code>banner</code> landmark (axe, moderate).</td>
+<td>It is Oxygen&#39;s own protection banner, not this project&#39;s code.</td>
+</tr>
+<tr>
+<td>2.4.7 Focus visible</td>
+<td>Login and password fields show focus by a blue border and a very faint ring. That is visible, but weak.</td>
+<td>It meets 2.1 AA. Strengthen the ring if 2.2&#39;s focus-appearance rule is adopted.</td>
+</tr>
+<tr>
+<td>1.4.10 Reflow</td>
+<td>At 320 px a long MCQ option is cut off in the closed drop-down.</td>
+<td>The full text shows when the list opens. Narrow drop-downs behave like this in every browser.</td>
+</tr>
+</tbody></table>
+<h2 id="still-to-check-by-hand">Still to check by hand</h2>
+<p>Do these on a classroom machine with <strong>NVDA</strong> and Chrome or Edge before v1:</p>
+<ol>
+<li>Student login: are the labels, the hint and errors (&quot;Incorrect PIN…&quot;) read out?</li>
+<li>Quiz page: is each answer control read with its question? Is &quot;Correct&quot; or &quot;Incorrect&quot; announced
+after an answer is chosen (live region)?</li>
+<li>Analysis table: is each editable cell read as an edit field named after its row?</li>
+<li>Instructor: are the scores table headers read with each cell? Is the Erase All Data dialog
+read in full when it opens?</li>
+<li>Windows High Contrast mode: are the R/A/G page badges and the &quot;✓ / ✗&quot; marks still clear?</li>
+</ol>
+<p>Record the result here, with the NVDA and browser versions.</p>
+
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/system/maintainers/accessibility.md"><code>docs/system/maintainers/accessibility.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+</main>
+</div>
+</body>
+</html>
