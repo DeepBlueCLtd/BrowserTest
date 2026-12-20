@@ -1,0 +1,112 @@
+/*
+ * Option: "Night ops". Original to BrowserTest.
+ *
+ * Near-black with dim red, like a darkened control room. Red-only text is hard
+ * to read at length, so the text red is a light, warm one (over 7:1), the
+ * line-height is generous, and right and wrong differ by brightness, mark and
+ * card edge (solid or dashed), not by hue. The gram tool keeps its own colours,
+ * since they carry the data.
+ *
+ * Load after page-base.css and question-cards.css, so its overrides win.
+ */
+
+@media screen {
+  :root[data-sx] {
+    color-scheme: dark;
+    --wh-primary-bg: #0a0203;
+    --wh-primary-color: #ffb0a3;
+    --wh-secondary-bg: #050101;
+    --wh-secondary-color: #ffb0a3;
+    --wh-subtle-color: #1c0809;
+    --wh-top-menu-bg: #140506;
+    --wh-link-color: #ff8a7a;
+    --wh-related-links-color: #ff8a7a;
+    --wh-label-color: #f08c7c;
+    --wh-tile-bg: #140506;
+    --wh-tile-link-color: #ff8a7a;
+    --wh-main-page-shortdesc-color: #f08c7c;
+    --wh-publication-toc-bg: #140506;
+    --wh-publication-toc-color: #f08c7c;
+    --wh-publication-toc-border-color: #2e0d0f;
+    --wh-fig-border: #5a1c1f;
+    --wh-footer-bg: #050101;
+  }
+}
+
+:root {
+  --qd-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --qd-color-text: #ffb0a3;
+  --qd-color-text-muted: #f08c7c;
+  --qd-color-text-subtle: #d9705f;
+  --qd-color-on-accent: #140506;
+  --qd-color-on-dark: #ffb0a3;
+  --qd-color-divider-on-dark: rgba(255,138,122,0.3);
+  --qd-color-danger-on-dark: #ff9a8a;
+
+  --qd-color-surface: #140506;
+  --qd-color-surface-alt: #1c0809;
+  --qd-color-surface-muted: #2e0d0f;
+  --qd-color-border: #5a1c1f;
+  --qd-color-border-subtle: #2e0d0f;
+  --qd-color-border-strong: #8a3a35;
+  --qd-color-overlay: rgba(3,0,0,0.8);
+  --qd-color-shadow: rgba(0,0,0,0.6);
+
+  --qd-color-primary: #ff8a7a;
+  --qd-color-primary-strong: #ffb0a3;
+  --qd-color-primary-tint: #2e0d0f;
+  --qd-color-focus-ring: rgba(255,138,122,0.35);
+  --qd-color-neutral: #c0675a;
+  --qd-color-neutral-strong: #e0806f;
+
+  --qd-color-success: #ffd0b0;
+  --qd-color-success-strong: #ffe0cc;
+  --qd-color-success-tint: #2a140c;
+  --qd-color-danger: #e0453a;
+  --qd-color-danger-strong: #ff7a6b;
+  --qd-color-danger-tint: #33080a;
+  --qd-color-warning: #ff9a4a;
+  --qd-color-warning-strong: #ffb27a;
+  --qd-color-warning-tint: #2a1408;
+
+  --sx-recess: #050101;
+  --sx-surface: #140506;
+  --sx-surface-alt: #1c0809;
+  --sx-line: #2e0d0f;
+  --sx-border: #5a1c1f;
+  --sx-accent-dim: #5a1a1c;
+  --sx-accent-hover: #ffb0a3;
+  --sx-accent: #ff8a7a;
+  --sx-accent-text: #ffb0a3;
+  --sx-text: #ffb0a3;
+  --sx-muted: #f08c7c;
+  --sx-ok: #ffe0cc;
+  --sx-mono: ui-monospace, Menlo, Consolas, monospace;
+  --sx-heading-font: inherit;
+  --sx-label-font: inherit;
+  --sx-badge-font: var(--sx-mono);
+  --sx-radius: 4px;
+  --sx-header: #050101;
+}
+
+:root[data-sx] body {
+  line-height: 1.6;
+}
+:root[data-sx] h1,
+:root[data-sx] h1.title.topictitle1 {
+  color: #ffb0a3;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+:root[data-sx] .section > .sectiontitle {
+  color: #f08c7c;
+}
+
+/* Right: solid bright edge. Wrong: dashed dim edge. */
+:root .qd-quiz:not(.qd-quiz-instructor) tbody > tr:has(.qd-answer-correct) {
+  border-left: 4px solid #ffd0b0;
+}
+:root .qd-quiz:not(.qd-quiz-instructor) tbody > tr:has(.qd-answer-incorrect) {
+  border-left: 4px dashed #e0453a;
+}

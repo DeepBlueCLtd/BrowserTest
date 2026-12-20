@@ -55,6 +55,11 @@ that a later maintainer could otherwise undo by accident.</p>
 <td>As above</td>
 </tr>
 <tr>
+<td>Trial looks are shown to stakeholders as <strong>style options</strong> on the Pages site (<code>main/style-options/</code>): a copy of the demo with a switcher, built in CI from <code>docs/style-options/</code>. The demo itself is unchanged until an option is chosen.</td>
+<td>Stakeholders can compare the looks on the real demo, on the same page, before anything changes in the template. Each option is CSS only, so adopting one needs no script change.</td>
+<td>Project owner, 18 Dec 2026. PR #120, <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/style-options/README.md">style options</a></td>
+</tr>
+<tr>
 <td><strong>Risk accepted by the project owner:</strong> quiz answers ship obfuscated, with the key in the page (published answers) or the script (stored answers), not protected.</td>
 <td>Keeping answers off the student&#39;s machine needs a server, which the offline, air-gapped design rules out. Obfuscation stops a student reading answers at a glance; a student with developer tools can decode them.</td>
 <td>Project owner, 18 Dec 2026. <a href="../security/index.html#accepted-risk-obfuscated-answers">Reviewer summary</a></td>
