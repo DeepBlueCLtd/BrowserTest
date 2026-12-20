@@ -71,7 +71,10 @@ environment. See [Still to check by hand](#still-to-check-by-hand).
   tab order. MCQ answers can be changed with the arrow keys, and Enter submits the forms. The
   instructor toolbar is made of native buttons and a checkbox, all of which are focusable.
 - The instructor login and scores dialogs take focus when they open. Escape closes them and puts
-  focus back on the button that opened them.
+  focus back on the button that opened them. A dialog moves focus to its first field one frame
+  after opening, unless the user has already moved into one of its fields.
+- After **Create**, the student login moves focus to the PIN field for the repeated PIN, and back
+  there again if the two PINs do not match.
 - The scores dialog and the instructor's index page have no WCAG A/AA findings from axe-core.
 - At 640 px (200% zoom) the quiz page does not scroll sideways.
 - Quiz controls are named after their question, and results are shown by text and icon as well as

@@ -468,6 +468,38 @@ describe('QdLogin Component', () => {
       expect(submitButton().textContent?.trim()).toBe('Create');
     });
 
+    const pinInput = () =>
+      element.shadowRoot?.querySelector('input[name="pin"]') as HTMLInputElement;
+
+    it('moves the cursor to the PIN field after Create, ready for the repeat', async () => {
+      element['name'] = 'J Smith';
+      element['serviceId'] = '30012345';
+      element['pin'] = '1234';
+      element['isRegistered'] = false;
+      await element.updateComplete;
+      submitButton().focus();
+
+      await element['handleStudentLogin'](new Event('submit'));
+      await element.updateComplete;
+
+      expect(element.shadowRoot?.activeElement).toBe(pinInput());
+    });
+
+    it('moves the cursor to the PIN field when the repeated PIN does not match', async () => {
+      element['name'] = 'J Smith';
+      element['serviceId'] = '30012345';
+      element['isRegistered'] = false;
+      element['pendingPin'] = '1234';
+      element['pin'] = '9999';
+      await element.updateComplete;
+      submitButton().focus();
+
+      await element['handleStudentLogin'](new Event('submit'));
+      await element.updateComplete;
+
+      expect(element.shadowRoot?.activeElement).toBe(pinInput());
+    });
+
     it('should clear a half-finished create when the service ID changes', async () => {
       element['pendingPin'] = '1234';
       const serviceIdInput = element.shadowRoot?.querySelector(

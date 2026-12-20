@@ -260,6 +260,23 @@ describe('qd-modal', () => {
         document.activeElement === firstButton || document.activeElement === getCloseButton(),
       ).toBe(true);
     });
+    it('leaves focus alone when the user is already in a field of the modal', async () => {
+      // A fast typist (or a test) can reach the second field before the
+      // deferred first-field focus runs; moving them back would send the rest
+      // of their typing into the wrong field.
+      const el = await createModal();
+      el.innerHTML = '<div><input class="a" /><input class="b" /></div>';
+      await el.updateComplete;
+
+      el.show();
+      await el.updateComplete;
+      const second = el.querySelector<HTMLInputElement>('.b')!;
+      second.focus();
+
+      await new Promise((r) => setTimeout(r, 100));
+
+      expect(document.activeElement).toBe(second);
+    });
   });
 
   describe('modal collision', () => {
