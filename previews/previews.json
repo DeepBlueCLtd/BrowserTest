@@ -580,14 +580,14 @@
   },
   "120": {
     "number": 120,
-    "published": "2026-12-20T09:36:51.335Z",
+    "published": "2026-12-20T10:51:14.762Z",
     "title": "Publish style options for stakeholder feedback",
     "author": "IanMayo",
     "branch": "claude/project-thread-6x8bj8",
-    "sha": "281769abeec55a7a551a85b48157b8456435a61c",
+    "sha": "02b8325b6566ab94d115a696f8c11da515dcc511",
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/120",
     "state": "open",
-    "updated": "2026-12-20T09:36:51.335Z"
+    "updated": "2026-12-20T10:51:14.762Z"
   },
   "125": {
     "number": 125,
