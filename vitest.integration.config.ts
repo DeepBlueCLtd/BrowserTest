@@ -14,13 +14,14 @@ export default defineConfig({
       reportsDirectory: './coverage/integration',
       include: ['src/**/*.ts'],
       exclude: ['src/**/*.test.ts', 'src/**/*.spec.ts', 'src/types/**'],
-      // Ratchet: set at the measured level (2026-12-18, Vitest 5). Raise these when you add tests;
+      // Ratchet: set at the measured level (2026-12-18, Vitest 5; raised with the component
+      // flow tests for issue #123). Raise these when you add tests;
       // never lower them. Enforced in CI via test:coverage:* (see .github/workflows/ci.yml).
       thresholds: {
-        lines: 47,
-        functions: 43,
-        branches: 37,
-        statements: 46,
+        lines: 61,
+        functions: 58,
+        branches: 51,
+        statements: 60,
       },
     },
   },

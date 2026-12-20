@@ -212,10 +212,9 @@ describe('qd-instructor - Fresh Session Data Loading (FR-004)', () => {
     expect(freshToggle).toBeTruthy();
     expect(freshToggle.checked).toBe(false);
   });
-
-  it('does not announce show-answers after it has been removed from the page', async () => {
-    // The deferred announcement used to fire 100 ms later even if the element had gone,
-    // reaching a torn-down document (an intermittent unhandled error in CI).
+  it('does not dispatch the restored show-answers event after it is removed (issue #123)', async () => {
+    // A deferred dispatch that outlived its element fired after the test file's
+    // jsdom was torn down, and failed the whole run at random.
     const session: SessionData = {
       serviceId: 'INST001',
       name: 'Instructor',
@@ -229,16 +228,14 @@ describe('qd-instructor - Fresh Session Data Loading (FR-004)', () => {
     await loginInstructorForTest();
     sessionStorage.setItem('qd/instructor/showAnswers', 'true');
 
-    let announced = 0;
-    const listener = (): void => {
-      announced++;
-    };
-    const shortLived = document.createElement('qd-instructor');
-    shortLived.addEventListener('qd:instructor-show-answers', listener);
-    container.appendChild(shortLived);
-    shortLived.remove();
-    await new Promise((resolve) => setTimeout(resolve, 150));
+    const restored = document.createElement('qd-instructor');
+    let fired = 0;
+    restored.addEventListener('qd:instructor-show-answers', () => fired++);
+    container.appendChild(restored);
+    await restored.updateComplete;
+    restored.remove();
 
-    expect(announced).toBe(0);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(fired).toBe(0);
   });
 });

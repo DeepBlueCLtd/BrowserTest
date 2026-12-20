@@ -50,6 +50,11 @@
           "title": "Release process"
         },
         {
+          "src": "docs/system/maintainers/accessibility.md",
+          "out": "docs/maintainers/accessibility.html",
+          "title": "Accessibility"
+        },
+        {
           "src": "docs/system/maintainers/decisions.md",
           "out": "docs/maintainers/decisions.html",
           "title": "Decision log"

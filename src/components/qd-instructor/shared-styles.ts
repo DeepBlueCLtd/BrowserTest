@@ -20,8 +20,10 @@ export const sharedStyles = css`
   .instructor-panel {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap; /* reflows at 320 px wide (WCAG 1.4.10; issue #124) */
     align-items: center;
     gap: 8px;
+    max-width: 100%;
   }
 
   .instructor-title {

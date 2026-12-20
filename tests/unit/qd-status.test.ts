@@ -299,4 +299,35 @@ describe('QdStatus Component', () => {
       expect(shadow?.textContent).toContain('5');
     });
   });
+  describe('Focus after login (issue #124)', () => {
+    const studentSession = () =>
+      setJSON(STORAGE_KEYS.SESSION, {
+        serviceId: 'RN2344',
+        name: 'MAYO',
+        release: 'Test Release',
+        lastActivity: Date.now(),
+      });
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
+    const focusedPanel = () =>
+      element.shadowRoot?.activeElement?.classList.contains('status-panel');
+
+    it('takes focus when the login form that held it has gone', async () => {
+      studentSession();
+      (document.activeElement as HTMLElement | null)?.blur();
+      document.dispatchEvent(new CustomEvent('qd:login', { detail: { role: 'student' } }));
+      await settle();
+      expect(focusedPanel()).toBe(true);
+    });
+
+    it('leaves focus alone when a control on the page already has it', async () => {
+      studentSession();
+      const other = document.createElement('button');
+      container.appendChild(other);
+      other.focus();
+      document.dispatchEvent(new CustomEvent('qd:login', { detail: { role: 'student' } }));
+      await settle();
+      expect(document.activeElement).toBe(other);
+      expect(focusedPanel()).toBeFalsy();
+    });
+  });
 });

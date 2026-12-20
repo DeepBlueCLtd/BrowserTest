@@ -22,6 +22,7 @@ import '../qd-pin-reset-dialog.js';
 import '../qd-help-trigger.js';
 import '../qd-help-popup.js';
 import { getHelpContent } from '../../config/help-content.js';
+import { isFocusLost } from '../../utils/focus.js';
 
 /**
  * Main instructor panel orchestrating all sub-components
@@ -63,11 +64,11 @@ export class QdInstructor extends LitElement {
   @state()
   private showPinReset = false;
 
-  /** The deferred show-answers announcement, cancelled if the element leaves the page. */
-  private showAnswersTimer: ReturnType<typeof setTimeout> | undefined;
-
   @state()
   private helpOpen = false;
+
+  /** Deferred restore of the show-answers view; cleared if the element leaves the page */
+  private restoreAnswersTimer: ReturnType<typeof setTimeout> | undefined;
 
   connectedCallback() {
     super.connectedCallback();
@@ -89,8 +90,8 @@ export class QdInstructor extends LitElement {
       // If toggle was enabled and instructor is logged in, dispatch event to show answers
       if (this.showStudentAnswers && instructorActive) {
         // Dispatch after tables are enhanced (use setTimeout to defer)
-        this.showAnswersTimer = setTimeout(() => {
-          this.showAnswersTimer = undefined;
+        this.restoreAnswersTimer = setTimeout(() => {
+          this.restoreAnswersTimer = undefined;
           this.dispatchEvent(
             new CustomEvent('qd:instructor-show-answers', {
               bubbles: true,
@@ -107,8 +108,8 @@ export class QdInstructor extends LitElement {
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    clearTimeout(this.showAnswersTimer);
-    this.showAnswersTimer = undefined;
+    clearTimeout(this.restoreAnswersTimer);
+    this.restoreAnswersTimer = undefined;
     document.removeEventListener('qd:login', this.handleLoginEvent);
     document.removeEventListener('qd:logout', this.handleLogoutEvent);
   }
@@ -131,8 +132,23 @@ export class QdInstructor extends LitElement {
       this.unlock();
       // Load students data for export button
       void this.refreshStudents();
+      void this.takeFocusAfterLogin();
     }
   };
+
+  /**
+   * Move focus to the toolbar when the login dialog that held it has gone, so a
+   * keyboard user is not sent back to the top of the page (issue #124).
+   */
+  private async takeFocusAfterLogin(): Promise<void> {
+    await this.updateComplete;
+    // Let the login form or dialog finish closing: a closing <dialog> hands focus
+    // back to the button that opened it, which is hidden by then
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    if (this.isConnected && isFocusLost()) {
+      this.shadowRoot?.querySelector<HTMLElement>('.instructor-panel')?.focus();
+    }
+  }
 
   private handleLogoutEvent = (): void => {
     this.updateVisibility();
@@ -299,7 +315,7 @@ export class QdInstructor extends LitElement {
     }
 
     return html`
-      <div class="instructor-panel">
+      <div class="instructor-panel" role="region" aria-label="Instructor tools" tabindex="-1">
         <div class="instructor-title">
           Instructor Mode
           <qd-help-trigger
