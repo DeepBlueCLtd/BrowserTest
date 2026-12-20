@@ -7,6 +7,11 @@ import { SessionService } from '../services/session.js';
 import { info, warn } from '../utils/logger.js';
 import type { SessionData } from '../types/contracts.js';
 import { STORAGE_KEYS } from '../types/contracts.js';
+import '../components/qd-timeout-warning.js';
+import type { QdTimeoutWarning } from '../components/qd-timeout-warning.js';
+
+/** How long before the idle logout the warning appears */
+const WARNING_MS = 60_000;
 
 /**
  * Session coordinator for managing session lifecycle
@@ -14,6 +19,8 @@ import { STORAGE_KEYS } from '../types/contracts.js';
 export class SessionCoordinator {
   private sessionService: SessionService;
   private expiryTimeoutId?: number;
+  private warningTimeoutId?: number;
+  private warning?: QdTimeoutWarning;
   private activityTrackingActive = false;
 
   constructor() {
@@ -68,6 +75,7 @@ export class SessionCoordinator {
    * explain why the student was logged out (SRD 013 SEC-10).
    */
   private expireSession(): void {
+    this.hideWarning();
     sessionStorage.setItem(STORAGE_KEYS.SESSION_EXPIRED, new Date().toISOString());
     document.dispatchEvent(
       new CustomEvent('qd:session-expired', { bubbles: true, composed: true }),
@@ -100,7 +108,44 @@ export class SessionCoordinator {
       info('Session expired (timeout)');
       this.expireSession();
     }, timeUntilExpiry);
+
+    // Warn a minute before, with a way to stay (audit F6, WCAG 2.2.1)
+    this.hideWarning();
+    if (this.warningTimeoutId !== undefined) {
+      window.clearTimeout(this.warningTimeoutId);
+    }
+    this.warningTimeoutId = window.setTimeout(
+      () => this.showWarning(Math.round(Math.min(timeUntilExpiry, WARNING_MS) / 1000)),
+      Math.max(0, timeUntilExpiry - WARNING_MS),
+    );
   }
+
+  /** Show the timeout warning, unless it is already showing. */
+  private showWarning(seconds: number): void {
+    if (this.warning || !this.sessionService.getSession()) return;
+    const warning = document.createElement('qd-timeout-warning');
+    warning.seconds = seconds;
+    warning.addEventListener('qd:stay-logged-in', this.handleStayLoggedIn);
+    document.body.appendChild(warning);
+    this.warning = warning;
+  }
+
+  /** Remove the timeout warning, if it is showing. */
+  private hideWarning(): void {
+    this.warning?.remove();
+    this.warning = undefined;
+  }
+
+  /** The student chose to keep the session: extend it now, without the debounce. */
+  private handleStayLoggedIn = (): void => {
+    this.sessionService.updateActivity();
+    const session = this.sessionService.getSession();
+    if (session) {
+      this.scheduleExpiryCheck(session);
+    } else {
+      this.hideWarning();
+    }
+  };
 
   /**
    * Setup activity tracking to extend session on user interaction
@@ -126,12 +171,17 @@ export class SessionCoordinator {
       }
     };
 
-    // Track common user activities
-    const events = ['click', 'keydown', 'scroll', 'mousemove'];
+    // Track common user activities. focusin counts too: a screen reader keeps
+    // its reading keys, but moving through controls still moves focus (audit F6)
+    const events = ['click', 'keydown', 'scroll', 'mousemove', 'focusin'];
 
     // Debounce activity updates to avoid excessive writes
     let activityDebounceTimeout: number | undefined;
-    const debouncedHandler = (): void => {
+    const debouncedHandler = (event: Event): void => {
+      // The warning taking focus is not the student coming back
+      if (this.warning && event.composedPath().includes(this.warning)) {
+        return;
+      }
       if (activityDebounceTimeout !== undefined) {
         window.clearTimeout(activityDebounceTimeout);
       }
@@ -153,6 +203,10 @@ export class SessionCoordinator {
     if (this.expiryTimeoutId !== undefined) {
       window.clearTimeout(this.expiryTimeoutId);
     }
+    if (this.warningTimeoutId !== undefined) {
+      window.clearTimeout(this.warningTimeoutId);
+    }
+    this.hideWarning();
     document.removeEventListener('qd:login', this.handleLogin);
   }
 

@@ -53,7 +53,7 @@ export class QdPasswordModal extends LitElement {
     input[type='password']:focus {
       outline: none;
       border-color: var(--qd-color-primary, #0066cc);
-      box-shadow: 0 0 0 2px var(--qd-color-focus-ring, rgba(0, 102, 204, 0.1));
+      box-shadow: 0 0 0 2px var(--qd-color-focus-ring, rgba(0, 102, 204, 0.45));
     }
 
     .error-message {
@@ -228,11 +228,18 @@ export class QdPasswordModal extends LitElement {
                       .value=${this.password}
                       @input=${this.handleInput}
                       required
-                      aria-label="Enter your password"
+                      aria-invalid=${this.error ? 'true' : 'false'}
+                      aria-describedby=${this.error ? 'password-error' : nothing}
                     />
                   </div>
 
-                  ${this.error ? html`<div class="error-message">${this.error}</div>` : ''}
+                  ${
+                    this.error
+                      ? html`<div class="error-message" id="password-error" role="alert">
+                          ${this.error}
+                        </div>`
+                      : ''
+                  }
 
                   <div class="button-row">
                     <button type="button" @click=${this.handleCancel}>Cancel</button>

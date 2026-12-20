@@ -225,9 +225,14 @@ function enhanceInteractive(table: HTMLTableElement, metadata: AnalysisTableMeta
     // Expose it as a named text box (SRD 013 A11Y-03)
     cell.setAttribute('role', 'textbox');
     cell.setAttribute('aria-multiline', 'true');
-    const label = findCellLabel(cells, col);
-    if (label) {
-      cell.setAttribute('aria-labelledby', ensureId(label, 'qd-analysis-label'));
+    const labels = [findCellLabel(cells, col), findColumnHeader(table, col)].filter(
+      (el): el is HTMLTableCellElement => el !== undefined,
+    );
+    if (labels.length > 0) {
+      cell.setAttribute(
+        'aria-labelledby',
+        labels.map((el) => ensureId(el, 'qd-analysis-label')).join(' '),
+      );
     }
 
     // Setup auto-save on input
@@ -246,8 +251,8 @@ function enhanceInteractive(table: HTMLTableElement, metadata: AnalysisTableMeta
 }
 
 /**
- * Find the cell that labels an editable analysis cell: the nearest
- * non-editable cell to its left in the same row (the row header, as in
+ * Find the cell that labels an editable analysis cell's row: the first
+ * non-editable cell with text in the row (the row header, as in "C-001" or
  * "Threat Assessment:").
  *
  * @param cells - Cells of the row
@@ -258,13 +263,29 @@ function findCellLabel(
   cells: HTMLTableCellElement[],
   col: number,
 ): HTMLTableCellElement | undefined {
-  for (let i = col - 1; i >= 0; i--) {
+  // The row's own label: its first read-only cell with text (the row header in
+  // a grid, the label beside the box in a form-like table). The nearest cell
+  // to the left was used before, which named every box in a grid row after
+  // the same data value (audit F2).
+  for (let i = 0; i < col; i++) {
     const candidate = cells[i];
     if (candidate && !isCellEditable(candidate) && candidate.textContent?.trim()) {
       return candidate;
     }
   }
   return undefined;
+}
+
+/**
+ * Find the header of a column, when the table has a header row.
+ *
+ * @param table - Analysis table
+ * @param col - Column index
+ * @returns The header cell, if it has text
+ */
+function findColumnHeader(table: HTMLTableElement, col: number): HTMLTableCellElement | undefined {
+  const header = table.tHead?.rows[0]?.cells[col];
+  return header?.textContent?.trim() ? header : undefined;
 }
 
 /**

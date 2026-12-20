@@ -100,6 +100,21 @@ describe('qd-student-table', () => {
     expect(button?.textContent?.trim()).toBe('Reset');
   });
 
+  it('names each row button after its student, so a list of buttons is not all "Reset" (audit F16)', async () => {
+    el.actionLabel = 'Reset';
+    el.actionName = 'Reset PIN';
+    await el.updateComplete;
+    const names = Array.from(
+      el.shadowRoot?.querySelectorAll('tbody tr button.action-btn') ?? [],
+    ).map((b) => b.getAttribute('aria-label'));
+    expect(names).toEqual(['Reset PIN for Alice Smith', 'Reset PIN for Bob Jones']);
+  });
+
+  it('labels the search box, not only with a placeholder', () => {
+    const input = el.shadowRoot?.querySelector('input.search-input');
+    expect(input?.getAttribute('aria-label')).toBe('Search by name or service ID');
+  });
+
   it('renders student-supplied names as inert text (auto-escaped)', async () => {
     el.students = [makeStudent('30033333', '<img src=x onerror=alert(1)>')];
     await el.updateComplete;

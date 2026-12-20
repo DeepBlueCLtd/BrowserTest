@@ -165,40 +165,25 @@ test.describe('Build Info Display', () => {
     expect(tooltipContent).toMatch(/Version \S+, build ([0-9a-f]{8}|development)/);
   });
 
-  test('should be keyboard accessible with tabindex', async ({ page }) => {
+  test('should be a real button, reachable with Tab', async ({ page }) => {
     await loginAsStudent(page);
 
-    const buildInfo = page.locator('qd-status qd-build-info');
-
-    // Check info icon has tabindex for keyboard access
-    const tabindex = await buildInfo.evaluate((el) => {
-      const shadow = el.shadowRoot;
-      if (!shadow) return null;
-      const icon = shadow.querySelector('.info-icon');
-      return icon?.getAttribute('tabindex');
+    // A native button: focusable, and does not claim a role it cannot honour
+    const button = page.locator('qd-status qd-build-info').getByRole('button', {
+      name: 'Build information',
     });
-
-    expect(tabindex).toBe('0');
+    await expect(button).toBeVisible();
+    expect(await button.evaluate((el) => el.tagName)).toBe('BUTTON');
   });
 
-  test('should have accessible role and label', async ({ page }) => {
+  test('should describe itself with the build details', async ({ page }) => {
     await loginAsStudent(page);
 
-    const buildInfo = page.locator('qd-status qd-build-info');
-
-    // Check accessibility attributes
-    const a11y = await buildInfo.evaluate((el) => {
-      const shadow = el.shadowRoot;
-      if (!shadow) return { role: null, label: null };
-      const icon = shadow.querySelector('.info-icon');
-      return {
-        role: icon?.getAttribute('role'),
-        label: icon?.getAttribute('aria-label'),
-      };
+    // The tooltip is the button's description, so a screen reader reads it
+    const button = page.locator('qd-status qd-build-info').getByRole('button', {
+      name: 'Build information',
     });
-
-    expect(a11y.role).toBe('button');
-    expect(a11y.label).toBe('Build information');
+    await expect(button).toHaveAccessibleDescription(/Version .*, build /);
   });
 
   test('should show tooltip on focus (keyboard navigation)', async ({ page }) => {

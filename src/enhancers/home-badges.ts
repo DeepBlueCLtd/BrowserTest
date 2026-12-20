@@ -50,7 +50,25 @@ function clearBadges(link: HTMLElement): void {
   Object.values(BADGE_CLASSES).forEach((className) => {
     link.classList.remove(className);
   });
+  link.querySelector(`.${BADGE_STATE_CLASS}`)?.remove();
+  link.querySelector(`.${BADGE_SEPARATOR_CLASS}`)?.remove();
 }
+
+/** Class of the label that says a page's state in words */
+const BADGE_STATE_CLASS = 'qd-badge-state';
+
+/** Class of the hidden comma between the link text and its state, so a screen reader pauses */
+const BADGE_SEPARATOR_CLASS = 'qd-badge-sep';
+
+/**
+ * Each state in words. Colour alone told a screen-reader user nothing, and
+ * vanished in Windows High Contrast (audit F5, WCAG 1.4.1).
+ */
+const STATE_TEXT: Record<CompletionState, string> = {
+  unstarted: 'Not started',
+  incomplete: 'In progress',
+  complete: 'Complete',
+};
 
 /**
  * Apply badge class to a link element
@@ -66,6 +84,14 @@ function applyBadge(link: HTMLElement, state: CompletionState): void {
   const badgeColor = STATE_TO_BADGE[state];
   const badgeClass = BADGE_CLASSES[badgeColor];
   link.classList.add(badgeClass);
+
+  const separator = document.createElement('span');
+  separator.className = BADGE_SEPARATOR_CLASS;
+  separator.textContent = ', ';
+  const label = document.createElement('span');
+  label.className = BADGE_STATE_CLASS;
+  label.textContent = STATE_TEXT[state];
+  link.append(separator, label);
 }
 
 /**

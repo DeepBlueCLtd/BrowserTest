@@ -161,7 +161,7 @@ export const sharedStyles = css`
   textarea:focus {
     outline: none;
     border-color: var(--qd-color-primary, #007bff);
-    box-shadow: 0 0 0 3px var(--qd-color-focus-ring, rgba(0, 123, 255, 0.1));
+    box-shadow: 0 0 0 3px var(--qd-color-focus-ring, rgba(0, 102, 204, 0.45));
   }
 
   .error {

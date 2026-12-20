@@ -37,12 +37,33 @@ export class QdStudentAnswers extends LitElement {
       line-height: 1.4;
     }
 
+    /* The -strong text colours (5:1 and more on this panel); the old fallbacks
+       were 2.97:1 and 4.29:1, and right or wrong was shown by colour alone
+       (audit F7) */
     .qd-student-answer.qd-correct {
-      color: var(--qd-color-success-strong, #28a745);
+      color: var(--qd-color-success-strong, #1a6b2d);
     }
 
     .qd-student-answer.qd-incorrect {
-      color: var(--qd-color-danger-strong, #dc3545);
+      color: var(--qd-color-danger-strong, #b02a37);
+    }
+
+    .qd-mark {
+      display: inline-block;
+      width: 1.2em;
+      font-weight: 700;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .qd-student-name {
@@ -54,7 +75,7 @@ export class QdStudentAnswers extends LitElement {
     }
 
     .qd-timestamp {
-      color: var(--qd-color-neutral, #6c757d);
+      color: var(--qd-color-text-muted, #555);
       font-size: 11px;
       margin-left: 8px;
     }
@@ -64,6 +85,8 @@ export class QdStudentAnswers extends LitElement {
     return this.answers.map(
       (sa) =>
         html`<div class="qd-student-answer ${sa.cssClass}">
+          <span class="qd-mark" aria-hidden="true">${sa.success ? '✓' : '✗'}</span>
+          <span class="sr-only">${sa.success ? 'correct' : 'incorrect'}</span>
           <span class="qd-student-name">${sa.name} (${sa.maskedServiceId})</span>:
           <span class="qd-student-answer-text">${sa.answer}</span>
           <span class="qd-timestamp">${sa.formattedTimestamp}</span>

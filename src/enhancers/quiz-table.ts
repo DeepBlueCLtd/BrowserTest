@@ -305,10 +305,14 @@ function enhanceInteractive(table: HTMLTableElement, metadata: QuizTableMetadata
     }
 
     if (input instanceof HTMLSelectElement) {
-      // MCQ: each choice is a committed answer
-      input.addEventListener('change', () => {
-        handleAnswerInput(table, metadata, index, input.value, true);
-      });
+      wireChoiceCommit(
+        input,
+        input.value,
+        (value) => {
+          handleAnswerInput(table, metadata, index, value, true);
+        },
+        () => clearValidationFeedback(answerCell),
+      );
       return;
     }
 
@@ -474,4 +478,68 @@ export function resetQuizTableToNonInteractive(table: HTMLTableElement): void {
   setLoginNotice(table, true);
 
   info('Quiz table reset to non-interactive mode');
+}
+
+/** Keys that never change a closed drop-down's value. */
+const NON_CHOOSING_KEYS = new Set(['Enter', 'Tab', 'Escape', 'Shift', 'Control', 'Alt', 'Meta']);
+
+/**
+ * Decide when a drop-down choice counts as an attempt (audit F1).
+ *
+ * A choice picked from the open list commits at once. In Chrome and Edge on
+ * Windows and Linux, though, the arrow keys (and typed letters) change a
+ * closed drop-down's value and fire `change` at every step, so a keyboard or
+ * screen-reader student passes through options on the way to the one they
+ * want. Those steps are held, without feedback, and the choice commits when
+ * the student presses Enter or leaves the question, as a numeric answer
+ * commits when its field is left. Leaving with the committed choice unchanged
+ * counts nothing.
+ *
+ * @param select - The question's drop-down
+ * @param committed - The answer already stored for the question, if any
+ * @param commit - Commits a choice as an attempt
+ * @param onHeld - Called when a keyboard step is held (clears stale feedback)
+ */
+export function wireChoiceCommit(
+  select: HTMLSelectElement,
+  committed: string,
+  commit: (value: string) => void,
+  onHeld: () => void,
+): void {
+  let lastCommitted = committed;
+  let keyStep = false;
+  let held = false;
+
+  const commitIfChanged = (): void => {
+    held = false;
+    if (select.value === lastCommitted || select.value === '') return;
+    lastCommitted = select.value;
+    commit(select.value);
+  };
+
+  select.addEventListener('keydown', (event: KeyboardEvent) => {
+    if (event.key === 'Enter') {
+      if (held) commitIfChanged();
+      return;
+    }
+    if (NON_CHOOSING_KEYS.has(event.key)) return;
+    // The change event this key causes, if any, fires during the key press
+    keyStep = true;
+    setTimeout(() => {
+      keyStep = false;
+    }, 0);
+  });
+
+  select.addEventListener('change', () => {
+    if (keyStep) {
+      held = true;
+      onHeld();
+      return;
+    }
+    commitIfChanged();
+  });
+
+  select.addEventListener('blur', () => {
+    if (held) commitIfChanged();
+  });
 }
