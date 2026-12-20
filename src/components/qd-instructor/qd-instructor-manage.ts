@@ -151,12 +151,13 @@ export class QdInstructorManage extends LitElement {
         <span slot="header">Confirm Data Deletion</span>
         <div class="qd-erase-dialog" style="max-width: 500px;">
           <p
-            style="color: var(--qd-color-danger-strong, #dc3545); font-weight: 600; margin: 12px 0;"
+            id="qd-erase-warning"
+            style="color: var(--qd-color-danger-strong, #b02a37); font-weight: 600; margin: 12px 0;"
           >
             ⚠️ This will permanently delete all student quiz data, answers, and progress.
           </p>
 
-          <p style="margin: 12px 0; color: var(--qd-color-text, #333);">
+          <p id="qd-erase-undo" style="margin: 12px 0; color: var(--qd-color-text, #333);">
             This action cannot be undone. All students will need to start over.
           </p>
 
@@ -170,6 +171,7 @@ export class QdInstructorManage extends LitElement {
           <input
             id="qd-erase-confirm"
             type="text"
+            aria-describedby="qd-erase-warning qd-erase-undo"
             .value=${this.confirmText}
             @input=${this.handleConfirmInput}
             placeholder="DELETE ALL DATA"

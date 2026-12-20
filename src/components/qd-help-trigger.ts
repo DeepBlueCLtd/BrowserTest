@@ -32,8 +32,9 @@ export class QdHelpTrigger extends LitElement {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 20px;
-      height: 20px;
+      /* 24 px: the WCAG 2.2 minimum target size (audit F9) */
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: var(--qd-color-primary, #0066cc);
       color: var(--qd-color-on-accent, white);

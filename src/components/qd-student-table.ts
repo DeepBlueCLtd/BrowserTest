@@ -26,6 +26,14 @@ export class QdStudentTable extends LitElement {
   @property({ type: String })
   actionLabel = 'Select';
 
+  /**
+   * What the row button does, for its accessible name: "<actionName> for
+   * <student>". Defaults to the label. Without it, a screen reader listing the
+   * buttons heard "Reset" once per student (audit F16).
+   */
+  @property({ type: String })
+  actionName = '';
+
   @state()
   private searchText = '';
 
@@ -47,7 +55,7 @@ export class QdStudentTable extends LitElement {
     .search-input:focus {
       outline: none;
       border-color: var(--qd-color-primary, #0066cc);
-      box-shadow: 0 0 0 2px var(--qd-color-focus-ring, rgba(0, 102, 204, 0.1));
+      box-shadow: 0 0 0 2px var(--qd-color-focus-ring, rgba(0, 102, 204, 0.45));
     }
 
     .student-table-container {
@@ -90,24 +98,27 @@ export class QdStudentTable extends LitElement {
       border-bottom: none;
     }
 
+    /* White on the strong danger colour at 12 px; the orange was 3.16:1 at
+       10 px (audit F8) */
     .action-btn {
-      background: var(--qd-color-warning, #ff5722);
+      background: var(--qd-color-danger-strong, #b02a37);
       color: var(--qd-color-on-accent, white);
       border: none;
       border-radius: 4px;
-      padding: 4px 8px;
-      font-size: 10px;
+      min-height: 24px;
+      padding: 4px 10px;
+      font-size: 12px;
       cursor: pointer;
     }
 
     .action-btn:hover {
-      background: var(--qd-color-warning, #e64a19);
+      background: var(--qd-color-danger, #d32f2f);
     }
 
     .empty-message {
       padding: 16px;
       text-align: center;
-      color: var(--qd-color-text-muted, #666);
+      color: var(--qd-color-text-muted, #555);
       font-size: 12px;
     }
   `;
@@ -139,6 +150,7 @@ export class QdStudentTable extends LitElement {
         type="text"
         class="search-input"
         placeholder="Search by name or ID..."
+        aria-label="Search by name or service ID"
         .value=${this.searchText}
         @input=${this.handleSearchInput}
       />
@@ -166,6 +178,7 @@ export class QdStudentTable extends LitElement {
                           <button
                             class="action-btn"
                             type="button"
+                            aria-label="${this.actionName || this.actionLabel} for ${s.name}"
                             @click=${() => this.emitSelect(s)}
                           >
                             ${this.actionLabel}

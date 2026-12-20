@@ -38,6 +38,9 @@ describe('qd-student-answers', () => {
 
     const entry = el.shadowRoot?.querySelector('.qd-student-answer');
     expect(entry?.classList.contains('qd-correct')).toBe(true);
+    // Right or wrong in text as well as colour (audit F7, WCAG 1.4.1)
+    expect(entry?.textContent).toContain('✓');
+    expect(entry?.querySelector('.qd-sr-only, .sr-only')?.textContent).toBe('correct');
     expect(entry?.querySelector('.qd-student-name')?.textContent).toContain('Alice');
     expect(entry?.querySelector('.qd-student-name')?.textContent).toContain('2344');
     // Styles are encapsulated (shadow root carries adoptedStyleSheets/<style>).

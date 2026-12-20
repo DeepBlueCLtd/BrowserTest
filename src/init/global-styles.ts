@@ -24,6 +24,17 @@ const GLOBAL_CSS = `
       border-radius: 4px;
     }
 
+    /*
+     * A visible focus ring on every answer control: the WebHelp page CSS
+     * removes the browser's own from text inputs, which left the numeric
+     * answer box with no focus indicator at all (audit F3, WCAG 2.4.7)
+     */
+    .qd-quiz-interactive .qd-quiz-input:focus-visible,
+    .qd-analysis-interactive .qd-editable:focus-visible {
+      outline: 2px solid var(--qd-color-primary, #0066cc);
+      outline-offset: 2px;
+    }
+
     /* Ensure select elements inherit font properly */
     .qd-quiz-interactive select.qd-quiz-input {
       font-family: inherit;
@@ -132,6 +143,30 @@ const GLOBAL_CSS = `
     .qd-badge-green {
       border-left: 4px solid var(--qd-color-success, #4caf50) !important;
       background-color: var(--qd-color-success-tint, #e8f5e9) !important;
+    }
+
+    /* The page state in words, beside the colour (audit F5). The border is
+       currentColor, so it stays visible in Windows High Contrast. */
+    .qd-badge-state {
+      display: inline-block;
+      margin-left: 0.6em;
+      padding: 0.1em 0.5em;
+      border: 1px solid currentColor;
+      border-radius: 1em;
+      font-size: 0.55em;
+      font-weight: 600;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    /* A comma for screen readers only, so the title and state are not run together */
+    .qd-badge-sep {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
 
     /* Instructor-mode student answers/entries are now rendered by the

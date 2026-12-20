@@ -115,9 +115,15 @@ export async function saveAnswer(
       onSavedDom: () => {
         const row = table.querySelector(`tbody tr:nth-child(${questionIndex + 1})`);
         const answerCell = row?.querySelector('td:nth-child(2)');
-        if (answerCell) {
-          applyValidationStyling(answerCell, success);
+        if (!answerCell) return;
+        // Right or wrong is shown, and said, once per committed answer: a
+        // provisional save while typing only withdraws a verdict that no
+        // longer applies (audit F15)
+        if (!commit) {
+          clearValidationFeedback(answerCell);
+          return;
         }
+        applyValidationStyling(answerCell, success);
         // Say the result as well as colouring it (SRD 013 A11Y-02)
         announce(`Question ${questionIndex + 1}: ${success ? 'correct' : 'incorrect'}`);
       },

@@ -125,6 +125,18 @@ export class QdStatus extends LitElement {
       color: var(--qd-color-text-muted, #555);
     }
 
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     .status-indicator {
       width: 12px;
       height: 12px;
@@ -203,7 +215,8 @@ export class QdStatus extends LitElement {
         <div class="top-row">
           <span class="user-info">
             <span class="user-label">Test progress:</span>
-            ${this.name} **${last4}
+            ${this.name} <span class="masked-id" aria-hidden="true">**${last4}</span
+            ><span class="sr-only">ID ending ${last4}</span>
           </span>
           <qd-help-trigger
             panelType="status"

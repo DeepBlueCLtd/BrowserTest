@@ -18,11 +18,12 @@ and digits) and a 4-digit PIN.
 - **First time:** the button reads **Create**. You type the PIN twice, and it becomes your PIN
   for this course.
 - **After that:** the button reads **Login**, and you use the same PIN.
-- If the form will not let you log in, it lists every problem under the fields.
+- If something is wrong when you press the button, the form says what (it is read out by a
+  screen reader) and puts the cursor in the first field to fix.
 - Three wrong PINs lock that service ID for 30 seconds.
 - Forgotten your PIN? Ask the instructor to reset it. You then set a new one at your next login.
 
-![The login panel, with the reason the button is disabled listed beneath it](../../walkthrough/img/02-validation.png)
+![The login panel, with the problems listed beneath it](../../walkthrough/img/02-validation.png)
 
 Your service ID is not checked against any list. Whoever first logs in with an ID owns that
 record, so use your own.
@@ -31,7 +32,9 @@ record, so use your own.
 
 Before you log in, quiz pages show the questions with a note to log in first. Once logged in:
 
-- **Multiple choice:** pick an option. The result shows at once: **✓ Correct** or **✗ Incorrect**.
+- **Multiple choice:** pick an option. With the mouse the result shows at once: **✓ Correct** or
+  **✗ Incorrect**. With the keyboard, the arrow keys only browse the options; the answer counts
+  when you press Enter or Tab away, so browsing is not a wrong first try.
 - **Numbers:** type the value and move out of the field. An answer within the author's tolerance
   is correct. Text that is not a number is not saved, and you are told why.
 - You can try again. Every try is kept, and the instructor sees how many you needed and whether
@@ -58,11 +61,15 @@ Page links on the contents page carry a coloured dot:
 | Amber | Started, with a question unanswered or wrong, or an analysis cell empty |
 | Green | Every question right and every analysis cell filled |
 
+Each link also says its state in words (Not started, In progress, Complete), so the colour is not
+the only sign.
+
 ### Logging out, and the time limit
 
 Log out when you finish, so the next person does not use your session. If nobody touches the page
-for 10 minutes, the session ends by itself, and the login form says so. Your answers are kept
-either way.
+for 10 minutes, the session ends by itself, and the login form says so. A minute before that, a
+notice asks whether you are still there: press **Stay logged in** to carry on. Your answers are
+kept either way.
 
 ## For instructors
 
