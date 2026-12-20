@@ -174,6 +174,57 @@ describe('Home Page Badges', () => {
     });
   });
 
+  describe('State in words (audit F5)', () => {
+    const stateText = (link: Element | null) =>
+      link?.querySelector('.qd-badge-state')?.textContent?.trim();
+
+    it('says each page state in text, not only in colour', () => {
+      const cache: SessionCache = {
+        totals: { total: 0, answered: 0, correct: 0 },
+        pages: {
+          'page-1': { state: 'complete', total: 2, answered: 2, correct: 2, answers: [] },
+          'page-2': { state: 'incomplete', total: 2, answered: 1, correct: 1, answers: [] },
+        },
+      };
+      setJSON(STORAGE_KEYS.CACHE, cache);
+      enhanceHomeBadges();
+
+      expect(stateText(document.querySelector('[data-page-id="page-1"]'))).toBe('Complete');
+      expect(stateText(document.querySelector('[data-page-id="page-2"]'))).toBe('In progress');
+      expect(stateText(document.querySelector('[data-page-id="page-3"]'))).toBe('Not started');
+    });
+
+    it('separates the state from the link text, so it is not read as one word', () => {
+      setJSON(STORAGE_KEYS.CACHE, { totals: { total: 0, answered: 0, correct: 0 }, pages: {} });
+      enhanceHomeBadges();
+      const link = document.querySelector('[data-page-id="page-1"]');
+      expect(link?.textContent).toMatch(/Lesson 1\W+Not started$/);
+    });
+
+    it('keeps one state label per link as the state changes, and removes it on logout', () => {
+      const cache: SessionCache = {
+        totals: { total: 0, answered: 0, correct: 0 },
+        pages: { 'page-1': { state: 'unstarted', total: 0, answered: 0, correct: 0, answers: [] } },
+      };
+      setJSON(STORAGE_KEYS.CACHE, cache);
+      enhanceHomeBadges();
+      const link = document.querySelector('[data-page-id="page-1"]');
+
+      cache.pages['page-1']!.state = 'incomplete';
+      setJSON(STORAGE_KEYS.CACHE, cache);
+      document.dispatchEvent(
+        new CustomEvent('qd:state-changed', { detail: { pageId: 'page-1', state: 'incomplete' } }),
+      );
+      expect(link?.querySelectorAll('.qd-badge-state')).toHaveLength(1);
+      expect(stateText(link)).toBe('In progress');
+
+      sessionStorage.removeItem(STORAGE_KEYS.CACHE);
+      document.dispatchEvent(new CustomEvent('qd:logout'));
+      expect(link?.querySelector('.qd-badge-state')).toBeNull();
+      expect(link?.textContent?.trim()).toBe('Lesson 1');
+    });
+  });
+
   describe('Edge Cases', () => {
     it('should handle empty cache pages object', () => {
       const cache: SessionCache = {

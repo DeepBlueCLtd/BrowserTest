@@ -63,7 +63,7 @@ export class QdPinResetDialog extends LitElement {
     }
 
     .pin-reset-content {
-      min-width: 400px;
+      min-width: min(400px, 100%); /* fits 320 px screens (audit F11) */
       max-width: 500px;
     }
 
@@ -198,7 +198,7 @@ export class QdPinResetDialog extends LitElement {
     // Student name and service ID come from stored records: escape them before
     // they reach qd-confirm-dialog, which renders the message with unsafeHTML.
     const confirmMessage = student
-      ? `Reset PIN for <strong>${escapeHtml(student.name)}</strong> (${escapeHtml(student.serviceId)})?<br><span style="font-size: 11px; color: var(--qd-color-text-muted, #666);">They will need to create a new PIN on next login.</span>`
+      ? `Reset PIN for <strong>${escapeHtml(student.name)}</strong> (${escapeHtml(student.serviceId)})?<br><span style="font-size: 11px; color: var(--qd-color-text-muted, #555);">They will need to create a new PIN on next login.</span>`
       : '';
 
     return html`
@@ -215,6 +215,7 @@ export class QdPinResetDialog extends LitElement {
                   <qd-student-table
                     .students=${this.students}
                     actionLabel="Reset"
+                    actionName="Reset PIN"
                     @select=${(e: CustomEvent<StudentRecord>) => this.handleResetClick(e.detail)}
                   ></qd-student-table>
 

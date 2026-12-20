@@ -70,6 +70,13 @@ export class QdModal extends LitElement {
       animation: qd-modal-slideIn 0.15s ease-out;
     }
 
+    /* No slide-in for people who ask the system for less motion */
+    @media (prefers-reduced-motion: reduce) {
+      dialog[open] {
+        animation: none;
+      }
+    }
+
     dialog::backdrop {
       background: var(--qd-color-overlay, rgba(0, 0, 0, 0.5));
     }
@@ -105,7 +112,7 @@ export class QdModal extends LitElement {
       cursor: pointer;
       padding: 4px 8px;
       font-size: 20px;
-      color: var(--qd-color-text-muted, #666);
+      color: var(--qd-color-text-muted, #555);
       line-height: 1;
       border-radius: 4px;
       transition:

@@ -354,4 +354,60 @@ describe('SessionCoordinator on a shared machine (SRD 013)', () => {
     expect(readSession()).toBeNull();
     expect(sessionStorage.getItem(STORAGE_KEYS.SESSION_EXPIRED)).not.toBeNull();
   });
+
+  describe('warning before the idle logout (audit F6, WCAG 2.2.1)', () => {
+    const host = () => document.querySelector('qd-timeout-warning');
+    const warning = () =>
+      host()?.shadowRoot?.querySelector<HTMLElement>('[role="alertdialog"]') ?? null;
+
+    afterEach(() => host()?.remove());
+
+    it('warns a minute before the logout, and focuses "Stay logged in"', async () => {
+      storeSession(SESSION_TIMEOUT_MS);
+      coordinator.initialize();
+
+      vi.advanceTimersByTime(SESSION_TIMEOUT_MS - 61_000);
+      expect(warning()).toBeNull();
+      vi.advanceTimersByTime(2_000);
+      await host()?.updateComplete;
+
+      const dialog = warning();
+      expect(dialog).not.toBeNull();
+      expect(dialog?.getAttribute('aria-labelledby')).toBeTruthy();
+      const button = dialog?.querySelector('button');
+      expect(button?.textContent?.trim()).toBe('Stay logged in');
+      expect(host()?.shadowRoot?.activeElement).toBe(button);
+    });
+
+    it('"Stay logged in" extends the session and removes the warning', async () => {
+      storeSession(SESSION_TIMEOUT_MS);
+      coordinator.initialize();
+      vi.advanceTimersByTime(SESSION_TIMEOUT_MS - 30_000);
+      await host()?.updateComplete;
+
+      warning()?.querySelector('button')?.click();
+      expect(warning()).toBeNull();
+
+      vi.advanceTimersByTime(60_000);
+      expect(readSession()).not.toBeNull();
+    });
+
+    it('removes the warning when the session ends', () => {
+      storeSession(SESSION_TIMEOUT_MS);
+      coordinator.initialize();
+      vi.advanceTimersByTime(SESSION_TIMEOUT_MS);
+      expect(readSession()).toBeNull();
+      expect(warning()).toBeNull();
+    });
+
+    it('counts focus moving as activity, since screen-reader reading keys never reach the page', () => {
+      storeSession(SESSION_TIMEOUT_MS);
+      coordinator.initialize();
+      const before = readSession()!.expiresAt;
+      vi.advanceTimersByTime(1000);
+      fireActivity('focusin');
+      vi.advanceTimersByTime(DEBOUNCE_MS);
+      expect(readSession()!.expiresAt).not.toBe(before);
+    });
+  });
 });

@@ -335,4 +335,36 @@ describe('analysis cells for screen readers (SRD 013 A11Y-03)', () => {
     const label = document.getElementById(cell.getAttribute('aria-labelledby')!);
     expect(label?.textContent).toBe('Threat Assessment:');
   });
+  it('names a cell in a grid by its row and its column, so cells in one row differ (audit F2)', () => {
+    const table = document.createElement('table');
+    table.className = 'qd-analysis';
+    table.innerHTML = `<thead><tr><th>Contact ID</th><th>Bearing</th><th>Classification</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>C-001</td><td>045</td><td class="interactive"></td><td class="interactive"></td></tr>
+      </tbody>`;
+    document.body.appendChild(table);
+    sessionStorage.setItem(
+      STORAGE_KEYS.SESSION,
+      JSON.stringify({
+        serviceId: 'RN1',
+        name: 'A',
+        release: 'R',
+        loginTime: '',
+        lastActivity: '',
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+        instructorUnlocked: false,
+      }),
+    );
+
+    enhanceAnalysisTable(table, { interactive: true, pageId: 'analysis-contact' });
+
+    const names = Array.from(table.querySelectorAll<HTMLElement>('td.interactive')).map((cell) =>
+      cell
+        .getAttribute('aria-labelledby')!
+        .split(' ')
+        .map((id) => document.getElementById(id)?.textContent)
+        .join(' '),
+    );
+    expect(names).toEqual(['C-001 Classification', 'C-001 Notes']);
+  });
 });

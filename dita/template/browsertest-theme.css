@@ -19,7 +19,7 @@
 
   /* Text */
   /* --qd-color-text: #333;          body text, headings */
-  /* --qd-color-text-muted: #666;    secondary text, hints */
+  /* --qd-color-text-muted: #555;    secondary text, hints (#666 is under 4.5:1 on the analysis cells) */
   /* --qd-color-text-subtle: #999;   placeholders, timestamps */
   /* --qd-color-on-accent: #fff;     text on primary, danger, success and neutral buttons */
   /* --qd-color-on-dark: #fff;       text on the instructor bar */
@@ -39,7 +39,7 @@
   /* --qd-color-primary: #0066cc; */
   /* --qd-color-primary-strong: #0052a3;  hover, pressed */
   /* --qd-color-primary-tint: #e8f1fb;    notices */
-  /* --qd-color-focus-ring: rgba(0, 102, 204, 0.1); */
+  /* --qd-color-focus-ring: rgba(0, 102, 204, 0.45);  focus halo round fields (0.1 was too faint to see) */
   /* --qd-color-neutral: #6c757d;         secondary buttons */
   /* --qd-color-neutral-strong: #5a6268; */
 

@@ -69,6 +69,10 @@ describe('QdStatus Component', () => {
       // Check username display
       expect(shadow?.textContent).toContain('MAYO');
       expect(shadow?.textContent).toContain('**2344');
+      // A screen reader hears "ID ending 2344", not "star star 2344" (audit F17)
+      const masked = shadow?.querySelector('.masked-id');
+      expect(masked?.getAttribute('aria-hidden')).toBe('true');
+      expect(shadow?.querySelector('.sr-only')?.textContent).toBe('ID ending 2344');
     });
 
     it('should display username and last 4 digits of serviceId', async () => {

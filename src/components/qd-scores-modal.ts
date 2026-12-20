@@ -61,7 +61,7 @@ export class QdScoresModal extends LitElement {
             max-width: 800px;
           }
           .scores-content .empty-message {
-            color: var(--qd-color-text-muted, #666);
+            color: var(--qd-color-text-muted, #555);
             padding: 20px;
             text-align: center;
           }
