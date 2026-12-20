@@ -35,6 +35,26 @@ that a later maintainer could otherwise undo by accident.</p>
 </tr>
 </thead>
 <tbody><tr>
+<td>A multiple-choice answer is committed when the student leaves the drop-down (Tab, click away) or presses Enter, not on every <code>change</code>. A mouse pick still commits at once.</td>
+<td>In Chrome, arrow keys on a closed <code>&lt;select&gt;</code> fire <code>change</code> at each step, so keyboard and screen-reader users recorded a wrong attempt for every option they passed, and lost &quot;right first time&quot;.</td>
+<td>Project owner chose to fix all audit findings, 20 Dec 2026. <a href="accessibility.html">Accessibility</a></td>
+</tr>
+<tr>
+<td>A numeric answer&#39;s verdict (and its announcement) waits until the answer is committed; typing only saves.</td>
+<td>Announcing &quot;incorrect&quot; on each keystroke was noise for screen-reader users and showed a verdict for a half-typed number.</td>
+<td>As above</td>
+</tr>
+<tr>
+<td>A one-minute warning with <strong>Stay logged in</strong> comes before the 10-minute idle logout. Focus moving counts as activity.</td>
+<td>WCAG 2.2.1: users must be warned and able to extend. Screen-reader reading keys don&#39;t touch the page, so the old timer logged out students who were reading.</td>
+<td>As above</td>
+</tr>
+<tr>
+<td>The student Login button stays enabled; an invalid submit lists the problems in an alert and focuses the first bad field.</td>
+<td>A disabled button gave keyboard and screen-reader users no reason why it did nothing.</td>
+<td>As above</td>
+</tr>
+<tr>
 <td><strong>Risk accepted by the project owner:</strong> quiz answers ship obfuscated, with the key in the page (published answers) or the script (stored answers), not protected.</td>
 <td>Keeping answers off the student&#39;s machine needs a server, which the offline, air-gapped design rules out. Obfuscation stops a student reading answers at a glance; a student with developer tools can decode them.</td>
 <td>Project owner, 18 Dec 2026. <a href="../security/index.html#accepted-risk-obfuscated-answers">Reviewer summary</a></td>
