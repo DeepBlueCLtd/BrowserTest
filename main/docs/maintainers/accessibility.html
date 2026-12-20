@@ -20,6 +20,138 @@
 <h1 id="accessibility-audit-and-statement">Accessibility audit and statement</h1>
 <p>Target: <strong>WCAG 2.1 AA</strong> in Chrome or Edge on the classroom machine. This page records what has
 been checked, what was fixed, and what is still open. Update it after every audit.</p>
+<h2 id="audit-of-20-december-2026-real-screen-reader">Audit of 20 December 2026: real screen reader</h2>
+<p>How it was done: <strong>Orca 46</strong> (the GNOME screen reader) with headed Chrome, driven by real key
+presses, on the published demo; what Orca said was read from its speech log. Also axe-core
+(WCAG 2.2 AA and best practice) on every page and every state reached, keyboard-only journeys,
+reflow at 320 px, Windows High Contrast (forced colours) and WCAG text spacing. Full report,
+transcripts and scripts are kept outside the repository with the project. Orca is not NVDA, so
+<a href="#still-to-check-by-hand">Still to check by hand</a> still applies.</p>
+<h3 id="found-and-fixed">Found and fixed</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>WCAG</th>
+<th>Finding</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F1</td>
+<td>3.3.4, 2.1.1</td>
+<td>Arrow keys on a closed MCQ drop-down saved an attempt for every option passed, so keyboard users lost &quot;right first time&quot;.</td>
+<td>Keyboard steps are held; the answer commits on Enter or on leaving the control. Mouse picks commit at once.</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>1.3.1, 4.1.2</td>
+<td>Every analysis cell was named after the bearing value.</td>
+<td>Each cell is named by its row&#39;s first label cell and its column header.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>2.4.7</td>
+<td>The numeric answer box and analysis cells had no focus ring.</td>
+<td>A 2 px <code>--qd-color-primary</code> outline on <code>:focus-visible</code>.</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>4.1.3, 3.3.1</td>
+<td>&quot;Incorrect password&quot; in the instructor dialog was not announced.</td>
+<td>The error is an alert, and the field is <code>aria-invalid</code> and described by it.</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>1.4.1</td>
+<td>Page badges were colour only, and vanished in High Contrast.</td>
+<td>Each link says &quot;Not started&quot;, &quot;In progress&quot; or &quot;Complete&quot; in a bordered pill.</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>2.2.1</td>
+<td>The 10-minute idle logout had no warning, and screen-reader reading did not count as activity.</td>
+<td>A warning with <strong>Stay logged in</strong> a minute before; focus moves count as activity.</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>1.4.3</td>
+<td>Muted text and ✓/✗ marks in the instructor&#39;s answer view were below 4.5:1.</td>
+<td><code>--qd-color-text-muted</code> default <code>#555</code>; strong success/danger defaults; marks have text for screen readers.</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>1.3.1, 2.4.6</td>
+<td>Student search box unlabelled; every row button just &quot;Reset&quot;.</td>
+<td>Search labelled; buttons named &quot;Reset PIN for <name>&quot;.</td>
+</tr>
+<tr>
+<td>F9</td>
+<td>2.5.8</td>
+<td>Help and build-info icons were under 24 × 24 px.</td>
+<td>24 × 24 px; build info is a real button with its tooltip as description, closed by Escape.</td>
+</tr>
+<tr>
+<td>F10</td>
+<td>1.4.10</td>
+<td>The login header overflowed at 320 px.</td>
+<td>Header and form wrap.</td>
+</tr>
+<tr>
+<td>F11</td>
+<td>1.4.10</td>
+<td>The Reset PIN dialog was 400 px wide at 320 px.</td>
+<td>Width capped at the screen.</td>
+</tr>
+<tr>
+<td>F12</td>
+<td>3.3.2, 1.3.1</td>
+<td>Login fields had placeholders and <code>aria-label</code> but no visible labels.</td>
+<td>Visible labels: Name, Service ID, PIN (4 digits), Confirm PIN.</td>
+</tr>
+<tr>
+<td>F13</td>
+<td>3.3.1</td>
+<td>A disabled Login button gave no reason.</td>
+<td>Login stays enabled; an invalid submit announces the problems and focuses the first bad field.</td>
+</tr>
+<tr>
+<td>F14</td>
+<td>1.3.1</td>
+<td>The Erase All Data dialog&#39;s warning was not read when it opened.</td>
+<td>The confirm field is described by the warning text.</td>
+</tr>
+<tr>
+<td>F15</td>
+<td>4.1.3</td>
+<td>A numeric verdict was announced on every keystroke.</td>
+<td>Verdicts are styled and announced only when the answer is committed.</td>
+</tr>
+<tr>
+<td>F16</td>
+<td>1.4.3, 2.5.8</td>
+<td>The red row buttons in instructor tables were small and low contrast.</td>
+<td>Strong danger colour, 24 px high.</td>
+</tr>
+<tr>
+<td>F17</td>
+<td>1.3.1</td>
+<td>The masked service ID was read as &quot;star star 5555&quot;.</td>
+<td>Read as &quot;ID ending 5555&quot;.</td>
+</tr>
+</tbody></table>
+<p>Dialogs no longer fade in when the user asks for reduced motion. <code>tests/e2e/accessibility-audit.spec.ts</code>
+checks each finding, with axe (WCAG 2.2 AA) in the states the earlier run missed: correct answers,
+open dialogs, the idle warning, High Contrast.</p>
+<h3 id="still-open-not-in-this-projects-code">Still open (not in this project&#39;s code)</h3>
+<ul>
+<li>GramFrame and Oxygen&#39;s own chrome (the protection banner landmark, tile reflow) carry the issues
+listed above and in the report; they are fixed upstream or in the template, not here.</li>
+<li>Several dark trial looks in the style options (PR 120) fail contrast on the started-page tiles
+and the danger-button hover. Choose a look before fixing them.</li>
+<li>The sample&#39;s welcome page image has no useful alt text (DITA source).</li>
+<li>The walkthrough screenshot of the login panel still shows the old disabled button.</li>
+</ul>
 <h2 id="audit-of-18-december-2026-issue-124">Audit of 18 December 2026 (issue #124)</h2>
 <p>How it was done: the published demo (<code>dita-demo/</code>) was driven in headless Chrome by Playwright
 through the student and instructor journeys. That covered keyboard-only use, focus after each
@@ -27,7 +159,7 @@ step, Escape on dialogs, reflow at 320 and 640 CSS px (400% and 200% zoom on a 1
 and axe-core on states that the existing run did not reach.</p>
 <p><strong>Not done yet: a screen reader.</strong> No NVDA or JAWS testing was possible in the build
 environment. See <a href="#still-to-check-by-hand">Still to check by hand</a>.</p>
-<h3 id="found-and-fixed">Found and fixed</h3>
+<h3 id="found-and-fixed-1">Found and fixed</h3>
 <table>
 <thead>
 <tr>
@@ -90,7 +222,7 @@ colour (SRD 013 A11Y-01 to A11Y-03).</li>
 <tr>
 <td>2.4.7 Focus visible</td>
 <td>Login and password fields show focus by a blue border and a very faint ring. That is visible, but weak.</td>
-<td>It meets 2.1 AA. Strengthen the ring if 2.2&#39;s focus-appearance rule is adopted.</td>
+<td>It meets 2.1 AA. The ring was strengthened (<code>--qd-color-focus-ring</code> default 0.45 alpha) on 20 December.</td>
 </tr>
 <tr>
 <td>1.4.10 Reflow</td>
@@ -107,7 +239,9 @@ after an answer is chosen (live region)?</li>
 <li>Analysis table: is each editable cell read as an edit field named after its row?</li>
 <li>Instructor: are the scores table headers read with each cell? Is the Erase All Data dialog
 read in full when it opens?</li>
-<li>Windows High Contrast mode: are the R/A/G page badges and the &quot;✓ / ✗&quot; marks still clear?</li>
+<li>Windows High Contrast mode: are the page state labels and the &quot;✓ / ✗&quot; marks still clear?</li>
+<li>MCQ with NVDA in browse and focus mode: does arrowing through options save nothing until
+Enter or Tab (F1)?</li>
 </ol>
 <p>Record the result here, with the NVDA and browser versions.</p>
 
