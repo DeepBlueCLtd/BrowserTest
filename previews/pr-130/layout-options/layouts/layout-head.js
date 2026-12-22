@@ -14,6 +14,7 @@
     { id: 'spotlight', label: 'Spotlight', dark: true },
     { id: 'answer-book', label: 'Answer book' },
     { id: 'course-map', label: 'Course map' },
+    { id: 'course-steps', label: 'Course map, step by step', on: 'course-map' },
   ];
   var KEY = 'bt-layout-option';
   var base = document.currentScript.src.replace(/[^/]*$/, '');
@@ -54,5 +55,6 @@
   // Each layout has one colour scheme, so pin Oxygen's rather than follow the computer's
   root.setAttribute('data-wh-theme', chosen.dark ? 'dark' : 'light');
   link('models/base.css');
+  if (chosen.on) link('models/' + chosen.on + '.css'); // the layout this one builds on
   link('models/' + chosen.id + '.css');
 })();

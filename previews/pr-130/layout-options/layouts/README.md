@@ -1,6 +1,6 @@
 # Layout options
 
-A research spike (December 2026): four page layouts for BrowserTest that change the structure of
+A research spike (December 2026): page layouts for BrowserTest that change the structure of
 the page, not only its colours. They sit on a copy of the published demo, so every one is the
 working quiz: the shipped script still does login, answers, marking and storage. Trial code, not
 part of the template.
@@ -11,6 +11,13 @@ part of the template.
 | Spotlight | One question at a time, large; an anonymous debrief for instructors | Practice, projector |
 | Answer book | An examination paper: one column, a margin for marks, prints cleanly | Written tests, paper copies |
 | Course map | The whole course always on the left; the class as a student-by-page matrix | Finding your way, spotting who is stuck |
+| Course map, step by step | The course map, taking a student through each page one question at a time | Quiz pages, keeping a gram in view |
+
+The last one is Course map developed after feedback. Steps open out under the page's name in the
+course list; Next checks a typed answer, moves on, and carries into the next page. All a page's
+analysis fields are one step. A gram has the step beside it, or beneath it in a narrower window;
+where that would cover the gram, the course list starts folded to its marks instead. A
+student can switch to the whole page at any time; instructors always get it.
 
 Build and open:
 
@@ -19,7 +26,7 @@ npm run build:dita
 node scripts/build-layout-options.mjs _site   # then open _site/layout-options/page-index.html
 ```
 
-`?layout=current|workbench|spotlight|answer-book|course-map` picks one (it is remembered);
+`?layout=current|workbench|spotlight|answer-book|course-map|course-steps` picks one (it is remembered);
 `?bar=0` hides the trial bar in that tab. The bar's Student and Instructor buttons load an
 invented class of 12 into the trial's own database (`BrowserTestLayoutTrialDB`).
 

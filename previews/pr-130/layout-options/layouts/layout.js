@@ -740,6 +740,24 @@
     });
   }
 
+  /**
+   * A Next button that checks an uncommitted answer first, so its result is seen before moving
+   * on. Pressing the button takes focus from the answer, which is what checks it, so note the
+   * state at the press.
+   */
+  function checkFirst(button, pending, move) {
+    var checking = false;
+    button.addEventListener('pointerdown', function () {
+      checking = pending();
+    });
+    button.addEventListener('click', function (e) {
+      var stay = checking || pending();
+      checking = false;
+      if (stay) e.preventDefault();
+      else move(e);
+    });
+  }
+
   // ================================================================ 1. Workbench
 
   /*
@@ -929,7 +947,7 @@
       strip.append(h('li', { 'data-type': s.type }, s.link));
     });
     var back = h('button.lx-back', { type: 'button', onclick: function () { go(at - 1, true); } }, 'Back');
-    var next = h('button.lx-next', { type: 'button', onclick: forward }, 'Next');
+    var next = h('button.lx-next', { type: 'button' }, 'Next');
     var foot = h('nav.lx-strip', { 'aria-label': 'Steps on this page' }, back, strip, next);
     article.append(foot);
 
@@ -958,17 +976,15 @@
       (target || el).focus({ preventScroll: true });
       stage.scrollTop = 0;
     }
-    // A typed number is checked first, so its result is seen before moving on. Pressing the button
-    // takes focus from the number box, which is what checks it, so note the state at the press.
-    var checking = false;
-    next.addEventListener('pointerdown', function () {
-      checking = steps[at].el.getAttribute('data-state') === 'pending';
-    });
-    function forward() {
-      var stay = checking || steps[at].el.getAttribute('data-state') === 'pending';
-      checking = false;
-      if (!stay) go(at + 1, true);
-    }
+    checkFirst(
+      next,
+      function () {
+        return steps[at].el.getAttribute('data-state') === 'pending';
+      },
+      function () {
+        go(at + 1, true);
+      },
+    );
     function show() {
       var cur = steps[at];
       steps.forEach(function (s) {
@@ -1222,6 +1238,7 @@
    */
   function courseMap() {
     var header = $('.wh_header_flex_container');
+    var railItem = null;
     var list = h('ol.lx-rail-list');
     header.append(h('nav.lx-rail', { 'aria-label': 'Course' }, h('h2', null, 'Assessment'), list));
     panelSlot(function (slot) {
@@ -1231,13 +1248,13 @@
       var meta = h('span.lx-rail-meta');
       var mark = h('span.lx-rail-mark', { 'aria-hidden': 'true' });
       var words = sr('');
-      list.append(
-        h(
-          'li',
-          null,
-          h('a', { href: HOME + p.href, 'aria-current': p === here ? 'page' : null }, mark, h('span.lx-rail-title', null, p.title), meta, words),
-        ),
+      var item = h(
+        'li',
+        null,
+        h('a', { href: HOME + p.href, title: p.title, 'aria-current': p === here ? 'page' : null }, mark, h('span.lx-rail-title', null, p.title), meta, words),
       );
+      list.append(item);
+      if (p === here) railItem = item;
       onSync(function (who) {
         var state = 'none';
         meta.textContent = '';
@@ -1340,6 +1357,193 @@
     }
     var nav = pager();
     if (nav) article.append(nav);
+    if (LX.chosen.id === 'course-steps') courseSteps(parts, railItem);
+  }
+
+  // ================================================================ 5. Course map, step by step
+
+  /*
+   * The course map, with a student taken through each page one question at a time. The page's
+   * steps open out under its name in the course list, and Next carries on into the next page.
+   * A gram stays in view, with the step beside it where there is room and beneath it where not.
+   * Instructors, and anyone who asks for the whole page, get the ordinary course map.
+   */
+  function courseSteps(parts, railItem) {
+    if (kind === 'index') return carryOn();
+    if (kind !== 'gram' && kind !== 'quiz') return;
+    var pair = $('.lx-pair', body);
+    var stage = h('div.lx-stage', { tabindex: '0', role: 'region', 'aria-label': 'Current step' });
+    body.after(stage);
+    if (pair) stage.append(pair);
+    else
+      parts.answers.forEach(function (el) {
+        stage.append(el);
+      });
+    body.classList.add('lx-gram-area');
+    if (parts.grams.length) {
+      body.setAttribute('tabindex', '0');
+      body.setAttribute('role', 'region');
+      body.setAttribute('aria-label', 'Gram');
+    } else body.hidden = true; // emptied: its parts are in the heading and the stage
+
+    // The analysis is one train of thought, so its fields stay together as one step
+    var steps = [];
+    if (analysis) steps.push({ el: analysis, box: analysis, label: 'Analysis' });
+    rows.forEach(function (row, i) {
+      steps.push({ el: row, box: quiz, label: 'Question ' + (i + 1) });
+    });
+    var holders = parts.answers;
+
+    var list = h('ol.lx-steps', { 'aria-label': 'Steps on this page' });
+    steps.forEach(function (s, i) {
+      s.mark = h('span.lx-step-mark', { 'aria-hidden': 'true' });
+      s.words = sr('');
+      s.link = h('button', { type: 'button', title: s.label, onclick: go.bind(null, i, true) }, s.mark, h('span.lx-rail-title', null, s.label), s.words);
+      list.append(h('li', null, s.link));
+    });
+    if (railItem) railItem.append(list);
+
+    var onward = neighbours().next;
+    var back = h('button.lx-back', { type: 'button', onclick: function () { go(at - 1, true); } }, 'Back');
+    var next = h('button.lx-next-step', { type: 'button' }, 'Next');
+    var where = h('p.lx-where', { role: 'status' });
+    var whole = h('button.lx-quiet-button', { type: 'button', onclick: function () { keep('bt-steps-whole', whole.lxOn ? '' : '1'); arrange(); } });
+    var foot = h('nav.lx-step-foot', { 'aria-label': 'Move through this page' }, back, where, whole, next);
+    article.append(foot);
+    var fold = h('button.lx-fold.lx-quiet-button', { type: 'button', onclick: function () { keep('bt-rail', slim() ? 'open' : 'slim'); arrange(); } });
+    $('.lx-rail').prepend(fold);
+
+    var STEP = 'bt-step-map-' + pageId;
+    var at = firstStep();
+    checkFirst(
+      next,
+      function () {
+        return steps[at].el.getAttribute('data-state') === 'pending';
+      },
+      function () {
+        if (at < steps.length - 1) go(at + 1, true);
+        else window.location.href = HOME + (onward ? onward.href : 'page-index.html');
+      },
+    );
+
+    function kept(key) {
+      try {
+        return window.sessionStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    }
+    function keep(key, value) {
+      try {
+        window.sessionStorage.setItem(key, value);
+      } catch {
+        /* ignore */
+      }
+    }
+    /** Where the student left off, else the first thing not yet done. */
+    function firstStep() {
+      var stored = kept(STEP);
+      if (stored !== null) return Math.min(steps.length - 1, Number(stored) || 0);
+      if (!here) return 0;
+      var m = mine(here);
+      if (analysis && m.filled < here.cells) return 0;
+      var open = m.marks.indexOf('empty');
+      return open < 0 ? 0 : open + (analysis ? 1 : 0);
+    }
+    function stepping() {
+      return role() === 'student' && !kept('bt-steps-whole');
+    }
+    /** Fold the list away by itself only where a gram would otherwise be squeezed. */
+    function slim() {
+      if (role() !== 'student') return false;
+      var choice = kept('bt-rail');
+      return choice ? choice === 'slim' : kind === 'gram' && window.innerHeight < 1000 && window.innerWidth - 316 < 1190 && stepping();
+    }
+    function arrange() {
+      var on = stepping();
+      var narrow = slim();
+      var set = document.body.classList;
+      set.toggle('lx-stepping', on);
+      set.toggle('lx-slim', narrow);
+      set.toggle('lx-beside', on && kind === 'gram' && window.innerWidth - (narrow ? 72 : 316) >= 1190);
+      fold.hidden = role() !== 'student';
+      fold.replaceChildren(h('span', { 'aria-hidden': 'true' }, narrow ? '»' : '« '), narrow ? sr('Show list') : 'Hide list');
+      foot.hidden = role() !== 'student';
+      whole.lxOn = !on;
+      whole.textContent = on ? 'Show the whole page' : 'One step at a time';
+      [back, next, where].forEach(function (el) {
+        el.classList.toggle('lx-off', !on);
+      });
+      show();
+    }
+    function go(i, focus) {
+      if (!stepping()) return jump(steps[i].el);
+      at = Math.max(0, Math.min(steps.length - 1, i));
+      keep(STEP, at);
+      show();
+      stage.scrollTop = 0;
+      if (!focus) return;
+      var el = steps[at].el;
+      ($('.lx-options input:checked, .lx-options input, input.qd-quiz-input, .qd-editable', el) || el).focus({ preventScroll: true });
+    }
+    function show() {
+      var on = stepping();
+      steps.forEach(function (s, i) {
+        s.el.classList.toggle('lx-off', on && i !== at);
+        if (on && i === at) s.link.setAttribute('aria-current', 'step');
+        else s.link.removeAttribute('aria-current');
+      });
+      holders.forEach(function (box) {
+        box.classList.toggle('lx-off', on && !(box === steps[at].box || box.contains(steps[at].box)));
+      });
+      // Keep the current step, and the one after it, in view in the course list
+      var rail = $('.lx-rail');
+      var box = steps[Math.min(at + 1, steps.length - 1)].link.getBoundingClientRect();
+      var frame = rail.getBoundingClientRect();
+      if (on && box.bottom > frame.bottom) rail.scrollTop += box.bottom - frame.bottom + 8;
+      else if (on && box.top - 80 < frame.top) rail.scrollTop -= frame.top - box.top + 80;
+      back.disabled = at === 0;
+      where.textContent = steps[at].label + (steps[at].box === quiz ? ' of ' + rows.length : '');
+      var last = at === steps.length - 1;
+      next.textContent =
+        steps[at].el.getAttribute('data-state') === 'pending' ? 'Check answer' : !last ? 'Next' : onward ? 'Next page: ' + onward.title : 'Back to all pages';
+    }
+    onSync(function (who) {
+      if (analysis) {
+        var cells = $$('td.interactive', analysis);
+        var full = cells.filter(function (c) {
+          return c.textContent.trim();
+        }).length;
+        analysis.setAttribute('data-state', full === cells.length ? 'filled' : full ? 'part' : 'empty');
+      }
+      steps.forEach(function (s) {
+        var state = who === 'student' ? s.el.getAttribute('data-state') : '';
+        s.link.setAttribute('data-state', state);
+        s.mark.textContent = STATE_MARK[state] || '';
+        s.words.textContent = state === 'part' ? ', part filled in' : STATE_TEXT[state] ? ', ' + STATE_TEXT[state] : '';
+      });
+      arrange();
+    });
+    window.addEventListener('resize', arrange);
+    document.addEventListener('qd:login', function () {
+      at = firstStep();
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+      if (railItem) railItem.scrollIntoView({ block: 'nearest' });
+    });
+  }
+  /** The contents page offers the next unfinished page, so the way through starts there too. */
+  function carryOn() {
+    var line = h('p.lx-carry');
+    $('.lx-course-bar').after(line);
+    onSync(function (who) {
+      line.replaceChildren();
+      if (who !== 'student') return;
+      var todo = COURSE.filter(function (p) {
+        return (p.questions || p.cells) && !mine(p).done;
+      })[0];
+      if (todo) line.append(h('a.lx-go', { href: HOME + todo.href }, (mine(todo).started ? 'Carry on with ' : 'Start ') + todo.title));
+    });
   }
   function heat(share, part) {
     if (share === null) return { lxCell: h('td', { 'data-heat': 'none' }, '–') };
@@ -1437,7 +1641,7 @@
   }
   document.body.classList.add('lx', 'on-' + kind);
   prepareTables();
-  ({ workbench: workbench, spotlight: spotlight, 'answer-book': answerBook, 'course-map': courseMap })[LX.chosen.id]();
+  ({ workbench: workbench, spotlight: spotlight, 'answer-book': answerBook, 'course-map': courseMap, 'course-steps': courseMap })[LX.chosen.id]();
   trialBar();
 
   var instructorView = function (on) {
