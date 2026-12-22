@@ -34,9 +34,9 @@ export default tseslint.config(
     },
   },
 
-  // Plain browser scripts published with the site (the style-options switcher)
+  // Plain browser scripts published with the site (the style and layout trials)
   {
-    files: ['docs/style-options/**/*.js'],
+    files: ['docs/style-options/**/*.js', 'docs/layout-options/**/*.js'],
     languageOptions: {
       globals: {
         ...globals.browser,

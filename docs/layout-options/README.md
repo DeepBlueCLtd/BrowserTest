@@ -1,0 +1,50 @@
+# Layout options
+
+A research spike (December 2026): four page layouts for BrowserTest that change the structure of
+the page, not only its colours. They sit on a copy of the published demo, so every one is the
+working quiz: the shipped script still does login, answers, marking and storage. Trial code, not
+part of the template.
+
+| Option | Idea | Strongest for |
+|---|---|---|
+| Workbench | The gram stays put; the answer sheet docks beside it with its own scroll | Gram analysis |
+| Spotlight | One question at a time, large; an anonymous debrief for instructors | Practice, projector |
+| Answer book | An examination paper: one column, a margin for marks, prints cleanly | Written tests, paper copies |
+| Course map | The whole course always on the left; the class as a student-by-page matrix | Finding your way, spotting who is stuck |
+
+Build and open:
+
+```bash
+npm run build:dita
+node scripts/build-layout-options.mjs _site   # then open _site/layout-options/page-index.html
+```
+
+`?layout=current|workbench|spotlight|answer-book|course-map` picks one (it is remembered);
+`?bar=0` hides the trial bar in that tab. The bar's Student and Instructor buttons load an
+invented class of 12 into the trial's own database (`BrowserTestLayoutTrialDB`).
+
+## How it works
+
+- `layout-head.js` picks the layout and links its styles before the first paint.
+- `layout.js` moves the published parts into the layout, then lets the quiz script start. It points
+  the template's `#qd-status-container` setting at the layout's own slot, shows each drop-down as
+  radio buttons that drive the drop-down behind them, and draws the class figures.
+- `models/*.css`: `base.css` is shared; each layout sets the `--qd-*` and `--lx-*` colours.
+- `scripts/build-layout-options.mjs` copies the demo and generates `course.js` (the page list with
+  question counts) and `sample-class.js`.
+- Fonts are SIL OFL 1.1, bundled, with licences beside them in `fonts/`.
+
+## What adopting one would take
+
+Authors would see no change: same Oxygen publish, same tables, no build step.
+
+1. **Page list at publish time.** Course map, the class figures and the previous and next links need
+   to know every page and its question count. The template would write that list with XSLT, as
+   `quizQuestionTotal.xsl` already does for the total. The trial generates it in Node instead.
+2. **Layout inside the quiz script**, not beside it: option lists drawn by the quiz enhancer rather
+   than over its drop-downs, and panel layouts as properties of the components. The trial reaches
+   into their Shadow DOM, which is not a thing to ship.
+3. **Tests**: the end-to-end suite looks for tables and drop-downs, and the accessibility checks
+   need repeating with a real screen reader.
+
+The trial's checks were automated ones (axe, keyboard commits, 360 px reflow) in Chromium only.

@@ -61,6 +61,7 @@ jobs:
           node scripts/check-docs.mjs _site/pr-${PR_NUMBER}
           echo "✅ Documentation built at _site/pr-${PR_NUMBER}/docs/"
           node scripts/build-style-options.mjs _site/pr-${PR_NUMBER}
+          node scripts/build-layout-options.mjs _site/pr-${PR_NUMBER}
 
       - name: Checkout gh-pages branch (or create if missing)
         uses: actions/checkout@v4

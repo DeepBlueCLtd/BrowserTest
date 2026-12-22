@@ -1,0 +1,58 @@
+/*
+ * Layout options, part 1: picks the trial layout and links its styles.
+ *
+ * Runs at the end of <head>, not deferred, so the layout's styles are in place before
+ * the first paint. The choice comes from ?layout=… on the URL, else the last one picked
+ * (localStorage), else the first. layout.js does the rest.
+ */
+(function () {
+  'use strict';
+
+  var LAYOUTS = [
+    { id: 'current', label: 'Current' },
+    { id: 'workbench', label: 'Workbench', dark: true },
+    { id: 'spotlight', label: 'Spotlight', dark: true },
+    { id: 'answer-book', label: 'Answer book' },
+    { id: 'course-map', label: 'Course map' },
+  ];
+  var KEY = 'bt-layout-option';
+  var base = document.currentScript.src.replace(/[^/]*$/, '');
+  var params = new URLSearchParams(window.location.search);
+
+  function find(id) {
+    return LAYOUTS.filter(function (l) {
+      return l.id === id;
+    })[0];
+  }
+  var stored = null;
+  try {
+    stored = window.localStorage.getItem(KEY);
+  } catch {
+    /* storage blocked: use the default */
+  }
+  var chosen = find(params.get('layout')) || find(stored) || LAYOUTS[1];
+  try {
+    window.localStorage.setItem(KEY, chosen.id);
+    // ?bar=0 hides the trial bar in this tab, for clean screenshots and projection
+    if (params.get('bar')) window.sessionStorage.setItem('bt-layout-bar', params.get('bar'));
+  } catch {
+    /* ignore */
+  }
+
+  var root = document.documentElement;
+  root.setAttribute('data-lx', chosen.id);
+  window.LX = { layouts: LAYOUTS, chosen: chosen, base: base };
+
+  function link(href) {
+    var el = document.createElement('link');
+    el.rel = 'stylesheet';
+    el.href = base + href;
+    document.head.appendChild(el);
+  }
+  link('models/trial-bar.css');
+  if (chosen.id === 'current') return;
+  // Each layout has one colour scheme, so pin Oxygen's rather than follow the computer's
+  root.setAttribute('data-wh-theme', chosen.dark ? 'dark' : 'light');
+  link('models/base.css');
+  link('models/' + chosen.id + '.css');
+})();
