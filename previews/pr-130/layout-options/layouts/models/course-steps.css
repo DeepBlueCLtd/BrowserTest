@@ -123,82 +123,82 @@
   background: var(--lx-accent-strong);
 }
 /* The foot already says where Next goes */
-.lx-stepping .lx-pager {
+.lx-split .lx-pager {
   display: none;
 }
 
 /* ---- One step at a time ---- */
 
 @media (min-width: 1001px) and (min-height: 561px) {
-  .lx-stepping #wh_topic_container {
+  .lx-split #wh_topic_container {
     overflow: hidden;
   }
-  .lx-stepping #wh_topic_container,
-  .lx-stepping #wh_topic_container > .wh_content_area,
-  .lx-stepping .wh_content_area > .row,
-  .lx-stepping #wh_topic_body,
-  .lx-stepping .wh_topic_content,
-  .lx-stepping main,
-  .lx-stepping .lx-map {
+  .lx-split #wh_topic_container,
+  .lx-split #wh_topic_container > .wh_content_area,
+  .lx-split .wh_content_area > .row,
+  .lx-split #wh_topic_body,
+  .lx-split .wh_topic_content,
+  .lx-split main,
+  .lx-split .lx-map {
     height: 100%;
   }
-  .lx-stepping .lx-map {
+  .lx-split .lx-map {
     display: grid;
     grid-template: 'head' auto 'gram' auto 'stage' minmax(0, 1fr) 'foot' auto / minmax(0, 1fr);
     max-width: none;
     padding: 0;
   }
-  .lx-stepping .lx-head {
+  .lx-split .lx-head {
     grid-area: head;
     margin: 0;
     padding: 24px 36px 12px;
   }
-  .lx-stepping .lx-stage {
+  .lx-split .lx-stage {
     grid-area: stage;
     overflow: auto;
     padding: 12px 36px 24px;
   }
-  .lx-stepping .lx-gram-area {
+  .lx-split .lx-gram-area {
     grid-area: gram;
     overflow: auto;
     padding: 0 36px 14px;
   }
-  .lx-stepping .lx-step-foot {
+  .lx-split .lx-step-foot {
     grid-area: foot;
     padding: 12px 36px;
     border-top: 1px solid var(--lx-line);
     background: var(--lx-raised);
   }
   /* A gram keeps the most room; the step takes what it needs beneath, or a column beside */
-  .lx-stepping.on-gram .lx-map {
+  .lx-split.on-gram .lx-map {
     grid-template: 'head' auto 'gram' minmax(0, 1fr) 'stage' auto 'foot' auto / minmax(0, 1fr);
   }
-  .lx-stepping.on-gram .lx-stage {
+  .lx-split.on-gram .lx-stage {
     max-height: 42vh;
     border-top: 1px solid var(--lx-line);
     background: var(--lx-raised);
     padding: 14px 36px 16px;
   }
-  .lx-stepping.on-gram .lx-head {
+  .lx-split.on-gram .lx-head {
     padding: 14px 36px 8px;
   }
-  .lx-stepping.on-gram h1.topictitle1 {
+  .lx-split.on-gram h1.topictitle1 {
     font-size: 24px;
   }
-  .lx-stepping.on-gram .lx-gram-area .section > h2 {
+  .lx-split.on-gram .lx-gram-area .section > h2 {
     display: none;
   }
-  .lx-stepping.lx-beside .lx-map {
+  .lx-split.lx-beside .lx-map {
     grid-template: 'head stage' auto 'gram stage' minmax(0, 1fr) 'foot foot' auto / minmax(0, 1fr) minmax(360px, 27%);
   }
-  .lx-stepping.lx-beside .lx-stage {
+  .lx-split.lx-beside .lx-stage {
     max-height: none;
     padding: 18px 24px 24px;
     border-top: 0;
     border-left: 1px solid var(--lx-line);
   }
-  .lx-stepping.lx-beside .lx-head,
-  .lx-stepping.lx-beside .lx-gram-area {
+  .lx-split.lx-beside .lx-head,
+  .lx-split.lx-beside .lx-gram-area {
     padding-left: 24px;
     padding-right: 20px;
   }
@@ -228,6 +228,15 @@
   .lx-slim .lx-rail h2,
   .lx-slim .lx-rail-meta {
     display: none !important;
+  }
+  /* An instructor has no progress marks, so the class's figure stands for each page */
+  .lx-slim[data-role='instructor'] .lx-rail-meta {
+    display: block !important;
+    font-size: 13px;
+  }
+  .lx-slim[data-role='instructor'] .lx-rail-mark,
+  .lx-slim[data-role='instructor'] .lx-steps {
+    display: none;
   }
   .lx-slim .lx-rail {
     padding: 8px 6px;
@@ -259,11 +268,53 @@
   }
 }
 
-/* Room to read: the step on screen is the whole job */
-.lx-stepping .lx-pair {
+/* An instructor sees the whole sheet beside the gram, and scrolls it */
+.lx-split .lx-pair {
   display: block;
   margin: 0;
 }
+.lx-split:not(.lx-stepping) .lx-pair > * + * {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--lx-line);
+}
+.lx-split:not(.lx-stepping) .lx-quiz > tbody {
+  grid-template-columns: minmax(0, 1fr);
+}
+.lx-split:not(.lx-stepping) .lx-q,
+.lx-split:not(.lx-stepping) .lx-form {
+  background: var(--lx-ground) !important;
+}
+
+.lx .lx-parts {
+  display: none;
+}
+.lx-split:not(.lx-stepping) .lx-parts {
+  position: sticky;
+  top: -18px;
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+  margin: -18px -24px 14px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--lx-line);
+  background: var(--lx-raised);
+}
+.lx .lx-parts button {
+  flex: 1 1 0;
+  min-height: 38px;
+  border: 1px solid var(--lx-input-line);
+  border-radius: var(--lx-radius);
+  background: none;
+  color: var(--lx-text);
+  font: 600 15px/1.2 var(--lx-font);
+  cursor: pointer;
+}
+.lx .lx-parts button:hover {
+  border-color: var(--lx-accent);
+}
+
+/* Room to read: the step on screen is the whole job */
 .lx-stepping .lx-quiz > tbody {
   display: block;
 }
@@ -300,6 +351,9 @@
 }
 
 @media (max-width: 1000px), (max-height: 560px) {
+  .lx-split:not(.lx-stepping) .lx-parts {
+    display: none;
+  }
   .lx .lx-fold {
     display: none;
   }

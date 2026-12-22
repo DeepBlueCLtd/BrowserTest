@@ -6,6 +6,93 @@
  * Kept to CSS that Chrome 96 and Firefox 102 understand: no :has(), nesting or container queries.
  */
 
+/* One dark palette for every layout, matched to GramFrame, which is always dark */
+:root[data-lx] {
+  color-scheme: dark;
+  --lx-ground: #12131f;
+  --lx-raised: #1b1d2c;
+  --lx-bar: #0b0c14;
+  --lx-bar-text: #f1f1f6;
+  --lx-bar-quiet: #b4b5c6;
+  --lx-text: #e6e6ee;
+  --lx-quiet: #adaec0;
+  --lx-line: #34374b;
+  --lx-input: #0f101a;
+  --lx-input-line: #6d7090;
+  --lx-link: #c3bbf2;
+  --lx-accent: #aca2e5;
+  --lx-accent-strong: #c9c2f0;
+  --lx-on-accent: #12131f;
+  --lx-focus: #ffd166;
+  --lx-right: #7bd6a0;
+  --lx-wrong: #ff9d94;
+  --lx-bar-right: #1f4a37;
+  --lx-bar-wrong: #35384f;
+  --qd-font-family: var(--lx-font);
+  --qd-color-text: #e6e6ee;
+  --qd-color-text-muted: #adaec0;
+  --qd-color-text-subtle: #adaec0;
+  --qd-color-on-accent: #12131f;
+  --qd-color-on-dark: #e6e6ee;
+  --qd-color-surface: #1b1d2c;
+  --qd-color-surface-alt: #282b3e;
+  --qd-color-surface-muted: #3a3d53;
+  --qd-color-border: #6d7090;
+  --qd-color-border-subtle: #34374b;
+  --qd-color-border-strong: #8d90ad;
+  --qd-color-primary: #aca2e5;
+  --qd-color-primary-strong: #c9c2f0;
+  --qd-color-primary-tint: #2a2744;
+  --qd-color-focus-ring: rgba(255, 209, 102, 0.7);
+  --qd-color-neutral: #b4b5c6;
+  --qd-color-neutral-strong: #d4d5e2;
+  --qd-color-success: #7bd6a0;
+  --qd-color-success-strong: #7bd6a0;
+  --qd-color-success-tint: #17352a;
+  --qd-color-danger: #ff9d94;
+  --qd-color-danger-strong: #ff9d94;
+  --qd-color-danger-tint: #44211f;
+  --qd-color-danger-on-dark: #ff9d94;
+  --qd-color-warning: #ffd166;
+  --qd-color-warning-strong: #ffd166;
+  --qd-color-warning-tint: #3d3218;
+}
+/* Paper is white, and browsers leave backgrounds out, so print in dark ink */
+@media print {
+  :root[data-lx] {
+    color-scheme: light;
+    --lx-ground: #fff;
+    --lx-raised: #fff;
+    --lx-bar: #fff;
+    --lx-bar-text: #16181d;
+    --lx-bar-quiet: #525965;
+    --lx-text: #16181d;
+    --lx-quiet: #525965;
+    --lx-line: #c3c8d1;
+    --lx-input: #fff;
+    --lx-input-line: #6f7683;
+    --lx-link: #16181d;
+    --lx-accent: #16181d;
+    --lx-accent-strong: #16181d;
+    --lx-on-accent: #fff;
+    --lx-right: #17652f;
+    --lx-wrong: #b3261e;
+    --lx-bar-right: #cfe8d5;
+    --lx-bar-wrong: #e6e9ef;
+    --qd-color-text: #16181d;
+    --qd-color-text-muted: #525965;
+    --qd-color-text-subtle: #525965;
+    --qd-color-surface: #fff;
+    --qd-color-surface-alt: #fff;
+    --qd-color-primary-tint: #eef0f4;
+    --qd-color-border: #6f7683;
+    --qd-color-border-subtle: #c3c8d1;
+    --qd-color-success: #17652f;
+    --qd-color-success-strong: #17652f;
+    --qd-color-danger: #b3261e;
+    --qd-color-danger-strong: #b3261e;
+  }
+}
 html[data-lx][data-wh-theme] {
   font-size: 100%;
   --wh-link-color: var(--lx-link); /* Oxygen's own link colour, so no rule here has to outrank it */

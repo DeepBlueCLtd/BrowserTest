@@ -2,46 +2,10 @@
 @font-face { font-family: 'Figtree'; font-weight: 300 900; src: url(../fonts/figtree-latin-wght-normal.woff2); }
 
 :root[data-lx] {
-  color-scheme: light;
   --lx-font: 'Figtree', system-ui, sans-serif;
   --lx-display: var(--lx-font);
   --lx-num-font: var(--lx-font);
   --lx-radius: 6px;
-  --lx-ground: #eaf1f4;
-  --lx-raised: #ffffff;
-  --lx-bar: #ffffff;
-  --lx-bar-text: #10232e;
-  --lx-bar-quiet: #4a5f6b;
-  --lx-text: #10232e;
-  --lx-quiet: #4a5f6b;
-  --lx-line: #c9d7de;
-  --lx-input: #ffffff;
-  --lx-input-line: #6c838f;
-  --lx-link: #00588a;
-  --lx-accent: #00669e;
-  --lx-accent-strong: #004a73;
-  --lx-on-accent: #ffffff;
-  --lx-focus: #b5179e;
-  --lx-right: #146c43;
-  --lx-wrong: #b42318;
-  --lx-bar-right: #c5e6d3;
-  --lx-bar-wrong: #dde7ec;
-
-  --qd-font-family: var(--lx-font);
-  --qd-color-text: #10232e;
-  --qd-color-text-muted: #4a5f6b;
-  --qd-color-text-subtle: #4a5f6b;
-  --qd-color-primary: #00669e;
-  --qd-color-primary-strong: #004a73;
-  --qd-color-primary-tint: #e0eff7;
-  --qd-color-surface-alt: #eaf1f4;
-  --qd-color-border: #6c838f;
-  --qd-color-border-subtle: #c9d7de;
-  --qd-color-danger: #b42318;
-  --qd-color-danger-on-dark: #b42318;
-  --qd-color-danger-strong: #b42318;
-  --qd-color-success-strong: #146c43;
-  --qd-color-focus-ring: rgba(181, 23, 158, 0.5);
 }
 
 body.lx {
@@ -71,12 +35,6 @@ body.lx {
 .lx .wh_logo_and_publication_title_container {
   flex: none;
   padding: 14px 18px 10px;
-}
-/* The logo is drawn for a dark ground */
-.lx .wh_logo {
-  padding: 5px 7px;
-  border-radius: 4px;
-  background: #10232e;
 }
 .lx .wh_logo img {
   height: 26px;
@@ -130,9 +88,10 @@ body.lx {
   background: var(--lx-ground);
   color: var(--lx-text);
 }
-.lx .lx-rail-list a[aria-current] {
+.lx .lx-rail-list a[aria-current],
+.lx .lx-rail-list a[aria-current]:visited {
   background: var(--lx-accent);
-  color: #fff;
+  color: var(--lx-on-accent) !important;
 }
 .lx .lx-rail-meta {
   color: var(--lx-quiet);
@@ -140,7 +99,7 @@ body.lx {
   font-variant-numeric: tabular-nums;
 }
 .lx [aria-current] > .lx-rail-meta {
-  color: #fff;
+  color: var(--lx-on-accent);
 }
 /* Empty ring, half disc, full disc: the state reads without colour */
 .lx .lx-rail-mark {
@@ -404,20 +363,21 @@ body.lx {
 .lx .lx-matrix tbody tr:last-child > * {
   border-top: 8px solid var(--lx-ground);
 }
-/* One hue, light to dark: dark is where the class needs help. The figure is always there too. */
+/* One hue, dark to bright: bright is where the class needs help. The figure is always there too. */
 .lx [data-heat='0'] {
-  background: #0b4f71 !important;
-  color: #fff !important;
+  background: #d3ccf7 !important;
+  color: #12131f !important;
 }
 .lx [data-heat='1'] {
-  background: #69a9c6 !important;
-  color: #0a1a22 !important;
+  background: #9085d6 !important;
+  color: #12131f !important;
 }
 .lx [data-heat='2'] {
-  background: #b9d9e6 !important;
+  background: #454072 !important;
+  color: #fff !important;
 }
 .lx [data-heat='3'] {
-  background: #fff !important;
+  background: var(--lx-raised) !important;
   box-shadow: inset 0 0 0 1px var(--lx-line);
 }
 .lx .lx-legend {

@@ -17,7 +17,11 @@ The last one is Course map developed after feedback. Steps open out under the pa
 course list; Next checks a typed answer, moves on, and carries into the next page. All a page's
 analysis fields are one step. A gram has the step beside it, or beneath it in a narrower window;
 where that would cover the gram, the course list starts folded to its marks instead. A
-student can switch to the whole page at any time; instructors always get it.
+student can switch to the whole page at any time; instructors always
+get it, with the answer sheet beside the gram on gram pages.
+
+Every trial layout is dark, in one palette matched to GramFrame, which has no light mode. They print
+in dark ink on white. `current` keeps today's colours as the baseline.
 
 Build and open:
 
@@ -36,7 +40,7 @@ invented class of 12 into the trial's own database (`BrowserTestLayoutTrialDB`).
 - `layout.js` moves the published parts into the layout, then lets the quiz script start. It points
   the template's `#qd-status-container` setting at the layout's own slot, shows each drop-down as
   radio buttons that drive the drop-down behind them, and draws the class figures.
-- `models/*.css`: `base.css` is shared; each layout sets the `--qd-*` and `--lx-*` colours.
+- `models/*.css`: `base.css` is shared; it also holds the one palette (`--qd-*`, `--lx-*`).
 - `scripts/build-layout-options.mjs` copies the demo and generates `course.js` (the page list with
   question counts) and `sample-class.js`.
 - Fonts are SIL OFL 1.1, bundled, with licences beside them in `fonts/`.

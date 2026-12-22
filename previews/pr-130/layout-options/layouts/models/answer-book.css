@@ -3,46 +3,10 @@
 @font-face { font-family: 'Source Sans'; font-weight: 200 900; src: url(../fonts/source-sans-3-latin-wght-normal.woff2); }
 
 :root[data-lx] {
-  color-scheme: light;
   --lx-font: 'Source Sans', system-ui, sans-serif;
   --lx-display: 'Source Serif', Georgia, serif;
   --lx-num-font: var(--lx-font);
   --lx-radius: 0;
-  --lx-ground: #dfe3e8;
-  --lx-raised: #f3f5f8;
-  --lx-bar: #16181d;
-  --lx-bar-text: #ffffff;
-  --lx-bar-quiet: #d5d9e0;
-  --lx-text: #16181d;
-  --lx-quiet: #525965;
-  --lx-line: #c3c8d1;
-  --lx-input: #ffffff;
-  --lx-input-line: #6f7683;
-  --lx-link: #1c3f94;
-  --lx-accent: #1c3f94;
-  --lx-accent-strong: #122c6b;
-  --lx-on-accent: #ffffff;
-  --lx-focus: #d9480f;
-  --lx-right: #17652f;
-  --lx-wrong: #b3261e;
-  --lx-bar-right: #cfe8d5;
-  --lx-bar-wrong: #e6e9ef;
-
-  --qd-font-family: var(--lx-font);
-  --qd-color-text: #16181d;
-  --qd-color-text-muted: #525965;
-  --qd-color-text-subtle: #525965;
-  --qd-color-primary: #1c3f94;
-  --qd-color-primary-strong: #122c6b;
-  --qd-color-primary-tint: #e7ecf8;
-  --qd-color-surface-alt: #eceff4;
-  --qd-color-border: #6f7683;
-  --qd-color-border-subtle: #c3c8d1;
-  --qd-color-danger: #b3261e;
-  --qd-color-danger-on-dark: #b3261e;
-  --qd-color-danger-strong: #b3261e;
-  --qd-color-success-strong: #17652f;
-  --qd-color-focus-ring: rgba(217, 72, 15, 0.5);
 }
 
 body.lx {
@@ -71,15 +35,15 @@ body.lx {
   width: min(1060px, 100% - 32px) !important;
   margin: 28px auto !important;
   padding: 48px calc(var(--margin) + 28px) 56px var(--gutter) !important;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(22, 24, 29, 0.25);
+  background: var(--lx-raised);
+  border: 1px solid var(--lx-line);
 }
 .lx .lx-paper::before {
   content: '';
   position: absolute;
   inset: 0 var(--margin) 0 auto;
   width: 1px;
-  background: #c98f8b;
+  background: #a8625e;
 }
 .lx.on-home > .wh_content_area {
   padding-right: var(--gutter) !important;
@@ -176,7 +140,7 @@ body.lx {
 }
 .lx .lx-option.lx-on {
   border-color: var(--lx-accent);
-  background: #eef2fb;
+  background: var(--qd-color-primary-tint);
 }
 .lx .lx-option-no::after {
   content: '.';
@@ -184,7 +148,7 @@ body.lx {
 .lx input.qd-quiz-input {
   max-width: 260px;
   border-width: 0 0 1.5px;
-  background: var(--lx-raised);
+  background: var(--lx-input);
   font-size: 19px;
 }
 /* The result goes in the margin, level with the question, as a marker would write it */
@@ -219,7 +183,7 @@ body.lx {
 .lx .lx-field > .lx-field-box {
   min-height: 40px;
   border-width: 0 0 1.5px;
-  background: var(--lx-raised) !important;
+  background: var(--lx-input) !important;
   font-size: 17px;
 }
 
@@ -288,7 +252,7 @@ body.lx {
   position: relative;
   z-index: 1;
   margin: 44px calc(-1 * (var(--margin) + 28px) + 20px) 0 0;
-  background: #fff;
+  background: var(--lx-raised);
 }
 .lx .lx-class h2 {
   margin: 0 0 8px;
@@ -365,7 +329,7 @@ body.lx {
 /* It prints as a paper: no chrome, no split questions, and every option on the page */
 @media print {
   body.lx {
-    background: #fff;
+    background: none;
   }
   .lx header.wh_header,
   .lx .lx-pager,
@@ -375,7 +339,8 @@ body.lx {
   .lx .lx-paper {
     width: 100% !important;
     margin: 0 !important;
-    box-shadow: none;
+    border: 0;
+    background: none;
   }
   .lx .lx-q,
   .lx .lx-field,
