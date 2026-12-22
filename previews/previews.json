@@ -657,13 +657,13 @@
   },
   "131": {
     "number": 131,
-    "published": "2026-12-22T17:30:51.203Z",
+    "published": "2026-12-22T17:31:35.413Z",
     "title": "Publish the Course map layout from Oxygen (second scenario)",
     "author": "IanMayo",
     "branch": "claude/project-thread-lajj6u",
-    "sha": "70473c20b1c72947919b159ea580f20e45703cd4",
+    "sha": "838c68ba618e4d0e0dbd7b919c445c96dfed98e8",
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/131",
     "state": "open",
-    "updated": "2026-12-22T17:30:51.203Z"
+    "updated": "2026-12-22T17:31:35.413Z"
   }
 }
