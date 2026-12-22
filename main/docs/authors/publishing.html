@@ -116,6 +116,13 @@ is no &quot;of N&quot;, set <code>qd-question-total</code> and publish again.</l
 <li>Hover the <strong>i</strong> next to the panel: it shows the quiz script&#39;s version and build id. Quote
 them when reporting a problem.</li>
 </ol>
+<h2 id="publishing-in-the-course-map-layout">Publishing in the Course map layout</h2>
+<p>A second scenario, <strong>BrowserTest Quiz, Course map</strong>, publishes the same content in a new
+layout: the course on the left, one question at a time, the class&#39;s results in one table, all dark.
+It has its own parameters (step 3) and publishes to <code>out/course-map/</code>, so your normal output is
+untouched. It lists the pages your contents page links to with the class <code>quizPageBtn</code> or
+<code>enterBtn</code>. If the list on the left is empty, view the page source and send us the text of
+<code>data-qd-source</code>, just after <code>id=&quot;qd-course&quot;</code>.</p>
 <h2 id="changing-the-look-of-the-quiz-panels">Changing the look of the quiz panels</h2>
 <p>The login form, progress panel, instructor tools and dialogs take their colours and font from
 <code>template/browsertest-theme.css</code>. Every setting in it is commented out, so the panels keep their
