@@ -31,6 +31,7 @@ jobs:
             - 🎞️ [Walkthrough slides](https://${owner}.github.io/${repo}/previews/pr-${prNumber}/walkthrough/)
             - 📖 [System documentation](https://${owner}.github.io/${repo}/previews/pr-${prNumber}/docs/)
             - 🎨 [Style options](https://${owner}.github.io/${repo}/previews/pr-${prNumber}/style-options/options/about.html)
+            - 🧭 [Layout trial](https://${owner}.github.io/${repo}/previews/pr-${prNumber}/layout-options/layouts/about.html)
 
             **ℹ️ About PR Previews:**
             - Preview deploys automatically when you push commits to this PR
@@ -43,6 +44,7 @@ jobs:
             - 🎞️ [Walkthrough slides](https://${owner}.github.io/${repo}/main/walkthrough/)
             - 📖 [System documentation](https://${owner}.github.io/${repo}/main/docs/)
             - 🎨 [Style options](https://${owner}.github.io/${repo}/main/style-options/options/about.html)
+            - 🧭 [Layout trial](https://${owner}.github.io/${repo}/main/layout-options/layouts/about.html)
 
             **🧪 Testing Locally:**
             \`\`\`bash
