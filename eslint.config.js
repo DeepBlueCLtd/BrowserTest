@@ -36,7 +36,7 @@ export default tseslint.config(
 
   // Plain browser scripts published with the site (the style and layout trials)
   {
-    files: ['docs/style-options/**/*.js', 'docs/layout-options/**/*.js'],
+    files: ['docs/style-options/**/*.js', 'docs/layout-options/**/*.js', 'dita/template/course-map/*.js'],
     languageOptions: {
       globals: {
         ...globals.browser,

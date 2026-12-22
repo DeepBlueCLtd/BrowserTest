@@ -1,0 +1,20 @@
+<!--
+    page-head.xml for the Course map layout (browsertest-course-map.opt): the
+    same scripts, plus the layout's own.
+
+    Order matters. head.js is not deferred, so the page is marked as laid out
+    before it is drawn. layout.js comes before GramFrame and the quiz script,
+    so both start inside the finished layout.
+-->
+<head xmlns="http://www.w3.org/1999/xhtml" xmlns:whc="http://www.oxygenxml.com/webhelp/components" whc:version="28.1">
+    <link rel="stylesheet" type="text/css" href="${oxygen-webhelp-assets-dir}/template/course-map/models/base.css?buildId=${oxygen-webhelp-build-number}"/>
+    <link rel="stylesheet" type="text/css" href="${oxygen-webhelp-assets-dir}/template/course-map/models/course-map.css?buildId=${oxygen-webhelp-build-number}"/>
+    <link rel="stylesheet" type="text/css" href="${oxygen-webhelp-assets-dir}/template/course-map/models/course-steps.css?buildId=${oxygen-webhelp-build-number}"/>
+    <script src="${oxygen-webhelp-assets-dir}/template/course-map/head.js?buildId=${oxygen-webhelp-build-number}"></script>
+    <script defer="defer" src="${oxygen-webhelp-assets-dir}/template/course-map/layout.js?buildId=${oxygen-webhelp-build-number}"></script>
+    <script defer="defer" src="${oxygen-webhelp-assets-dir}/template/resources/current-handler.js?buildId=${oxygen-webhelp-build-number}"></script>
+    <script defer="defer" src="${oxygen-webhelp-assets-dir}/template/resources/sorttable.js?buildId=${oxygen-webhelp-build-number}"></script>
+    <script defer="defer" src="${oxygen-webhelp-assets-dir}/template/resources/harmonics.js?buildId=${oxygen-webhelp-build-number}"></script>
+    <script defer="defer" src="${oxygen-webhelp-assets-dir}/template/resources/gramframe.bundle.js?buildId=${oxygen-webhelp-build-number}"></script>
+    <script defer="defer" src="${oxygen-webhelp-assets-dir}/template/resources/sonar-quiz.iife.js?buildId=${oxygen-webhelp-build-number}"></script>
+</head>

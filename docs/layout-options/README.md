@@ -43,9 +43,11 @@ invented class of 12 into the trial's own database (`BrowserTestLayoutTrialDB`).
 ## How it works
 
 - `layout-head.js` picks the layout and links its styles before the first paint.
-- `layout.js` moves the published parts into the layout, then lets the quiz script start. It points
-  the template's `#qd-status-container` setting at the layout's own slot, shows each drop-down as
-  radio buttons that drive the drop-down behind them, and draws the class figures.
+- The course map's own files are in `dita/template/course-map/`, because the Oxygen template can
+  publish it too; the build copies them in. `layout.js` there builds every layout. It moves the
+  published parts into the layout, then lets the quiz script start. It points the template's
+  `#qd-status-container` setting at the layout's own slot, shows each drop-down as radio buttons that
+  drive the drop-down behind them, and draws the class figures.
 - `models/*.css`: `base.css` is shared; it also holds the one palette (`--qd-*`, `--lx-*`).
 - `scripts/build-layout-options.mjs` copies the demo and generates `course.js` (the page list with
   question counts) and `sample-class.js`.
@@ -55,9 +57,9 @@ invented class of 12 into the trial's own database (`BrowserTestLayoutTrialDB`).
 
 Authors would see no change: same Oxygen publish, same tables, no build step.
 
-1. **Page list at publish time.** Course map, the class figures and the previous and next links need
-   to know every page and its question count. The template would write that list with XSLT, as
-   `quizQuestionTotal.xsl` already does for the total. The trial generates it in Node instead.
+1. **Page list at publish time.** Built: `dita/template/xslt/inc/courseList.xsl` writes it, and the
+   scenario "BrowserTest Quiz, Course map (trial)" publishes this layout from Oxygen. Tried on
+   DITA-OT 4.2.4's own preprocessed files, not yet in Oxygen.
 2. **Layout inside the quiz script**, not beside it: option lists drawn by the quiz enhancer rather
    than over its drop-downs, and panel layouts as properties of the components. The trial reaches
    into their Shadow DOM, which is not a thing to ship.

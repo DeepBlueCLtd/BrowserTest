@@ -38,15 +38,18 @@ trap 'rm -rf "$STAGE"' EXIT
   | tar -cf - -T - | tar -xf - -C "$STAGE")
 cp dita/AUTHORS.md "$STAGE/README.md"
 
-REPO_OUTPUT='${pd}/../../dita-demo'
-AUTHOR_OUTPUT='${pd}/../out/oxygen'
 XPR="$STAGE/dita/browsertest-quiz.xpr"
-grep -F "<String>${REPO_OUTPUT}</String>" "$XPR" >/dev/null || {
-  echo "❌ dita/dita/browsertest-quiz.xpr no longer publishes to ${REPO_OUTPUT}" >&2
-  exit 1
+# to_author <folder in the repository> <folder in the zip>
+to_author() {
+  grep -F "<String>$1</String>" "$XPR" >/dev/null || {
+    echo "❌ dita/dita/browsertest-quiz.xpr no longer publishes to $1" >&2
+    exit 1
+  }
+  sed -i.bak "s|<String>$1</String>|<String>$2</String>|" "$XPR"
+  rm -f "$XPR.bak"
 }
-sed -i.bak "s|<String>${REPO_OUTPUT}</String>|<String>${AUTHOR_OUTPUT}</String>|" "$XPR"
-rm -f "$XPR.bak"
+to_author '${pd}/../../dita-demo' '${pd}/../out/oxygen'
+to_author '${pd}/../../dita-demo-course-map' '${pd}/../out/course-map'
 
 mkdir -p dist
 rm -f "$OUT"
@@ -56,6 +59,7 @@ rm -f "$OUT"
 # Not `grep -q`: it exits at the first match, unzip then dies of SIGPIPE, and
 # under pipefail that fails the check although the file is there.
 for f in template/resources/sonar-quiz.iife.js template/browsertest-quiz.opt \
+  template/browsertest-course-map.opt template/course-map/layout.js \
   dita/browsertest-quiz.xpr dita/index.ditamap README.md; do
   unzip -l "$OUT" | grep " ${f}\$" >/dev/null || {
     echo "❌ ${OUT} is missing ${f}" >&2

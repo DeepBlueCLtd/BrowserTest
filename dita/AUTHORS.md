@@ -71,6 +71,15 @@ question's list; the message names the topic and the question. A message about
 4. Hover the **i** next to the panel: it shows the quiz script's version and build id. Quote
    them when reporting a problem.
 
+## Trying the Course map layout (trial)
+
+A second scenario, **BrowserTest Quiz, Course map (trial)**, publishes the same content in a new
+layout: the course on the left, one question at a time, the class's results in one table, all dark.
+It has its own parameters (step 3) and publishes to `out/course-map/`, so your normal output is
+untouched. It lists the pages your contents page links to with the class `quizPageBtn` or
+`enterBtn`. If the list on the left is empty, view the page source and send us the text of
+`data-qd-source`, just after `id="qd-course"`.
+
 ## Changing the look of the quiz panels
 
 The login form, progress panel, instructor tools and dialogs take their colours and font from

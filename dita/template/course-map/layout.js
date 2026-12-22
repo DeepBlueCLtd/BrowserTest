@@ -1,5 +1,6 @@
 /*
- * Layout options, part 2: builds the chosen trial layout around the published page.
+ * Course map layout, part 2: builds the layout around the published page. It also holds the
+ * other layouts of the trial (docs/layout-options/), which a publish from Oxygen never picks.
  *
  * Deferred, and linked before GramFrame and the quiz script, so both start inside the
  * finished layout. It moves and wraps what Oxygen published and never rewrites it: the
@@ -7,14 +8,33 @@
  * load, the page is the ordinary Oxygen page.
  *
  * Shared parts first (question rows, option lists, class figures), then one builder
- * for each layout. Trial code: see README.md for what adopting a layout would take.
+ * for each layout. Trial code: docs/layout-options/README.md
+ * says what adopting it would take.
  */
 (function () {
   'use strict';
 
   var LX = window.LX;
-  var COURSE = window.LX_COURSE || [];
-  var HOME = LX.base.replace(/layouts\/$/, '');
+  /** The course list the publish wrote into the page (dita/template/xslt/inc/courseList.xsl). */
+  function publishedCourse(list) {
+    return Array.prototype.map.call(list ? list.children : [], function (el) {
+      var href = el.getAttribute('data-href');
+      return {
+        id: href.replace(/^.*\//, '').replace(/\.html?$/, ''),
+        title: el.textContent.trim(),
+        href: href,
+        questions: Number(el.getAttribute('data-questions')),
+        cells: Number(el.getAttribute('data-cells')),
+        grams: Number(el.getAttribute('data-grams')),
+      };
+    });
+  }
+  var published = document.getElementById('qd-course');
+  var COURSE = window.LX_COURSE || publishedCourse(published); // the trial site generates its own
+  // Oxygen writes each page's way back to the publication's root
+  var toRoot = document.querySelector('meta[name="wh-path2root"]');
+  var HOME = (toRoot && toRoot.getAttribute('content')) || '';
+  var CONTENTS = HOME + ((published && published.getAttribute('data-contents')) || (window.LX_COURSE ? 'page-index.html' : 'index.html'));
   var TOTAL = COURSE.reduce(function (n, p) {
     return n + p.questions;
   }, 0);
@@ -154,7 +174,7 @@
   }
   function openDb() {
     return new Promise(function (resolve, reject) {
-      var req = window.indexedDB.open('BrowserTestLayoutTrialDB');
+      var req = window.indexedDB.open($('#qd-db-name').textContent.trim());
       req.onsuccess = function () {
         resolve(req.result);
       };
@@ -1044,7 +1064,7 @@
           'p.lx-onward',
           null,
           n ? h('a.lx-go', { href: HOME + n.href }, 'Next page: ' + n.title) : null,
-          h('a', { href: HOME + 'page-index.html' }, 'All pages'),
+          h('a', { href: CONTENTS }, 'All pages'),
         ),
       );
     }
@@ -1436,7 +1456,7 @@
       },
       function () {
         if (at < steps.length - 1) go(at + 1, true);
-        else window.location.href = HOME + (onward ? onward.href : 'page-index.html');
+        else window.location.href = onward ? HOME + onward.href : CONTENTS;
       },
     );
 
@@ -1609,7 +1629,7 @@
     } catch {
       /* ignore */
     }
-    if (hidden) return;
+    if (hidden || !window.LX_SAMPLE_CLASS) return; // a real publish has no sample class, and no bar
     var picks = h('span.lx-trial-group', { role: 'group', 'aria-label': 'Layout' });
     LX.layouts.forEach(function (l) {
       if (!l.trial && l !== LX.chosen) return;

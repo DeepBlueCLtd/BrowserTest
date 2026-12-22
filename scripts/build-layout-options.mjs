@@ -34,6 +34,8 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(root, 'dita-demo'), out, { recursive: true });
 cpSync(join(root, 'docs', 'layout-options'), layouts, { recursive: true });
+// The course map's own files live in the Oxygen template, which can publish it too
+cpSync(join(root, 'dita', 'template', 'course-map'), layouts, { recursive: true });
 
 function htmlFiles(dir) {
   return readdirSync(dir).flatMap((name) => {
