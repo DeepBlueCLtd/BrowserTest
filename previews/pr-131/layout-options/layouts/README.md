@@ -58,7 +58,7 @@ invented class of 12 into the trial's own database (`BrowserTestLayoutTrialDB`).
 Authors would see no change: same Oxygen publish, same tables, no build step.
 
 1. **Page list at publish time.** Built: `dita/template/xslt/inc/courseList.xsl` writes it, and the
-   scenario "BrowserTest Quiz, Course map (trial)" publishes this layout from Oxygen. Proved by
+   scenario "BrowserTest Quiz, Course map" publishes this layout from Oxygen. Proved by
    a real Oxygen 28.1 publish on 22 December 2026, kept in `dita-demo-course-map/`.
 2. **Layout inside the quiz script**, not beside it: option lists drawn by the quiz enhancer rather
    than over its drop-downs, and panel layouts as properties of the components. The trial reaches
