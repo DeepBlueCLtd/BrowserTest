@@ -24,10 +24,10 @@ layout fell apart, though the HTML itself was correct.
 | `f13ldman.css` | Ours, loaded last |
 | `xslt/` | Ours: protection bars, quiz config spans, answer encoding, question total. No override of Oxygen's asset lists |
 
-## The Course map layout (trial)
+## The Course map layout
 
 `browsertest-course-map.opt` is a second descriptor in the same folder: the same template in the
-layout on trial. It swaps in `page-templates-fragments/page-head-course-map.xml` and
+Course map layout. It swaps in `page-templates-fragments/page-head-course-map.xml` and
 `xslt/courseMap*Page.xsl`, and ships the `course-map/` folder. `xslt/inc/courseList.xsl` writes the
 list of pages into a hidden `#qd-course` span at publish time, and `course-map/layout.js` draws the
 layout from it. `course-map/` is also the source for the layout trial on the Pages site

@@ -17721,7 +17721,7 @@ self::image[empty(parent::imagemap)] or oxy:current-selected-element()[self::ima
                                     <null/>
                                 </field>
                                 <field name="name">
-                                    <String>BrowserTest Quiz, Course map (trial)</String>
+                                    <String>BrowserTest Quiz, Course map</String>
                                 </field>
                                 <field name="baseURL">
                                     <null/>

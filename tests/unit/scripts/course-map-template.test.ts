@@ -1,5 +1,5 @@
 /**
- * The Course map layout as an Oxygen template (trial).
+ * The Course map layout as an Oxygen template.
  *
  * Oxygen is not available in CI. These run its course list on files shaped
  * like DITA-OT's temporary folder, and pin the wiring of the second template
@@ -203,7 +203,7 @@ describe('Course map template descriptor', () => {
     const xpr = read('dita/dita/browsertest-quiz.xpr');
     const scenario = xpr
       .split('<ditaScenario>')
-      .find((s) => s.includes('<String>BrowserTest Quiz, Course map (trial)</String>'));
+      .find((s) => s.includes('<String>BrowserTest Quiz, Course map</String>'));
     expect(scenario).toContain('<String>browsertest-course-map.opt</String>');
     expect(scenario).toContain('<String>${pd}/../../dita-demo-course-map</String>');
     expect(scenario).toContain('<String>BrowserTestCourseMapDB</String>');

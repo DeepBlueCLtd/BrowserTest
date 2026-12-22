@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <publishing-template>
-    <name>BrowserTest Quiz, course map (trial)</name>
+    <name>BrowserTest Quiz, Course map</name>
     <description>The BrowserTest Quiz template in the Course map layout: the course on the left, one question at a time, dark.</description>
     <!-- A second descriptor in the same template folder. It differs from
          browsertest-quiz.opt in three places, each marked COURSE MAP: the head
