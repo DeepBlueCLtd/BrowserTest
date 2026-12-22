@@ -1,0 +1,762 @@
+/*
+ * The layout's ground: clears Oxygen's and f13ldman.css's own arrangement, sets the page out
+ * as named grid areas, and gives the parts layout.js makes a plain working form. The --lx-*
+ * and --qd-* properties below are the palette; course-map.css and course-steps.css arrange.
+ *
+ * Kept to CSS that Chrome 96 and Firefox 102 understand: no :has(), nesting or container queries.
+ */
+
+/*
+ * One dark palette, matched to GramFrame, which is always dark. :where() gives it no weight, so
+ * an author's own values in browsertest-theme.css win.
+ */
+:where(:root[data-lx]) {
+  color-scheme: dark;
+  --lx-ground: #12131f;
+  --lx-raised: #1b1d2c;
+  --lx-bar: #0b0c14;
+  --lx-bar-text: #f1f1f6;
+  --lx-bar-quiet: #b4b5c6;
+  --lx-text: #e6e6ee;
+  --lx-quiet: #adaec0;
+  --lx-line: #34374b;
+  --lx-input: #0f101a;
+  --lx-input-line: #6d7090;
+  --lx-link: #c3bbf2;
+  --lx-accent: #aca2e5;
+  --lx-accent-strong: #c9c2f0;
+  --lx-on-accent: #12131f;
+  --lx-focus: #ffd166;
+  --lx-right: #7bd6a0;
+  --lx-wrong: #ff9d94;
+  --lx-bar-right: #1f4a37;
+  --lx-bar-wrong: #35384f;
+  --qd-font-family: var(--lx-font);
+  --qd-color-text: #e6e6ee;
+  --qd-color-text-muted: #adaec0;
+  --qd-color-text-subtle: #adaec0;
+  --qd-color-on-accent: #12131f;
+  --qd-color-on-dark: #e6e6ee;
+  --qd-color-surface: #1b1d2c;
+  --qd-color-surface-alt: #282b3e;
+  --qd-color-surface-muted: #3a3d53;
+  --qd-color-border: #6d7090;
+  --qd-color-border-subtle: #34374b;
+  --qd-color-border-strong: #8d90ad;
+  --qd-color-primary: #aca2e5;
+  --qd-color-primary-strong: #c9c2f0;
+  --qd-color-primary-tint: #2a2744;
+  --qd-color-focus-ring: rgba(255, 209, 102, 0.7);
+  --qd-color-neutral: #b4b5c6;
+  --qd-color-neutral-strong: #d4d5e2;
+  --qd-color-success: #7bd6a0;
+  --qd-color-success-strong: #7bd6a0;
+  --qd-color-success-tint: #17352a;
+  --qd-color-danger: #ff9d94;
+  --qd-color-danger-strong: #ff9d94;
+  --qd-color-danger-tint: #44211f;
+  --qd-color-danger-on-dark: #ff9d94;
+  --qd-color-warning: #ffd166;
+  --qd-color-warning-strong: #ffd166;
+  --qd-color-warning-tint: #3d3218;
+}
+/* Paper is white, and browsers leave backgrounds out, so print in dark ink */
+@media print {
+  :where(:root[data-lx]) {
+    color-scheme: light;
+    --lx-ground: #fff;
+    --lx-raised: #fff;
+    --lx-bar: #fff;
+    --lx-bar-text: #16181d;
+    --lx-bar-quiet: #525965;
+    --lx-text: #16181d;
+    --lx-quiet: #525965;
+    --lx-line: #c3c8d1;
+    --lx-input: #fff;
+    --lx-input-line: #6f7683;
+    --lx-link: #16181d;
+    --lx-accent: #16181d;
+    --lx-accent-strong: #16181d;
+    --lx-on-accent: #fff;
+    --lx-right: #17652f;
+    --lx-wrong: #b3261e;
+    --lx-bar-right: #cfe8d5;
+    --lx-bar-wrong: #e6e9ef;
+    --qd-color-text: #16181d;
+    --qd-color-text-muted: #525965;
+    --qd-color-text-subtle: #525965;
+    --qd-color-surface: #fff;
+    --qd-color-surface-alt: #fff;
+    --qd-color-primary-tint: #eef0f4;
+    --qd-color-border: #6f7683;
+    --qd-color-border-subtle: #c3c8d1;
+    --qd-color-success: #17652f;
+    --qd-color-success-strong: #17652f;
+    --qd-color-danger: #b3261e;
+    --qd-color-danger-strong: #b3261e;
+  }
+}
+html[data-lx][data-wh-theme] {
+  font-size: 100%;
+  --wh-link-color: var(--lx-link); /* Oxygen's own link colour, so no rule here has to outrank it */
+}
+body.lx {
+  margin: 0;
+  background: var(--lx-ground);
+  color: var(--lx-text);
+  font: 400 16px/1.5 var(--lx-font);
+}
+.lx *,
+.lx *::before,
+.lx *::after {
+  box-sizing: border-box;
+}
+.lx-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.lx [hidden],
+.lx-off {
+  display: none !important;
+}
+.lx :focus-visible {
+  outline: 3px solid var(--lx-focus);
+  outline-offset: 2px;
+}
+.lx-q:focus,
+.lx-field:focus {
+  outline-offset: 6px;
+}
+
+/* ---- Oxygen's wrappers step aside ---- */
+
+.lx > div:not([class]) {
+  display: contents;
+}
+.lx #wh_jump_to_content:not(:focus) {
+  position: absolute;
+}
+.lx #go2top,
+.lx .wh_tools,
+.lx .wh_welcome,
+.lx #wh_menu_mobile_button,
+.lx .permalink,
+.lx .sectiontitle .oxy-icon,
+.lx .topictitle1 .oxy-icon,
+.lx .wh_expand_btn,
+.lx .expand-button {
+  display: none !important;
+}
+.lx #wh_topic_container,
+.lx #wh_topic_container > .wh_content_area,
+.lx .wh_content_area > .row,
+.lx #wh_topic_body,
+.lx .wh_topic_content,
+.lx main,
+.lx .wh_content_flex_container {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  float: none;
+  flex: none;
+}
+.lx article {
+  margin: 0;
+}
+.lx .body {
+  padding: 0;
+}
+/* The page's own section links repeat what the course list now shows */
+.on-gram .wh_related_links,
+.on-quiz .wh_related_links {
+  display: none;
+}
+.lx .wh_related_links {
+  position: static;
+  width: auto;
+  background: none;
+}
+
+.lx .wh_header_protection,
+.lx .wh_footer_protection {
+  display: block;
+  min-height: 0;
+  padding: 3px 12px;
+  background: #bfebb9;
+  color: #000;
+  font: 600 12.5px/1.4 var(--lx-font);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.lx .wh_footer_protection span {
+  font: inherit;
+}
+.lx .header-container,
+.lx .footer-container {
+  padding: 0;
+}
+.lx .wh_header_protection {
+  grid-area: prot;
+}
+.lx .wh_footer_protection {
+  grid-area: foot;
+}
+.lx header.wh_header {
+  grid-area: bar;
+  display: block;
+  min-height: 0;
+  padding: 0;
+  background: var(--lx-bar);
+  border: 0;
+}
+.lx .wh_header .container-fluid {
+  height: 100%;
+  padding: 0;
+}
+.lx .wh_header_flex_container {
+  display: flex;
+  flex-wrap: wrap !important;
+  align-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+.lx .wh_logo_and_publication_title_container,
+.lx .wh_logo_and_publication_title {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.lx .wh_logo img {
+  display: block;
+  height: 30px;
+  max-height: none;
+  width: auto;
+}
+.lx .wh_logo {
+  padding: 0;
+  margin: 0;
+}
+.lx .wh_publication_title {
+  margin: 0;
+  padding: 0;
+  font: 600 15px/1.3 var(--lx-font);
+}
+.lx .wh_publication_title a,
+.lx .wh_publication_title a:visited {
+  color: var(--lx-bar-text) !important;
+  font: inherit;
+}
+.lx .wh_top_menu_and_indexterms_link {
+  display: flex !important;
+  flex: none;
+  height: auto;
+  padding: 0;
+}
+.lx .wh_top_menu ul {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: none;
+}
+.lx .wh_top_menu li {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.lx .wh_top_menu .title,
+.lx .wh_top_menu .topicref {
+  display: block;
+  padding: 0;
+}
+.lx .wh_top_menu a,
+.lx .wh_top_menu a:visited {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: none;
+  color: var(--lx-bar-quiet) !important;
+  font: 500 14px/1.3 var(--lx-font);
+  text-transform: none;
+}
+.lx .wh_top_menu a:hover {
+  color: var(--lx-bar-text) !important;
+  text-decoration: underline;
+}
+.lx #wh_topic_container,
+.lx.wh_main_page > .wh_content_area {
+  grid-area: main;
+}
+
+/* ---- Prose ---- */
+
+.lx h1.topictitle1 {
+  display: block;
+  margin: 0;
+  color: var(--lx-text);
+  font-family: var(--lx-display);
+}
+.lx h2 {
+  color: var(--lx-text);
+  font-family: var(--lx-font);
+}
+.lx .p,
+.lx p {
+  margin: 0 0 0.6em;
+}
+.lx .section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.lx .note {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--lx-line) !important;
+  border-radius: 4px;
+  background: var(--lx-raised) !important;
+  color: var(--lx-text);
+}
+
+/* ---- Answer tables taken apart ---- */
+
+.lx .table-container,
+.lx .simpletable-container {
+  margin: 0;
+  overflow: visible;
+}
+.lx table.lx-quiz,
+.lx table.lx-form,
+.lx .lx-quiz > tbody,
+.lx .lx-form > tbody {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border: 0 !important;
+  background: none;
+}
+.lx .lx-quiz > thead,
+.lx .lx-form > thead {
+  display: none;
+}
+.lx .lx-q,
+.lx .lx-field {
+  display: block;
+  border: 0;
+  background: none;
+}
+.lx .lx-q > td:not(.qd-hidden),
+.lx .lx-field > td {
+  display: block;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: none !important;
+  box-shadow: none;
+  color: var(--lx-text);
+  text-align: left;
+}
+.lx .lx-q-text {
+  font-weight: 500;
+}
+.lx .lx-field > .lx-field-box {
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--lx-input-line);
+  border-radius: var(--lx-radius);
+  background: var(--lx-input) !important;
+  color: var(--lx-text);
+}
+.lx .lx-field > .lx-field-box:focus {
+  outline: 3px solid var(--lx-focus);
+  outline-offset: 1px;
+}
+.lx .lx-proxied,
+.lx .lx-replaced {
+  display: none !important;
+}
+
+/* A grid of analysis cells stays a table */
+.lx .lx-grid-wrap {
+  overflow-x: auto;
+}
+.lx table.lx-grid {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--lx-line) !important;
+  background: none;
+}
+.lx .lx-grid td,
+.lx .lx-grid th {
+  padding: 9px 12px;
+  border: 1px solid var(--lx-line) !important;
+  background: none !important;
+  color: var(--lx-text);
+  text-align: left;
+}
+.lx .lx-grid th {
+  color: var(--lx-quiet);
+  font-size: 14px;
+  font-weight: 600;
+}
+.lx .lx-grid td.interactive {
+  min-width: 130px;
+  background: var(--lx-input) !important;
+}
+
+/* ---- Options, inputs and results ---- */
+
+.lx .lx-options {
+  display: grid;
+  gap: 6px;
+}
+.lx .lx-option {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: start;
+  gap: 10px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-radius);
+  font-weight: 400;
+  cursor: pointer;
+}
+.lx .lx-option:hover {
+  border-color: var(--lx-accent);
+}
+.lx .lx-option input {
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  accent-color: var(--lx-accent);
+}
+.lx .lx-option-no {
+  color: var(--lx-quiet);
+}
+.lx .lx-option:focus-within {
+  outline: 3px solid var(--lx-focus);
+  outline-offset: 1px;
+}
+.lx .lx-option input:focus-visible {
+  outline: none;
+}
+.lx .lx-hint {
+  margin: 8px 0 0;
+  color: var(--lx-quiet);
+  font-size: 14px;
+}
+.lx input.qd-quiz-input {
+  width: 100%;
+  max-width: 220px;
+  min-height: 42px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--lx-input-line);
+  border-radius: var(--lx-radius);
+  background: var(--lx-input);
+  color: var(--lx-text);
+  font: 500 17px/1.3 var(--lx-num-font);
+}
+.lx input.qd-quiz-input::placeholder {
+  color: var(--lx-quiet);
+  opacity: 1;
+  font-family: var(--lx-font);
+  font-weight: 400;
+  font-size: 15px;
+}
+.lx .qd-answer-feedback {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.lx .qd-answer-correct .qd-answer-feedback {
+  color: var(--lx-right);
+}
+.lx .qd-answer-incorrect .qd-answer-feedback,
+.lx .qd-input-error {
+  color: var(--lx-wrong);
+}
+.lx .qd-login-notice {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lx-quiet);
+  font-size: 15px;
+}
+
+/* ---- The answer key, and the class's answers ---- */
+
+.lx .lx-key-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lx .lx-key-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 8px;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-radius);
+  overflow: hidden;
+  isolation: isolate;
+}
+.lx .lx-key-no {
+  color: var(--lx-quiet);
+}
+.lx .lx-key-item.lx-right {
+  border-color: var(--lx-right);
+}
+.lx .lx-key-tick {
+  color: var(--lx-right);
+  font-weight: 600;
+}
+.lx .lx-key-bar {
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: calc(var(--share) * 100%);
+  background: var(--lx-bar-wrong);
+}
+.lx .lx-right .lx-key-bar {
+  background: var(--lx-bar-right);
+}
+.lx .lx-key-count {
+  font-family: var(--lx-num-font);
+  font-variant-numeric: tabular-nums;
+}
+.lx .lx-key-sum,
+.lx .lx-key-others {
+  margin: 8px 0 0;
+  color: var(--lx-quiet);
+  font-size: 14px;
+}
+.lx .lx-key-other {
+  margin-right: 12px;
+  color: var(--lx-text);
+  white-space: nowrap;
+}
+.lx:not(.lx-show-class) .lx-class-only {
+  display: none !important;
+}
+/* The key repeats the bare answer number beside it, so only the names need that cell */
+.lx[data-role='instructor'] .lx-q-answer {
+  font-size: 0;
+  line-height: 0;
+}
+.lx[data-role='instructor'] .lx-q {
+  display: flex;
+  flex-direction: column;
+}
+.lx[data-role='instructor'] .lx-q > .lx-q-answer {
+  order: 3;
+}
+.lx qd-student-answers {
+  display: block;
+}
+
+/* ---- Lists, tables, links ---- */
+
+.lx .lx-index {
+  display: block;
+  white-space: normal;
+}
+.lx .lx-index a.enterBtn {
+  display: inline;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 2px;
+  background: none !important;
+  color: var(--lx-link);
+  font: inherit;
+  text-align: left;
+}
+.lx .qd-badge-state,
+.lx .qd-badge-sep {
+  font-family: var(--lx-font);
+}
+.lx .lx-squares {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.lx i[data-state] {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--lx-input-line);
+  border-radius: 2px;
+}
+.lx i[data-state='correct'] {
+  border-color: var(--lx-right);
+  background: var(--lx-right);
+}
+/* Wrong is a diagonal, not only another colour */
+.lx i[data-state='incorrect'] {
+  border-color: var(--lx-wrong);
+  background: linear-gradient(to top right, transparent 40%, var(--lx-wrong) 40% 60%, transparent 60%);
+}
+.lx i[data-state='filled'] {
+  border-color: var(--lx-accent);
+  background: var(--lx-accent);
+}
+.lx .lx-cell {
+  border-radius: 50%;
+}
+.lx .lx-table-scroll {
+  overflow-x: auto;
+}
+.lx .lx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.lx .lx-table caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.lx .lx-table th,
+.lx .lx-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--lx-line);
+  color: var(--lx-text);
+  text-align: left;
+}
+.lx .lx-table thead th {
+  color: var(--lx-quiet);
+  font-size: 14px;
+  font-weight: 600;
+  vertical-align: bottom;
+}
+.lx .lx-table tbody th {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.lx .lx-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.lx .lx-pager small {
+  display: block;
+  color: var(--lx-quiet);
+  font-size: 13px;
+}
+.lx .lx-pager .lx-next {
+  margin-left: auto;
+  text-align: right;
+}
+.lx a.lx-go,
+.lx a.lx-go:visited {
+  display: inline-block;
+  padding: 11px 22px;
+  border-radius: var(--lx-radius);
+  background: var(--lx-accent);
+  color: var(--lx-on-accent);
+  font-weight: 600;
+}
+.lx a.lx-go:hover {
+  background: var(--lx-accent-strong);
+  color: var(--lx-on-accent);
+}
+
+/* Home page tiles */
+.lx .wh_tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+}
+.lx .wh_tile {
+  width: auto !important;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-radius);
+  background: var(--lx-raised);
+  text-align: left;
+}
+.lx .wh_tile > div,
+.lx .wh_tile_text {
+  display: block;
+  padding: 0;
+  text-align: left;
+}
+.lx .wh_tile_title a {
+  font: 600 20px/1.3 var(--lx-display);
+}
+.lx .wh_tile_shortdesc {
+  margin-top: 6px;
+  color: var(--lx-quiet);
+  font-size: 15px;
+}
+
+/* GramFrame brings its own colours, since they carry the data; it only needs the room */
+.lx .gram-frame-container {
+  margin: 0;
+  max-width: 100%;
+}
+.lx .lx-empty {
+  color: var(--lx-quiet);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lx * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  .lx i[data-state='correct'],
+  .lx i[data-state='filled'],
+  .lx .lx-key-bar {
+    forced-color-adjust: none;
+  }
+}
+/*
+ * GramFrame's control row is drawn for about 1,180 px. Narrower than that its table headings
+ * close up, and below 900 px the row scrolls sideways rather than crushing its columns.
+ */
+.lx .gram-frame-table th {
+  padding-left: 2px;
+  padding-right: 2px;
+  letter-spacing: 0;
+}
+.lx .gram-frame-layout {
+  table-layout: fixed;
+}
+.lx .gram-frame-readout {
+  overflow-x: auto;
+}
+.lx .gram-frame-readout > * {
+  min-width: 900px;
+}
