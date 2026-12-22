@@ -54,7 +54,11 @@
             <span id="qd-answer-key" style="display:none;">
                 <xsl:value-of select="qd:answer-key()"/>
             </span>
+            <xsl:call-template name="qd:layout-config"/>
         </xsl:copy>
     </xsl:template>
+
+    <!-- What a layout needs beside the quiz settings: nothing here; see courseMapTopicPage.xsl -->
+    <xsl:template name="qd:layout-config"/>
 
 </xsl:stylesheet>

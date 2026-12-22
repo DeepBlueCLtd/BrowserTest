@@ -1,0 +1,57 @@
+/*
+ * BrowserTest theme: the colours and font of the quiz panels and dialogs.
+ *
+ * The quiz script (resources/sonar-quiz.iife.js) draws its login form, status
+ * panel, instructor tools and dialogs inside Shadow DOM, which ordinary page CSS
+ * cannot reach. CSS custom properties do reach it, so the script reads every
+ * colour from one of the --qd-* properties below.
+ *
+ * Every line here is commented out, so the panels keep their built-in look.
+ * To restyle them, uncomment a line and change its value, then publish again
+ * from Oxygen. No build step is needed: this file is not part of the script.
+ *
+ * Keep text and the colour behind it at a contrast of at least 4.5:1 (WCAG AA).
+ */
+
+:root {
+  /* Type */
+  /* --qd-font-family: system-ui, -apple-system, sans-serif; */
+
+  /* Text */
+  /* --qd-color-text: #333;          body text, headings */
+  /* --qd-color-text-muted: #555;    secondary text, hints (#666 is under 4.5:1 on the analysis cells) */
+  /* --qd-color-text-subtle: #999;   placeholders, timestamps */
+  /* --qd-color-on-accent: #fff;     text on primary, danger, success and neutral buttons */
+  /* --qd-color-on-dark: #fff;       text on the instructor bar */
+  /* --qd-color-divider-on-dark: rgba(255, 255, 255, 0.35);  rule before Erase on that bar */
+  /* --qd-color-danger-on-dark: #ffcdd2;  Reset PINs and Erase All Data text on that bar */
+
+  /* Surfaces and lines */
+  /* --qd-color-surface: #fff;       panels, dialogs, inputs */
+  /* --qd-color-surface-alt: #f5f5f5;  table headers, hover rows */
+  /* --qd-color-surface-muted: #e0e0e0;  cancel and disabled buttons */
+  /* --qd-color-border: #ccc;        input and panel borders */
+  /* --qd-color-border-subtle: #e0e0e0;  dividers between rows */
+  /* --qd-color-border-strong: #999; */
+  /* --qd-color-overlay: rgba(0, 0, 0, 0.5);  behind a dialog */
+  /* --qd-color-shadow: rgba(0, 0, 0, 0.2); */
+
+  /* Accent: buttons, links, focus */
+  /* --qd-color-primary: #0066cc; */
+  /* --qd-color-primary-strong: #0052a3;  hover, pressed */
+  /* --qd-color-primary-tint: #e8f1fb;    notices */
+  /* --qd-color-focus-ring: rgba(0, 102, 204, 0.45);  focus halo round fields (0.1 was too faint to see) */
+  /* --qd-color-neutral: #6c757d;         secondary buttons */
+  /* --qd-color-neutral-strong: #5a6268; */
+
+  /* States: correct, incorrect, attention */
+  /* --qd-color-success: #28a745; */
+  /* --qd-color-success-strong: #1a6b2d;  text */
+  /* --qd-color-success-tint: #d4edda;    background */
+  /* --qd-color-danger: #d32f2f;          also Erase and Delete buttons */
+  /* --qd-color-danger-strong: #b02a37;   text */
+  /* --qd-color-danger-tint: #ffebee;     background */
+  /* --qd-color-warning: #ff9800; */
+  /* --qd-color-warning-strong: #b26a00;  text */
+  /* --qd-color-warning-tint: #fff3e0;    background */
+}

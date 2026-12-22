@@ -77,6 +77,12 @@ jobs:
         run: npm run check:answer-leak -- dita-demo
       - name: Check dita-demo/ holds no pages left over from an earlier publish
         run: npm run check:stale-pages -- dita-demo
+      # The same checks on the Course map publish, once one is committed
+      - name: Check dita-demo-course-map/, when there is one
+        if: hashFiles('dita-demo-course-map/index.html') != ''
+        run: |
+          npm run check:answer-leak -- dita-demo-course-map
+          npm run check:stale-pages -- dita-demo-course-map
       # The zip a content author uses in Oxygen without a command line
       # (SRD 013). Built on every PR so a change can be tried in Oxygen
       # before it is released.
