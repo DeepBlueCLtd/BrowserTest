@@ -1,6 +1,10 @@
-# Layout options
+# Layout trial
 
-A research spike (December 2026): page layouts for BrowserTest that change the structure of
+**Course map, step by step** is on trial (chosen 22 December 2026). The published site opens in it,
+with today's layout one click away to compare. The other four are the alternatives it was picked
+from; the trial bar leaves them out, and `?layout=` still opens them.
+
+They came from a research spike: page layouts for BrowserTest that change the structure of
 the page, not only its colours. They sit on a copy of the published demo, so every one is the
 working quiz: the shipped script still does login, answers, marking and storage. Trial code, not
 part of the template.
@@ -29,6 +33,8 @@ Build and open:
 npm run build:dita
 node scripts/build-layout-options.mjs _site   # then open _site/layout-options/page-index.html
 ```
+
+On the Pages site it is at `main/layout-options/`; start from `layouts/about.html`.
 
 `?layout=current|workbench|spotlight|answer-book|course-map|course-steps` picks one (it is remembered);
 `?bar=0` hides the trial bar in that tab. The bar's Student and Instructor buttons load an

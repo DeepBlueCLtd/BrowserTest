@@ -3,20 +3,23 @@
  *
  * Runs at the end of <head>, not deferred, so the layout's styles are in place before
  * the first paint. The choice comes from ?layout=… on the URL, else the last one picked
- * (localStorage), else the first. layout.js does the rest.
+ * (localStorage), else the one on trial. layout.js does the rest.
+ *
+ * The trial bar offers the layouts marked `trial`. The rest were the alternatives it was
+ * chosen from; ?layout=… still opens them.
  */
 (function () {
   'use strict';
 
   var LAYOUTS = [
-    { id: 'current', label: 'Current' },
+    { id: 'current', label: 'Today’s layout', trial: true },
     { id: 'workbench', label: 'Workbench' },
     { id: 'spotlight', label: 'Spotlight' },
     { id: 'answer-book', label: 'Answer book' },
     { id: 'course-map', label: 'Course map' },
-    { id: 'course-steps', label: 'Course map, step by step', on: 'course-map' },
+    { id: 'course-steps', label: 'Course map, step by step', on: 'course-map', trial: true },
   ];
-  var KEY = 'bt-layout-option';
+  var KEY = 'bt-layout-trial';
   var base = document.currentScript.src.replace(/[^/]*$/, '');
   var params = new URLSearchParams(window.location.search);
 
@@ -31,7 +34,7 @@
   } catch {
     /* storage blocked: use the default */
   }
-  var chosen = find(params.get('layout')) || find(stored) || LAYOUTS[1];
+  var chosen = find(params.get('layout')) || find(stored) || find('course-steps');
   try {
     window.localStorage.setItem(KEY, chosen.id);
     // ?bar=0 hides the trial bar in this tab, for clean screenshots and projection

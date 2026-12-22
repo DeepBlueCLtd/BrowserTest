@@ -646,13 +646,13 @@
   },
   "130": {
     "number": 130,
-    "published": "2026-12-22T16:02:49.097Z",
-    "title": "Spike: trial page layouts",
+    "published": "2026-12-22T16:52:01.007Z",
+    "title": "Trial layout on the main site: Course map, step by step",
     "author": "IanMayo",
     "branch": "claude/project-thread-lajj6u",
-    "sha": "3c80eaaf1a8588fc40f6e07d802bcde784e10e78",
+    "sha": "167bead1b650bb479abefd5d9ece9212e6214355",
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/130",
     "state": "open",
-    "updated": "2026-12-22T16:02:49.097Z"
+    "updated": "2026-12-22T16:52:01.007Z"
   }
 }
