@@ -9,6 +9,7 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { submitStudentLogin } from '../helpers.js';
+import { chooseOption } from '../helpers';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -74,7 +75,7 @@ test.describe('Answer Styling Reset on User Switch', () => {
     // Step 2: Answer the first question (should apply styling)
     const quizTable = page.locator('table.qd-quiz');
     const firstSelect = quizTable.locator('.qd-quiz-input').first();
-    await firstSelect.selectOption({ index: 1 });
+    await chooseOption(firstSelect, 1);
     await page.waitForTimeout(500); // Wait for auto-save and styling
 
     // Step 3: Verify styling was applied to User A
@@ -117,7 +118,7 @@ test.describe('Answer Styling Reset on User Switch', () => {
     // Step 2: Answer a question
     const quizTable = page.locator('table.qd-quiz');
     const firstSelect = quizTable.locator('.qd-quiz-input').first();
-    await firstSelect.selectOption({ index: 1 });
+    await chooseOption(firstSelect, 1);
     await page.waitForTimeout(500);
 
     // Step 3: Logout

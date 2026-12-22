@@ -10,6 +10,7 @@ import path from 'path';
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 import { submitStudentLogin } from './helpers.js';
+import { chooseOption } from './helpers';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -98,14 +99,13 @@ test.describe('Accessibility audit fixes (December 2026)', () => {
     });
   });
 
-  test('F1: arrowing through a drop-down counts one attempt, made on leaving it', async ({
+  test('F1: arrowing through the options counts one attempt, made on leaving it', async ({
     page,
   }) => {
     test.setTimeout(15000);
     await open(page, 'Pages/quiz-mcq.html');
     await loginStudent(page);
-    const select = page.locator('table.qd-quiz select').first();
-    await select.focus();
+    await page.locator('table.qd-quiz .lx-options input').first().focus();
     for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown']) await page.keyboard.press(key);
     await page.waitForTimeout(400);
     await expect(page.locator('.qd-answer-feedback')).toHaveCount(0);
@@ -166,7 +166,7 @@ test.describe('Accessibility audit fixes (December 2026)', () => {
     test.setTimeout(15000);
     await open(page, 'Pages/quiz-mcq.html');
     await loginStudent(page);
-    await page.locator('table.qd-quiz select').first().selectOption({ index: 2 });
+    await chooseOption(page.locator('table.qd-quiz select').first(), 2);
     await expect(page.locator('.qd-answer-feedback').first()).toBeVisible();
     await open(page, 'page-index.html');
     const started = page.locator('a.quizPageBtn[href$="quiz-mcq.html"]');
@@ -175,7 +175,9 @@ test.describe('Accessibility audit fixes (December 2026)', () => {
       /not started/i,
     );
     await page.emulateMedia({ forcedColors: 'active' });
-    await expect(started.locator('.qd-badge-state')).toBeVisible();
+    await expect(page.locator('.lx-row').filter({ has: started }).locator('small')).toHaveText(
+      /^1 of \d+ answered/,
+    );
   });
 
   test('F6: a warning with "Stay logged in" comes before the idle logout', async ({ page }) => {
@@ -199,8 +201,8 @@ test.describe('Accessibility audit fixes (December 2026)', () => {
     test.setTimeout(20000);
     await open(page, 'Pages/quiz-mcq.html');
     await loginStudent(page);
-    await page.locator('table.qd-quiz select').nth(0).selectOption({ index: 1 });
-    await page.locator('table.qd-quiz select').nth(1).selectOption({ index: 1 });
+    await chooseOption(page.locator('table.qd-quiz select').nth(0), 1);
+    await chooseOption(page.locator('table.qd-quiz select').nth(1), 1);
     await expect(page.locator('.qd-answer-feedback')).toHaveCount(2);
     await page.locator('qd-status button', { hasText: /logout/i }).click();
     await loginInstructor(page);

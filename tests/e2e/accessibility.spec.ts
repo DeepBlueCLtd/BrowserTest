@@ -12,6 +12,7 @@ import path from 'path';
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 import { submitStudentLogin } from './helpers.js';
+import { chooseOption } from './helpers';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -86,7 +87,7 @@ test.describe('Accessibility (WCAG 2.1 AA, axe-core)', () => {
     test.setTimeout(15000);
     await open(page, 'Pages/quiz-mcq.html');
     await loginStudent(page);
-    await page.locator('table.qd-quiz select').first().selectOption({ index: 2 });
+    await chooseOption(page.locator('table.qd-quiz select').first(), 2);
     await expect(page.locator('.qd-answer-feedback').first()).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
 

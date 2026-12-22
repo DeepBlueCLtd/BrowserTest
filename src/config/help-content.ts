@@ -23,8 +23,9 @@ const HELP_CONTENT: Record<HelpPanelType, HelpContent> = {
 
   status: {
     title: 'Student View',
-    // Each colour has one meaning, matching the state calculator (SRD 013 UX-09)
-    body: '<p>Page badges in the contents:<ul><li><strong style="color:var(--qd-color-success-strong, #2e7d32)">Green</strong>: every question on the page answered correctly</li><li><strong style="color:var(--qd-color-warning-strong, #b26a00)">Amber</strong>: started, with some questions unanswered or incorrect</li><li><strong style="color:var(--qd-color-danger-strong, #c62828)">Red</strong>: not started</li></ul></p><p>On a quiz page, each answer shows <strong>✓ Correct</strong> or <strong>✗ Incorrect</strong>. You can change an answer at any time.</p><p>The <b>Test progress</b> panel counts the questions you have answered and how many are correct.</p>',
+    // The circles the course list draws (dita/template/course-map/layout.js); one
+    // meaning each, matching the state calculator (SRD 013 UX-09)
+    body: '<p>The circle beside each page in the course list shows your progress:<ul><li><strong>Empty</strong>: not started</li><li><strong>Half full</strong>: started, with something unanswered, incorrect or not filled in</li><li><strong>Full</strong>: every question correct and every analysis field filled in</li></ul></p><p>On a quiz page, each answer shows <strong>✓ Correct</strong> or <strong>✗ Incorrect</strong>. You can change an answer at any time.</p><p>Beside your name are the questions you have answered in the whole course, and how many are correct.</p>',
   },
 
   instructor: {

@@ -3,9 +3,11 @@
 
     <!-- Imported here, not by each page stylesheet, because customMainPage.xsl,
          customSearchPage.xsl and customTopicPage.xsl all import this header and
-         it calls qd:answer-key() and qd:question-total (SRD 013 WP3, SCO-05) -->
+         it calls qd:answer-key(), qd:question-total and qd:course-list
+         (SRD 013 WP3, SCO-05) -->
     <xsl:import href="quizAnswerEncoding.xsl"/>
     <xsl:import href="quizQuestionTotal.xsl"/>
+    <xsl:import href="courseList.xsl"/>
 
 
     <xsl:template match="*:header[contains(@class, 'wh_header_protection')]" mode="copy_template">
@@ -54,11 +56,9 @@
             <span id="qd-answer-key" style="display:none;">
                 <xsl:value-of select="qd:answer-key()"/>
             </span>
-            <xsl:call-template name="qd:layout-config"/>
+            <!-- The course's pages, for the course list (course-map/layout.js) -->
+            <xsl:call-template name="qd:course-list"/>
         </xsl:copy>
     </xsl:template>
-
-    <!-- What a layout needs beside the quiz settings: nothing here; see courseMapTopicPage.xsl -->
-    <xsl:template name="qd:layout-config"/>
 
 </xsl:stylesheet>

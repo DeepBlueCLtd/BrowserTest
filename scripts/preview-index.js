@@ -120,8 +120,7 @@ const links = (n) =>
     ['', 'WebHelp'],
     ['storybook/', 'Storybook'],
     ['walkthrough/', 'Walkthrough'],
-    ['style-options/options/about.html', 'Style options'],
-    ['layout-options/layouts/about.html', 'Layout trial'],
+    ['sample-class/page-index.html', 'Sample class'],
   ]
     .filter(([sub]) => existsSync(join(dir, `pr-${n}`, sub)))
     .map(([sub, label]) => `<a href="pr-${n}/${sub}">${label}</a>`)

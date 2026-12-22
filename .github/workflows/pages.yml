@@ -101,8 +101,7 @@ jobs:
               <li><a href="main/">Demo publication (main branch)</a></li>
               <li><a href="main/walkthrough/">Walkthrough slides</a></li>
               <li><a href="main/docs/">System documentation</a></li>
-              <li><a href="main/style-options/options/about.html">Style options</a>, for feedback</li>
-              <li><a href="main/layout-options/layouts/about.html">Layout trial</a>, for feedback</li>
+              <li><a href="main/sample-class/page-index.html">Demo with a sample class</a>, for the instructor's views</li>
               <li><a href="previews/">PR previews</a>, newest first</li>
             </ul>
           </body>

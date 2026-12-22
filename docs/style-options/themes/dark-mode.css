@@ -1,9 +1,0 @@
-/*
- * Hide Oxygen's light/dark theme picker: a dark option ships dark only.
- * Copied from pptx-legacy-transform theme/oxygen-dark-mode/resources/dark-mode.css,
- * where the publications ship dark the same way.
- */
-
-.wh_theme {
-  display: none !important;
-}

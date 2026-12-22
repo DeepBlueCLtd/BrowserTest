@@ -13,6 +13,7 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
+import { chooseOption } from './helpers';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -146,7 +147,7 @@ test.describe('Accessibility: keyboard, focus, reflow (issue #124)', () => {
     await open(page, 'Pages/quiz-mcq.html');
     await keyboardStudentLogin(page);
     // The first question's answer is option 1
-    await page.locator('table.qd-quiz select').first().selectOption({ index: 1 });
+    await chooseOption(page.locator('table.qd-quiz select').first(), 1);
     await expect(page.locator('.qd-answer-correct .qd-answer-feedback').first()).toBeVisible();
     await page.addScriptTag({ path: axePath });
     const violations = await page.evaluate(async () => {

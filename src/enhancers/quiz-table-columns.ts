@@ -54,6 +54,8 @@ export function hideAnswerColumn(table: HTMLTableElement): void {
     if (cells[1]) {
       addClass(cells[1], 'qd-hidden');
       cells[1].textContent = ''; // Remove answer from DOM
+      // The last student's marks must not outlast their session: a layout may draw from them
+      removeClass(cells[1], 'qd-answer-correct', 'qd-answer-incorrect');
     }
   });
 }
@@ -184,7 +186,7 @@ export function restoreAnswerHeader(table: HTMLTableElement): void {
 }
 
 /** Text of the prompt shown above quiz tables while nobody is logged in. */
-export const LOGIN_NOTICE_TEXT = 'Log in at the top of the page to answer these questions.';
+export const LOGIN_NOTICE_TEXT = 'Log in to answer these questions.';
 
 /** Notice elements, keyed by the table they precede. */
 const loginNotices = new WeakMap<HTMLTableElement, HTMLElement>();

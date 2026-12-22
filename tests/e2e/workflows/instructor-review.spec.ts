@@ -12,6 +12,7 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { submitStudentLogin } from '../helpers.js';
+import { chooseOption } from '../helpers';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -109,7 +110,7 @@ test.describe('Instructor Review Workflow', () => {
     await page.waitForTimeout(500);
     const quizTable = page.locator('table.qd-quiz');
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
 
     // Wait for save to complete - check UI shows correct count
     await expect(page.locator('qd-status')).toContainText(/· 1 correct/);
@@ -159,7 +160,7 @@ test.describe('Instructor Review Workflow', () => {
     await page.waitForTimeout(500);
     const quizTable = page.locator('table.qd-quiz');
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
 
     // Wait for save to complete - check UI shows correct count
     await expect(page.locator('qd-status')).toContainText(/· 1 correct/);
@@ -246,7 +247,7 @@ test.describe('Instructor Review Workflow', () => {
     // Answer a question (creates color-coded feedback)
     const quizTable = page.locator('table.qd-quiz');
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
 
     // Verify answer cell has color-coded class
     const firstAnswerCell = quizTable.locator('tbody tr').first().locator('td').nth(1);

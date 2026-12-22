@@ -4,7 +4,7 @@
     <title>Contact Classification Analysis</title>
     <body>
         <p>Students analyze sonar contacts and fill in classification details.</p>
-        <note type="note">Gray cells (with background-color) are read-only. White cells are editable. Your entries are auto-saved.</note>
+        <note type="note">Click an empty cell to fill it in. The cells already filled in are read-only. Your entries are auto-saved.</note>
         <p>
             <simpletable frame="all" relcolwidth="0.75* 0.75* 1.0* 0.75* 1.25*" outputclass="qd-analysis">
                 <sthead>

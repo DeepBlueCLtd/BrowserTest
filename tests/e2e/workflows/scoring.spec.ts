@@ -10,6 +10,7 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { submitStudentLogin } from '../helpers.js';
+import { chooseOption } from '../helpers';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -41,9 +42,9 @@ test.describe('Scoring (SRD 013)', () => {
 
     // Q1's correct answer is option 1: try 2 first, then 1
     const q1 = page.locator('table.qd-quiz select').first();
-    await q1.selectOption('2');
+    await chooseOption(q1, 2);
     await expect(page.locator('.qd-answer-incorrect')).toHaveCount(1);
-    await q1.selectOption('1');
+    await chooseOption(q1, 1);
     await expect(page.locator('.qd-answer-correct')).toHaveCount(1);
     await expect(page.locator('qd-status .progress-text')).toContainText(
       /1 (of \d+ )?answered · 1 correct/,

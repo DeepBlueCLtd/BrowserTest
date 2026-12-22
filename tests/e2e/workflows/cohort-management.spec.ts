@@ -11,6 +11,7 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { submitStudentLogin } from '../helpers.js';
+import { chooseOption } from '../helpers';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -77,8 +78,8 @@ test.describe('Cohort Management Workflow', () => {
     const quizTable = page.locator('table.qd-quiz');
     await expect(quizTable).toBeVisible();
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await expect(firstInput).toBeVisible();
-    await firstInput.selectOption({ index: 1 });
+    await expect(quizTable.locator('.lx-options').first()).toBeVisible();
+    await chooseOption(firstInput, 1);
 
     // Verify data exists in IndexedDB
     await expect(async () => {
@@ -191,7 +192,7 @@ test.describe('Cohort Management Workflow', () => {
     await page.waitForTimeout(500);
     const quizTable = page.locator('table.qd-quiz');
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
 
     // Wait for save
     await expect(async () => {
@@ -286,7 +287,7 @@ test.describe('Cohort Management Workflow', () => {
     await page.waitForTimeout(500);
     let quizTable = page.locator('table.qd-quiz');
     let firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
 
     // Wait for save
     await expect(async () => {
@@ -327,7 +328,7 @@ test.describe('Cohort Management Workflow', () => {
     await page.waitForTimeout(500);
     quizTable = page.locator('table.qd-quiz');
     firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
 
     // Verify two students in IndexedDB
     await expect(async () => {

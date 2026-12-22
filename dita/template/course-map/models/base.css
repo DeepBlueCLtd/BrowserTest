@@ -1,13 +1,16 @@
 /*
- * Shared by every trial layout: clears Oxygen's and f13ldman.css's own arrangement, sets the
- * page out as named grid areas, and gives the parts layout.js makes a plain working form.
- * Each layout sets the --lx-* and --qd-* properties and arranges the areas.
+ * The layout's ground: clears Oxygen's and f13ldman.css's own arrangement, sets the page out
+ * as named grid areas, and gives the parts layout.js makes a plain working form. The --lx-*
+ * and --qd-* properties below are the palette; course-map.css and course-steps.css arrange.
  *
  * Kept to CSS that Chrome 96 and Firefox 102 understand: no :has(), nesting or container queries.
  */
 
-/* One dark palette for every layout, matched to GramFrame, which is always dark */
-:root[data-lx] {
+/*
+ * One dark palette, matched to GramFrame, which is always dark. :where() gives it no weight, so
+ * an author's own values in browsertest-theme.css win.
+ */
+:where(:root[data-lx]) {
   color-scheme: dark;
   --lx-ground: #12131f;
   --lx-raised: #1b1d2c;
@@ -59,7 +62,7 @@
 }
 /* Paper is white, and browsers leave backgrounds out, so print in dark ink */
 @media print {
-  :root[data-lx] {
+  :where(:root[data-lx]) {
     color-scheme: light;
     --lx-ground: #fff;
     --lx-raised: #fff;
@@ -125,10 +128,8 @@ body.lx {
   outline: 3px solid var(--lx-focus);
   outline-offset: 2px;
 }
-.lx-bench:focus,
 .lx-q:focus,
-.lx-field:focus,
-.lx-end:focus {
+.lx-field:focus {
   outline-offset: 6px;
 }
 
@@ -173,7 +174,7 @@ body.lx {
 .lx .body {
   padding: 0;
 }
-/* The page's own section links repeat what each layout now shows */
+/* The page's own section links repeat what the course list now shows */
 .on-gram .wh_related_links,
 .on-quiz .wh_related_links {
   display: none;
@@ -297,9 +298,6 @@ body.lx {
 .lx .wh_top_menu a:hover {
   color: var(--lx-bar-text) !important;
   text-decoration: underline;
-}
-.lx .lx-page-main {
-  grid-area: main;
 }
 .lx #wh_topic_container,
 .lx.wh_main_page > .wh_content_area {
@@ -546,8 +544,7 @@ body.lx {
 .lx .lx-right .lx-key-bar {
   background: var(--lx-bar-right);
 }
-.lx .lx-key-count,
-.lx .lx-num {
+.lx .lx-key-count {
   font-family: var(--lx-num-font);
   font-variant-numeric: tabular-nums;
 }
@@ -762,7 +759,4 @@ body.lx {
 }
 .lx .gram-frame-readout > * {
   min-width: 900px;
-}
-.lx .lx-nav-mark:empty {
-  display: none;
 }

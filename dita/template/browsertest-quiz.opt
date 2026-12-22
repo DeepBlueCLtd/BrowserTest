@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <publishing-template>
     <name>BrowserTest Quiz</name>
-    <description></description>
+    <description>Offline quizzes and grams: the course on the left, one question at a time, dark.</description>
     <webhelp>
         <preview-image file="oxygen-tiles.png"/>
         <!-- Copies of the Oxygen 28.1 stock layouts. wt_terms.html is unchanged;
@@ -71,6 +71,7 @@
             <css file="browsertest-theme.css"/>
             <fileset>
                 <include name="resources/**/*"/>
+                <include name="course-map/**/*"/>
                 <exclude name="resources/**/*.svn"/>
                 <exclude name="resources/**/*.git"/>
             </fileset>

@@ -60,8 +60,7 @@ jobs:
           node scripts/build-docs.mjs _site/pr-${PR_NUMBER}
           node scripts/check-docs.mjs _site/pr-${PR_NUMBER}
           echo "✅ Documentation built at _site/pr-${PR_NUMBER}/docs/"
-          node scripts/build-style-options.mjs _site/pr-${PR_NUMBER}
-          node scripts/build-layout-options.mjs _site/pr-${PR_NUMBER}
+          node scripts/build-sample-class.mjs _site/pr-${PR_NUMBER}
 
       - name: Checkout gh-pages branch (or create if missing)
         uses: actions/checkout@v4
@@ -158,9 +157,10 @@ jobs:
           # Previews published before Storybook was removed (December 2026)
           # carry a ~6 MB storybook/ folder; drop it when their PR closes
           rm -rf "previews/pr-${PR_NUMBER}/storybook" "pr-${PR_NUMBER}/storybook"
-          # The style options and the layout trial are each another ~7 MB copy of the demo;
-          # main/ keeps the current ones
-          rm -rf "previews/pr-${PR_NUMBER}/style-options" "previews/pr-${PR_NUMBER}/layout-options"
+          # The sample class is another ~7 MB copy of the demo; main/ keeps the current one.
+          # The other two are redirects to it, or trials from an older preview.
+          rm -rf "previews/pr-${PR_NUMBER}/sample-class" "previews/pr-${PR_NUMBER}/style-options" \
+            "previews/pr-${PR_NUMBER}/layout-options"
 
           node ../scripts/preview-index.js .
           git add -A

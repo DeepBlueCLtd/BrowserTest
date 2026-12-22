@@ -12,6 +12,7 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { submitStudentLogin } from '../helpers.js';
+import { chooseOption, openAnalysis, openQuestion } from '../helpers';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,8 +37,9 @@ async function fillQuizInput(
 ): Promise<void> {
   const tagName = await input.evaluate((el) => el.tagName.toLowerCase());
   if (tagName === 'select') {
-    await input.selectOption({ index: parseInt(value) });
+    await chooseOption(input, parseInt(value));
   } else {
+    await openQuestion(input);
     await input.fill(value);
   }
 }
@@ -76,6 +78,7 @@ test.describe('Data Coexistence', () => {
 
     const interactiveCell = page.locator('td.interactive').first();
     const analysisText = 'Analysis entry before quiz';
+    await openAnalysis(page);
     await interactiveCell.click();
     await interactiveCell.fill(analysisText);
     await analysisSavePromise;
@@ -88,7 +91,7 @@ test.describe('Data Coexistence', () => {
     });
 
     const quizInput = page.locator('table.qd-quiz .qd-quiz-input').first();
-    await quizInput.fill('42');
+    await fillQuizInput(quizInput, '42');
     await quizSavePromise;
 
     // 3. Reload and verify both values persist
@@ -118,7 +121,7 @@ test.describe('Data Coexistence', () => {
     });
 
     const quizInput = page.locator('table.qd-quiz .qd-quiz-input').first();
-    await quizInput.fill('100');
+    await fillQuizInput(quizInput, '100');
     await quizSavePromise;
 
     // 2. Now edit analysis cell
@@ -130,6 +133,7 @@ test.describe('Data Coexistence', () => {
 
     const interactiveCell = page.locator('td.interactive').first();
     const analysisText = 'Analysis entry after quiz';
+    await openAnalysis(page);
     await interactiveCell.click();
     await interactiveCell.fill(analysisText);
     await analysisSavePromise;
@@ -162,7 +166,7 @@ test.describe('Data Coexistence', () => {
 
     const quizTable = page.locator('table.qd-quiz');
     const quizInput = quizTable.locator('.qd-quiz-input').first();
-    await quizInput.fill('25');
+    await fillQuizInput(quizInput, '25');
     await quizSavePromise;
 
     // 2. Save analysis entry
@@ -174,6 +178,7 @@ test.describe('Data Coexistence', () => {
 
     const interactiveCell = page.locator('td.interactive').first();
     const analysisText = 'Persisted analysis text';
+    await openAnalysis(page);
     await interactiveCell.click();
     await interactiveCell.fill(analysisText);
     await analysisSavePromise;
@@ -217,6 +222,7 @@ test.describe('Data Coexistence', () => {
         document.addEventListener('qd:analysis-saved', () => resolve(true), { once: true });
       });
     });
+    await openAnalysis(page);
     await interactiveCell.click();
     await interactiveCell.fill('First analysis');
     await savePromise;
@@ -239,6 +245,7 @@ test.describe('Data Coexistence', () => {
         document.addEventListener('qd:analysis-saved', () => resolve(true), { once: true });
       });
     });
+    await openAnalysis(page);
     await interactiveCell.click();
     await interactiveCell.fill('Updated analysis');
     await savePromise;
@@ -269,7 +276,7 @@ test.describe('Data Coexistence', () => {
       });
     });
 
-    await page.locator('table.qd-quiz .qd-quiz-input').first().fill('55');
+    await fillQuizInput(page.locator('table.qd-quiz .qd-quiz-input').first(), '55');
     await quizSavePromise;
 
     const analysisSavePromise = page.evaluate(() => {
@@ -278,6 +285,7 @@ test.describe('Data Coexistence', () => {
       });
     });
 
+    await openAnalysis(page);
     await page.locator('td.interactive').first().click();
     await page.locator('td.interactive').first().fill('Student 1 analysis');
     await analysisSavePromise;

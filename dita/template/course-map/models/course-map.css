@@ -11,7 +11,6 @@
 body.lx {
   display: grid;
   grid-template:
-    'trial trial' auto
     'prot prot' auto
     'bar main' minmax(0, 1fr)
     'foot foot' auto / 316px minmax(0, 1fr);
@@ -318,8 +317,14 @@ body.lx {
 .lx .lx-row-meta small {
   font-size: 14px;
 }
-.lx .qd-badge-state {
-  display: none;
+/* The figures beside each link say this too, but a list of links read aloud has only its names */
+.lx .lx-row .qd-badge-state {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .lx .lx-class {

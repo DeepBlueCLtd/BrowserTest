@@ -12,6 +12,7 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { submitStudentLogin, CSV_HEADER } from '../helpers.js';
+import { chooseOption } from '../helpers';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -101,7 +102,7 @@ test.describe('CSV Data Export', () => {
 
     const quizTable = page.locator('table.qd-quiz');
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
 
     // Wait for save
     await expect(page.locator('qd-status')).toContainText(/· 1 correct/);
@@ -160,7 +161,7 @@ test.describe('CSV Data Export', () => {
 
     const quizTable = page.locator('table.qd-quiz');
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
     await expect(page.locator('qd-status')).toContainText(/· 1 correct/);
 
     // Logout and login as instructor
@@ -226,7 +227,7 @@ test.describe('CSV Data Export', () => {
 
     const quizTable = page.locator('table.qd-quiz');
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
     await expect(page.locator('qd-status')).toContainText(/· 1 correct/);
 
     // Logout and switch to instructor
@@ -305,7 +306,7 @@ test.describe('CSV Data Export', () => {
 
     const quizTable = page.locator('table.qd-quiz');
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
     await expect(page.locator('qd-status')).toContainText(/· 1 correct/);
 
     // Logout and switch to instructor

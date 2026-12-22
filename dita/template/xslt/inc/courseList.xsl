@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    The list of course pages, for the Course map layout.
+    The list of course pages, for the course list down the left of every page.
 
     Writes a hidden #qd-course span into every page: one child span for each
     page the course's contents pages link to, in their order, with its number

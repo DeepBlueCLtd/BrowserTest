@@ -45,7 +45,8 @@ open dialogs, the idle warning, High Contrast.
 - Several dark trial looks in the style options (PR 120) fail contrast on the started-page tiles
   and the danger-button hover. Choose a look before fixing them.
 - The sample's welcome page image has no useful alt text (DITA source).
-- The walkthrough screenshot of the login panel still shows the old disabled button.
+- The new layout (22 December 2026) has passed axe and the keyboard tests, in Chromium only. The
+  screen-reader run above was on the old layout and needs repeating on this one.
 
 ## Audit of 18 December 2026 (issue #124)
 

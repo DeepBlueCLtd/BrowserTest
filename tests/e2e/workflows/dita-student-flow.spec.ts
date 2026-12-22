@@ -14,6 +14,7 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { submitStudentLogin } from '../helpers.js';
+import { chooseOption } from '../helpers';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -118,12 +119,12 @@ test.describe('DITA Student Flow', () => {
     await expect(quizTable).toBeVisible();
     await expect(quizTable).toHaveClass(/qd-quiz-interactive/);
 
-    // Get first question input (should be select dropdown for MCQ)
+    // Get first question input (the options of an MCQ stand in for its drop-down)
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await expect(firstInput).toBeVisible();
+    await expect(quizTable.locator('.lx-options').first()).toBeVisible();
 
     // Select first option (index 1, since 0 is placeholder)
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
 
     // Wait for auto-save (debounced)
     await page.waitForTimeout(500);
@@ -193,7 +194,7 @@ test.describe('DITA Student Flow', () => {
 
     // Answer first question
     const quizTable = page.locator('table.qd-quiz');
-    await quizTable.locator('.qd-quiz-input').first().selectOption({ index: 1 });
+    await chooseOption(quizTable.locator('.qd-quiz-input').first(), 1);
     await page.waitForTimeout(500);
 
     // Navigate to quiz page 2 (numeric)
@@ -245,11 +246,11 @@ test.describe('DITA Student Flow', () => {
     const quizTable = page.locator('table.qd-quiz');
 
     // Answer first question correctly (assuming option 1 is correct)
-    await quizTable.locator('.qd-quiz-input').nth(0).selectOption({ index: 1 });
+    await chooseOption(quizTable.locator('.qd-quiz-input').nth(0), 1);
     await page.waitForTimeout(500);
 
     // Answer second question incorrectly (select wrong option)
-    await quizTable.locator('.qd-quiz-input').nth(1).selectOption({ index: 1 });
+    await chooseOption(quizTable.locator('.qd-quiz-input').nth(1), 1);
     await page.waitForTimeout(500);
 
     // Navigate back to index
@@ -283,7 +284,7 @@ test.describe('DITA Student Flow', () => {
 
     const quizTable = page.locator('table.qd-quiz');
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 2 }); // Select option 2
+    await chooseOption(firstInput, 2); // Select option 2
     await page.waitForTimeout(500);
 
     // Reload page (simulate browser restart)
@@ -326,7 +327,7 @@ test.describe('DITA Student Flow', () => {
     await waitForBootstrap(page);
 
     const quizTable = page.locator('table.qd-quiz');
-    await quizTable.locator('.qd-quiz-input').first().selectOption({ index: 1 });
+    await chooseOption(quizTable.locator('.qd-quiz-input').first(), 1);
     await page.waitForTimeout(500);
 
     // Navigate back to index
@@ -452,11 +453,10 @@ test.describe('DITA Student Flow', () => {
     await expect(bodyCells.nth(2)).toHaveClass(/qd-hidden/);
 
     // Answer column (2nd) is visible in interactive mode but contains input controls
-    // Original answer text should be replaced - verify it contains a select element
+    // Original answer text should be replaced - verify it holds the options
     const answerCell = bodyCells.nth(1);
     await expect(answerCell).not.toHaveClass(/qd-hidden/);
-    const inputControl = answerCell.locator('.qd-quiz-input');
-    await expect(inputControl).toBeVisible();
+    await expect(answerCell.getByRole('radio').first()).toBeVisible();
   });
 
   test('Structure: Numeric quiz table hides detail column and secures answers', async ({
