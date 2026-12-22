@@ -1612,6 +1612,7 @@
     if (hidden) return;
     var picks = h('span.lx-trial-group', { role: 'group', 'aria-label': 'Layout' });
     LX.layouts.forEach(function (l) {
+      if (!l.trial && l !== LX.chosen) return;
       var url = new URL(window.location.href);
       url.searchParams.set('layout', l.id);
       picks.append(h('a', { href: url.toString(), 'aria-current': l === LX.chosen ? 'true' : null }, l.label));
@@ -1646,7 +1647,7 @@
         picks,
         h('span.lx-trial-label', null, 'View with a sample class as'),
         who,
-        h('a.lx-trial-about', { href: LX.base + 'about.html' }, 'About'),
+        h('a.lx-trial-about', { href: LX.base + 'about.html' }, 'What to try'),
       ),
     );
   }

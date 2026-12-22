@@ -158,8 +158,9 @@ jobs:
           # Previews published before Storybook was removed (December 2026)
           # carry a ~6 MB storybook/ folder; drop it when their PR closes
           rm -rf "previews/pr-${PR_NUMBER}/storybook" "pr-${PR_NUMBER}/storybook"
-          # The style options are a second ~7 MB copy of the demo; main/ keeps the current ones
-          rm -rf "previews/pr-${PR_NUMBER}/style-options"
+          # The style options and the layout trial are each another ~7 MB copy of the demo;
+          # main/ keeps the current ones
+          rm -rf "previews/pr-${PR_NUMBER}/style-options" "previews/pr-${PR_NUMBER}/layout-options"
 
           node ../scripts/preview-index.js .
           git add -A

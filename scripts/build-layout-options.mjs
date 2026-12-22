@@ -195,6 +195,11 @@ for (const page of htmlFiles(out)) {
   html = html.replace('</head>', `<script src="${to('layout-head.js')}"></script></head>`);
   // Its own database, so trial data never mixes with the demo's
   html = html.replace(/(id="qd-db-name"[^>]*>)[^<]*/, '$1BrowserTestLayoutTrialDB');
+  // The demo's note describes light-mode shading, which the dark trial layouts don't have
+  html = html.replace(
+    /Gray cells \(with\s+background-color\) are read-only\.\s+White cells are editable\./g,
+    'Click an empty cell to fill it in. The cells already filled in are read-only.',
+  );
   writeFileSync(page, html);
   pages++;
 }
