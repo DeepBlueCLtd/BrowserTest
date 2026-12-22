@@ -120,7 +120,8 @@ All must pass with zero errors before a commit: `typecheck`, `lint`, `test:unit`
   step after a publish; CI checks it. Do not add hand-built mock pages. Demo instructor
   password: `pwd`. The derived copies, built in CI, are `style-options/` (trial looks:
   `scripts/build-style-options.mjs`, `docs/style-options/`) and `layout-options/` (the layout on
-  trial: `scripts/build-layout-options.mjs`, `docs/layout-options/`).
+  trial: `scripts/build-layout-options.mjs`, `docs/layout-options/`). `dita-demo-course-map/` is the
+  proof that Oxygen can publish that layout: refresh it by publishing, and drop it after the trial.
 - GitHub Pages (`gh-pages` branch): `pages.yml` deploys `main/` (demo, walkthrough, docs);
   `pr-preview.yml` publishes `previews/pr-N/`, kept after the PR closes and listed at
   `previews/` (`scripts/preview-index.js`). Never wipe the branch. Both workflows share the
