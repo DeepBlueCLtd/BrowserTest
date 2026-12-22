@@ -1,0 +1,400 @@
+/* Answer book: an examination paper. One measured column, every option printed, marks in the margin. */
+@font-face { font-family: 'Source Serif'; font-weight: 200 900; src: url(../fonts/source-serif-4-latin-wght-normal.woff2); }
+@font-face { font-family: 'Source Sans'; font-weight: 200 900; src: url(../fonts/source-sans-3-latin-wght-normal.woff2); }
+
+:root[data-lx] {
+  color-scheme: light;
+  --lx-font: 'Source Sans', system-ui, sans-serif;
+  --lx-display: 'Source Serif', Georgia, serif;
+  --lx-num-font: var(--lx-font);
+  --lx-radius: 0;
+  --lx-ground: #dfe3e8;
+  --lx-raised: #f3f5f8;
+  --lx-bar: #16181d;
+  --lx-bar-text: #ffffff;
+  --lx-bar-quiet: #d5d9e0;
+  --lx-text: #16181d;
+  --lx-quiet: #525965;
+  --lx-line: #c3c8d1;
+  --lx-input: #ffffff;
+  --lx-input-line: #6f7683;
+  --lx-link: #1c3f94;
+  --lx-accent: #1c3f94;
+  --lx-accent-strong: #122c6b;
+  --lx-on-accent: #ffffff;
+  --lx-focus: #d9480f;
+  --lx-right: #17652f;
+  --lx-wrong: #b3261e;
+  --lx-bar-right: #cfe8d5;
+  --lx-bar-wrong: #e6e9ef;
+
+  --qd-font-family: var(--lx-font);
+  --qd-color-text: #16181d;
+  --qd-color-text-muted: #525965;
+  --qd-color-text-subtle: #525965;
+  --qd-color-primary: #1c3f94;
+  --qd-color-primary-strong: #122c6b;
+  --qd-color-primary-tint: #e7ecf8;
+  --qd-color-surface-alt: #eceff4;
+  --qd-color-border: #6f7683;
+  --qd-color-border-subtle: #c3c8d1;
+  --qd-color-danger: #b3261e;
+  --qd-color-danger-on-dark: #b3261e;
+  --qd-color-danger-strong: #b3261e;
+  --qd-color-success-strong: #17652f;
+  --qd-color-focus-ring: rgba(217, 72, 15, 0.5);
+}
+
+body.lx {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.lx > .container-fluid,
+.lx.on-home > .wh_content_area {
+  flex: 1 0 auto !important;
+}
+.lx .wh_header_flex_container {
+  gap: 8px 20px;
+  padding: 8px 32px;
+}
+.lx .wh_top_menu_and_indexterms_link {
+  margin-left: auto;
+}
+
+/* The sheet of paper: a column for the text, and a margin ruled off for the marks */
+.lx .lx-paper,
+.lx.on-home > .wh_content_area {
+  --margin: 116px;
+  --gutter: 56px;
+  position: relative;
+  width: min(1060px, 100% - 32px) !important;
+  margin: 28px auto !important;
+  padding: 48px calc(var(--margin) + 28px) 56px var(--gutter) !important;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(22, 24, 29, 0.25);
+}
+.lx .lx-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--margin) 0 auto;
+  width: 1px;
+  background: #c98f8b;
+}
+.lx.on-home > .wh_content_area {
+  padding-right: var(--gutter) !important;
+}
+
+.lx .lx-head {
+  display: block;
+  margin-bottom: 32px;
+}
+.lx .lx-series {
+  margin: 0 0 4px;
+  color: var(--lx-quiet);
+  font-size: 16px;
+}
+.lx h1.topictitle1 {
+  margin: 0 0 6px;
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.lx .lx-rubric {
+  margin: 0 0 14px;
+  color: var(--lx-quiet);
+}
+.lx .lx-head .p,
+.lx .section > .p {
+  max-width: 68ch;
+  font: 400 18px/1.55 var(--lx-display);
+}
+.lx .lx-front {
+  margin-top: 22px;
+  padding: 18px 20px;
+  border: 1.5px solid var(--lx-text);
+}
+.on-home .lx-front {
+  margin: 0 0 28px;
+}
+.lx .section {
+  margin-top: 40px;
+}
+.lx .section > h2 {
+  margin: 0 0 4px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--lx-text);
+  font: 600 24px/1.25 var(--lx-display);
+}
+.lx .lx-refer {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+/* Figures run out over the margin, so the gram gets the whole sheet */
+.lx .lx-figure {
+  position: relative;
+  z-index: 1;
+  margin: 14px calc(-1 * (var(--margin) + 28px) + 20px) 0 calc(-1 * var(--gutter) + 20px);
+}
+.lx .lx-caption {
+  margin: 8px 0 24px;
+  font-size: 15px;
+}
+/* The quiz script marks the end of a gram section with nothing; the figure says enough */
+.on-gram .lx-paper .section > h2:first-child:empty {
+  display: none;
+}
+
+/* ---- Questions ---- */
+
+.lx .lx-q {
+  position: relative;
+  padding: 24px 0 26px 44px;
+  border-bottom: 1px solid var(--lx-line);
+}
+.lx .lx-q-text {
+  margin-bottom: 12px;
+  max-width: 62ch;
+  font: 500 19px/1.42 var(--lx-display);
+}
+.lx .lx-q-no {
+  position: absolute;
+  left: 0;
+  font: 700 20px/1.35 var(--lx-font);
+}
+.lx .lx-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 28px;
+}
+.lx .lx-option {
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.lx .lx-option.lx-on {
+  border-color: var(--lx-accent);
+  background: #eef2fb;
+}
+.lx .lx-option-no::after {
+  content: '.';
+}
+.lx input.qd-quiz-input {
+  max-width: 260px;
+  border-width: 0 0 1.5px;
+  background: var(--lx-raised);
+  font-size: 19px;
+}
+/* The result goes in the margin, level with the question, as a marker would write it */
+.lx .qd-answer-feedback {
+  position: absolute;
+  top: 24px;
+  right: calc(-1 * (var(--margin) + 28px));
+  width: var(--margin);
+  margin: 0;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.lx .lx-paper-end {
+  margin: 14px 0 0;
+  color: var(--lx-quiet);
+}
+
+.lx .lx-form > tbody {
+  margin-top: 10px;
+}
+.lx .lx-field {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 20px;
+  align-items: end;
+  margin-bottom: 14px;
+}
+.lx .lx-field-label {
+  font: 500 18px/1.35 var(--lx-display);
+}
+.lx .lx-field > .lx-field-box {
+  min-height: 40px;
+  border-width: 0 0 1.5px;
+  background: var(--lx-raised) !important;
+  font-size: 17px;
+}
+
+/* ---- The marking copy ---- */
+
+.lx .lx-q > td.lx-margin {
+  position: absolute;
+  top: 24px;
+  right: calc(-1 * (var(--margin) + 28px));
+  width: var(--margin);
+  text-align: center;
+}
+.lx .lx-margin b {
+  display: block;
+  font: 700 22px/1.2 var(--lx-font);
+}
+.lx .lx-margin small {
+  color: var(--lx-quiet);
+  font-size: 13.5px;
+}
+.lx .lx-key-item {
+  border-color: transparent;
+  border-bottom-color: var(--lx-line);
+  font-size: 17px;
+}
+.lx .lx-key-item.lx-right {
+  border: 1.5px solid var(--lx-right);
+}
+
+/* ---- Contents, register, links ---- */
+
+.lx .lx-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 0;
+}
+.lx .lx-row a.enterBtn {
+  color: var(--lx-text) !important;
+  font: 500 19px/1.4 var(--lx-display);
+}
+.lx .lx-row a.enterBtn:hover {
+  color: var(--lx-link) !important;
+  text-decoration: underline;
+}
+.lx .lx-row::before {
+  order: 1;
+  content: '';
+  flex: 1 1 20px;
+  border-bottom: 1.5px dotted var(--lx-input-line);
+}
+.lx .lx-row a {
+  order: 0;
+}
+.lx .lx-row-meta {
+  order: 2;
+  font-variant-numeric: tabular-nums;
+}
+.on-index .lx-paper .section {
+  margin-top: 0;
+}
+.lx .qd-badge-state {
+  display: none;
+}
+.lx .lx-class {
+  position: relative;
+  z-index: 1;
+  margin: 44px calc(-1 * (var(--margin) + 28px) + 20px) 0 0;
+  background: #fff;
+}
+.lx .lx-class h2 {
+  margin: 0 0 8px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--lx-text);
+  font: 600 24px/1.25 var(--lx-display);
+}
+.lx .lx-register th,
+.lx .lx-register td {
+  padding: 6px 8px;
+}
+.lx .lx-register td {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.lx .lx-register th small {
+  color: var(--lx-quiet);
+  font-size: 13.5px;
+}
+.lx .lx-register thead th:not(:first-child) {
+  height: 158px;
+  text-align: center;
+}
+.lx .lx-turn {
+  display: inline-block;
+  max-height: 146px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  line-height: 1.15;
+}
+.lx .lx-pager {
+  margin-top: 44px;
+  padding-top: 16px;
+  border-top: 1.5px solid var(--lx-text);
+}
+.lx .lx-pager span {
+  font: 500 18px/1.35 var(--lx-display);
+}
+
+@media (max-width: 800px) {
+  .lx .lx-paper,
+  .lx.on-home > .wh_content_area {
+    --margin: 0px;
+    --gutter: 18px;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 24px 18px !important;
+  }
+  .lx .lx-paper::before {
+    display: none;
+  }
+  .lx .lx-figure,
+  .lx .lx-class {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .lx .lx-q {
+    padding-left: 32px;
+  }
+  .lx .lx-options,
+  .lx .lx-field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .lx .qd-answer-feedback,
+  .lx .lx-q > td.lx-margin {
+    position: static;
+    width: auto;
+    margin-top: 10px;
+    text-align: left;
+  }
+}
+
+/* It prints as a paper: no chrome, no split questions, and every option on the page */
+@media print {
+  body.lx {
+    background: #fff;
+  }
+  .lx header.wh_header,
+  .lx .lx-pager,
+  .lx .lx-refer {
+    display: none;
+  }
+  .lx .lx-paper {
+    width: 100% !important;
+    margin: 0 !important;
+    box-shadow: none;
+  }
+  .lx .lx-q,
+  .lx .lx-field,
+  .lx .lx-figure {
+    break-inside: avoid;
+  }
+  .lx .section > h2,
+  .lx .section > .p {
+    break-after: avoid;
+  }
+  /* On paper the gram is a figure: no controls, and fitted to the sheet */
+  .lx .gram-frame-row:first-child,
+  .lx .gram-frame-expand-toggle {
+    display: none !important;
+  }
+  .lx .gram-frame-container,
+  .lx .gram-frame-svg {
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+  }
+}

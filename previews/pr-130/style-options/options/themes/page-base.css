@@ -1,0 +1,133 @@
+/*
+ * Shared page overrides for every option: Oxygen's tables, tiles, header,
+ * related links and the hard-coded colours in f13ldman.css, drawn from the
+ * --sx-* palette that each option file (console-dark.css, terminal.css, arcade.css and the rest)
+ * sets. The switcher marks the page with data-sx="<option>".
+ */
+
+:root[data-sx] body {
+  font-family: var(--qd-font-family);
+}
+
+/* Headings in the option's display face */
+:root[data-sx] h1,
+:root[data-sx] .wh_publication_title {
+  font-family: var(--sx-heading-font);
+}
+
+/* Section rules: the option's accent instead of #448 */
+:root[data-sx] .section {
+  border-top: 2px solid var(--sx-accent-dim);
+  padding-top: 0.5em;
+}
+:root[data-sx] .section > .sectiontitle {
+  color: var(--sx-accent-text);
+  font-family: var(--sx-label-font);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85em;
+}
+
+/* Tables: hairlines, not black boxes */
+:root[data-sx] table.simpletable,
+:root[data-sx] table.table {
+  border-color: var(--sx-border) !important;
+  background: var(--sx-surface);
+  border-radius: calc(var(--sx-radius) * 1);
+}
+:root[data-sx] .simpletable .stentry,
+:root[data-sx] .table .entry {
+  border-color: var(--sx-line) !important;
+  color: var(--sx-text);
+}
+:root[data-sx] .simpletable .sthead .stentry {
+  background: var(--sx-surface-alt);
+  color: var(--sx-muted);
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: left;
+}
+
+/* Analysis fields: a recessed input, not khaki */
+:root[data-sx] td.interactive {
+  background-color: var(--sx-recess);
+  box-shadow: inset 0 0 0 1px var(--sx-border);
+  font-family: var(--sx-mono);
+}
+:root[data-sx] td.interactive:focus {
+  outline: 2px solid var(--sx-accent);
+  outline-offset: -2px;
+}
+
+/* Quiz answer controls */
+:root[data-sx] .qd-quiz-interactive .qd-quiz-input {
+  background: var(--sx-recess);
+  color: var(--sx-text);
+  border-color: var(--sx-border);
+}
+/* Numbers read like the gram tool's readouts */
+:root[data-sx] .qd-quiz-interactive input.qd-quiz-input {
+  font-family: var(--sx-mono);
+}
+:root[data-sx] .qd-quiz-interactive .qd-quiz-input:focus {
+  outline: 2px solid var(--sx-accent);
+  outline-offset: 1px;
+}
+
+/* Home page tiles */
+:root[data-sx] .wh_tile {
+  background-color: var(--sx-surface);
+  border: 1px solid var(--sx-line);
+  border-radius: calc(var(--sx-radius) * 1.33333);
+}
+:root[data-sx] .wh_tile:hover {
+  border-color: var(--sx-accent-hover);
+}
+
+/* Header: one dark bar (light options set --sx-header to keep it dark) */
+:root[data-sx] header.wh_header,
+:root[data-sx] .wh_header {
+  background-color: var(--sx-header, var(--sx-recess));
+  border-bottom: 1px solid var(--sx-line);
+}
+
+/* Related links panel */
+:root[data-sx] .related-links {
+  background: transparent;
+}
+
+/* f13ldman.css paints the floating related-links panel #EFEFFA */
+:root[data-sx] .wh_related_links,
+:root[data-sx] .rh_notes,
+:root[data-sx] .relinfo,
+:root[data-sx] .relref {
+  background-color: var(--sx-surface);
+  border-left: 1px solid var(--sx-line);
+}
+:root[data-sx] .wh_related_links .relinfo strong,
+:root[data-sx] .related-links .linklist .relinfotitle {
+  color: var(--sx-muted);
+}
+
+/*
+ * The page-index link buttons (f13ldman.css .enterBtn: #EEE with #333 text).
+ * Once a student starts a page, its R/A/G badge paints the option's dark tint
+ * behind that #333 text, which then all but disappears. Give the buttons the
+ * option's surface and text, so a badge only changes the tint and edge.
+ */
+:root[data-sx] .enterBtn,
+:root[data-sx] .enterBtn:link,
+:root[data-sx] .enterBtn:visited {
+  font-family: var(--sx-heading-font, inherit);
+  font-weight: 600;
+  color: var(--sx-text);
+  background-color: var(--sx-surface);
+  border: 1px solid var(--sx-border);
+  border-radius: calc(var(--sx-radius) * 1);
+}
+:root[data-sx] .enterBtn:hover,
+:root[data-sx] .enterBtn:focus {
+  color: var(--sx-accent-text);
+  border-color: var(--sx-accent);
+}

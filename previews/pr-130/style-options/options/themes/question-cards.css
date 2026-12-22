@@ -1,0 +1,127 @@
+/*
+ * Mock layout: "Question cards", on top of an option file and page-base.css.
+ *
+ * CSS only, so the enhancer markup is unchanged: each quiz row becomes a
+ * numbered card (question left, answer right), and each analysis row a
+ * labelled form field. In instructor view the answer and detail sit under the
+ * question. A real version would add a per-page progress strip, which needs
+ * script.
+ */
+
+/* ---------- Quiz: one card per question ---------- */
+:root .qd-quiz {
+  counter-reset: qd-q;
+  border: 0 !important;
+  background: transparent !important;
+  width: 100%;
+  max-width: 900px;
+}
+:root .qd-quiz thead { display: none; }
+:root .qd-quiz tbody { display: block; }
+:root .qd-quiz tbody > tr {
+  counter-increment: qd-q;
+  display: grid;
+  grid-template-columns: 2.5em 1fr minmax(220px, 300px);
+  gap: 0 1em;
+  align-items: start;
+  margin: 0 0 0.75em;
+  padding: 1em 1.25em;
+  background: var(--sx-surface);
+  border: 1px solid var(--sx-line);
+  border-radius: calc(var(--sx-radius) * 1.33333);
+}
+:root .qd-quiz tbody > tr::before {
+  content: counter(qd-q, decimal-leading-zero);
+  font-family: var(--sx-badge-font);
+  font-size: 0.85em;
+  color: var(--sx-accent);
+  border: 1px solid var(--sx-accent-dim);
+  border-radius: calc(var(--sx-radius) * 0.666667);
+  text-align: center;
+  padding: 0.15em 0;
+}
+:root .qd-quiz tbody > tr > td {
+  display: block;
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+:root .qd-quiz tbody > tr > td.qd-hidden { display: none; }
+:root .qd-quiz tbody > tr > td:first-of-type {
+  font-size: 1.05em;
+  line-height: 1.45;
+  padding-top: 0.1em !important;
+}
+
+/* Answer state shows on the card's edge as well as in the cell */
+:root .qd-quiz:not(.qd-quiz-instructor) tbody > tr:has(.qd-answer-correct) { border-left: 4px solid var(--qd-color-success); }
+:root .qd-quiz:not(.qd-quiz-instructor) tbody > tr:has(.qd-answer-incorrect) { border-left: 4px solid var(--qd-color-danger); }
+:root .qd-quiz-interactive .qd-answer-correct,
+:root .qd-quiz-interactive .qd-answer-incorrect {
+  background: transparent !important;
+}
+
+/* Instructor view: question across the top, answer and detail beneath */
+:root .qd-quiz-instructor tbody > tr {
+  grid-template-columns: 2.5em 1fr;
+}
+:root .qd-quiz-instructor tbody > tr > td:nth-child(n + 2) {
+  grid-column: 2;
+  margin-top: 0.5em;
+  color: var(--sx-text);
+}
+
+/* Login prompt above the cards */
+:root .qd-login-notice {
+  max-width: 900px;
+  border-radius: calc(var(--sx-radius) * 1);
+}
+
+/* ---------- Analysis: a labelled form ---------- */
+:root .qd-analysis {
+  border: 0 !important;
+  background: transparent !important;
+  width: 100%;
+  max-width: 900px;
+}
+:root .qd-analysis colgroup { display: none; }
+:root .qd-analysis tbody { display: block; }
+:root .qd-analysis tbody > tr {
+  display: block;
+  margin: 0 0 0.9em;
+}
+:root .qd-analysis tbody > tr > td {
+  display: block;
+  border: 0 !important;
+  padding: 0 !important;
+}
+:root .qd-analysis tbody > tr > td:first-child {
+  font-size: 0.85em;
+  font-family: var(--sx-label-font);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sx-muted);
+  margin-bottom: 0.3em;
+}
+:root .qd-analysis tbody > tr > td.interactive {
+  min-height: 2.6em;
+  padding: 0.6em 0.75em !important;
+  border-radius: calc(var(--sx-radius) * 1);
+}
+
+/* Instructor view: label the answer and detail lines */
+:root .qd-quiz-instructor tbody > tr > td:nth-child(2)::before,
+:root .qd-quiz-instructor tbody > tr > td:nth-child(3)::before {
+  display: inline-block;
+  min-width: 5.5em;
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sx-muted);
+}
+:root .qd-quiz-instructor tbody > tr > td:nth-child(2)::before { content: "Answer"; }
+:root .qd-quiz-instructor tbody > tr > td:nth-child(3)::before { content: "Options"; display: block; }
+:root .qd-quiz-instructor tbody > tr > td:nth-child(2) {
+  font-family: var(--sx-mono);
+  color: var(--sx-ok);
+}
