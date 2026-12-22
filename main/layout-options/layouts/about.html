@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout trial: what to try</title>
+<style>
+  body { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; font: 1.0625rem/1.6 system-ui, sans-serif; color: #1c2126; background: #fff; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .25rem; }
+  p { margin: 0 0 .75rem; }
+  li { margin: 0 0 .4rem; }
+  a { color: #0b4f9e; }
+  :focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<h1>Try the new BrowserTest layout</h1>
+<p>This is the working quiz in a new layout, “Course map, step by step”: the course stays on the left,
+and students take each page one question at a time. It is dark, to match GramFrame.
+<a href="../page-index.html?layout=course-steps">Open the trial</a>.</p>
+<p>The bar at the top of every page switches between the new layout and today’s. Its Student and
+Instructor buttons load an invented class of 12, so there is something to see. Your answers stay on
+this computer, apart from the main demo’s. Please don’t use a real service ID or PIN.</p>
+
+<h2>As a student</h2>
+<ol>
+<li>Work through <a href="../Pages/quiz-mixed.html?layout=course-steps">Mixed Quiz Questions</a> with Next.</li>
+<li>Fill in the analysis on <a href="../Pages/gram-1.html?layout=course-steps">Gram Analysis 1</a>, measuring on the gram as you go.</li>
+<li>Go back and change an answer on an earlier page.</li>
+</ol>
+
+<h2>As an instructor</h2>
+<ol>
+<li>On the <a href="../page-index.html?layout=course-steps">Assessment page</a>, find which page the class found hardest, and who is stuck on it.</li>
+<li>Tick “Show current answers” and open <a href="../Pages/gram-1.html?layout=course-steps">Gram Analysis 1</a>. The class’s analysis and assessment are to the right of the gram.</li>
+<li>Do the same in today’s layout, and compare.</li>
+</ol>
+
+<h2>What we would like to know</h2>
+<ul>
+<li>Is one question at a time a help, or would you rather see the whole page?</li>
+<li>Is the gram large enough, on the screens you use in class?</li>
+<li>Does the class table tell you who needs help, and is anything missing from it?</li>
+<li>What was harder than it is today?</li>
+</ul>
+<p>Send your answers to whoever gave you this link, with your screen size and browser.</p>
+
+<h2>Known limits</h2>
+<p>On a screen about 1440 pixels wide, an instructor’s gram page is tight. “Hide list” makes room, but
+hides the instructor tools until you show the list again. The trial has been checked in Chrome only,
+and not yet with a screen reader.</p>
+</body>
+</html>
