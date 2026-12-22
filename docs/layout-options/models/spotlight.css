@@ -3,59 +3,10 @@
 @font-face { font-family: 'Figtree'; font-weight: 300 900; src: url(../fonts/figtree-latin-wght-normal.woff2); }
 
 :root[data-lx] {
-  color-scheme: dark;
   --lx-font: 'Figtree', system-ui, sans-serif;
   --lx-display: 'Bricolage', 'Figtree', system-ui, sans-serif;
   --lx-num-font: var(--lx-font);
   --lx-radius: 10px;
-  --lx-ground: #06262d;
-  --lx-raised: #0d343d;
-  --lx-bar: #06262d;
-  --lx-bar-text: #f3f7f5;
-  --lx-bar-quiet: #a9c4c6;
-  --lx-text: #f3f7f5;
-  --lx-quiet: #a9c4c6;
-  --lx-line: #1f4d57;
-  --lx-input: #031a1f;
-  --lx-input-line: #5f8b93;
-  --lx-link: #f9cf72;
-  --lx-accent: #f9cf72;
-  --lx-accent-strong: #ffe09a;
-  --lx-on-accent: #1d1a0c;
-  --lx-focus: #ffffff;
-  --lx-right: #84e0a8;
-  --lx-wrong: #ffab9e;
-  --lx-bar-right: #17583f;
-  --lx-bar-wrong: #1b4b57;
-
-  --qd-font-family: var(--lx-font);
-  --qd-color-text: #f3f7f5;
-  --qd-color-text-muted: #a9c4c6;
-  --qd-color-text-subtle: #a9c4c6;
-  --qd-color-on-accent: #1d1a0c;
-  --qd-color-on-dark: #f3f7f5;
-  --qd-color-surface: #0d343d;
-  --qd-color-surface-alt: #18454f;
-  --qd-color-surface-muted: #2b5863;
-  --qd-color-border: #5f8b93;
-  --qd-color-border-subtle: #1f4d57;
-  --qd-color-border-strong: #8fb3b8;
-  --qd-color-primary: #f9cf72;
-  --qd-color-primary-strong: #ffe09a;
-  --qd-color-primary-tint: #2f3a26;
-  --qd-color-focus-ring: rgba(255, 255, 255, 0.7);
-  --qd-color-neutral: #a9c4c6;
-  --qd-color-neutral-strong: #cfe0e1;
-  --qd-color-success: #84e0a8;
-  --qd-color-success-strong: #84e0a8;
-  --qd-color-success-tint: #0f4030;
-  --qd-color-danger: #ffab9e;
-  --qd-color-danger-strong: #ffab9e;
-  --qd-color-danger-tint: #4b2824;
-  --qd-color-danger-on-dark: #ffab9e;
-  --qd-color-warning: #f9cf72;
-  --qd-color-warning-strong: #f9cf72;
-  --qd-color-warning-tint: #3a3418;
 }
 
 body.lx {
@@ -75,8 +26,10 @@ body.lx {
 }
 .lx .lx-panel {
   grid-area: panel;
-  align-self: center;
+  display: flex;
+  align-items: center;
   padding: 8px 28px 8px 0;
+  background: var(--lx-bar);
 }
 .lx[data-role='instructor'] {
   grid-template:
@@ -94,6 +47,7 @@ body.lx {
 }
 /* Before login the panel is the thing in the spotlight */
 .lx[data-role='none']:not(.on-gram) .lx-panel {
+  display: block;
   grid-area: main;
   z-index: 3;
   align-self: center;
@@ -364,6 +318,9 @@ body.lx {
 
 .on-gram article {
   grid-template: 'brief' auto 'gram' minmax(0, 1fr) 'stage' auto 'strip' auto / minmax(0, 1fr);
+}
+.on-gram article {
+  padding-top: 12px;
 }
 .on-gram .lx-brief {
   display: flex;

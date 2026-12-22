@@ -1366,7 +1366,8 @@
    * The course map, with a student taken through each page one question at a time. The page's
    * steps open out under its name in the course list, and Next carries on into the next page.
    * A gram stays in view, with the step beside it where there is room and beneath it where not.
-   * Instructors, and anyone who asks for the whole page, get the ordinary course map.
+   * Instructors get the whole answer sheet beside a gram, and otherwise the ordinary course
+   * map, as does anyone who asks for the whole page.
    */
   function courseSteps(parts, railItem) {
     if (kind === 'index') return carryOn();
@@ -1379,6 +1380,19 @@
       parts.answers.forEach(function (el) {
         stage.append(el);
       });
+    // The class's analysis entries run long, so an instructor can go straight to either part
+    var jumps = h('div.lx-parts', { role: 'group', 'aria-label': 'Go to' });
+    parts.answers.forEach(function (el) {
+      var head = $('h2', el);
+      if (!head) return;
+      var move = function () {
+        stage.scrollTop += el.getBoundingClientRect().top - stage.getBoundingClientRect().top - jumps.offsetHeight - 14;
+        el.setAttribute('tabindex', '-1');
+        el.focus({ preventScroll: true });
+      };
+      jumps.append(h('button', { type: 'button', onclick: move }, head.textContent.trim()));
+    });
+    if (jumps.children.length > 1) stage.prepend(jumps);
     body.classList.add('lx-gram-area');
     if (parts.grams.length) {
       body.setAttribute('tabindex', '0');
@@ -1455,18 +1469,22 @@
     }
     /** Fold the list away by itself only where a gram would otherwise be squeezed. */
     function slim() {
-      if (role() !== 'student') return false;
+      if (role() === 'none') return false;
       var choice = kept('bt-rail');
+      if (role() === 'instructor') return kind === 'gram' && choice === 'slim';
       return choice ? choice === 'slim' : kind === 'gram' && window.innerHeight < 1000 && window.innerWidth - 316 < 1190 && stepping();
     }
     function arrange() {
       var on = stepping();
       var narrow = slim();
       var set = document.body.classList;
+      // An instructor reads the class's work against the gram, so there the sheet is always beside it
+      var marking = role() === 'instructor' && kind === 'gram';
       set.toggle('lx-stepping', on);
+      set.toggle('lx-split', on || marking);
       set.toggle('lx-slim', narrow);
-      set.toggle('lx-beside', on && kind === 'gram' && window.innerWidth - (narrow ? 72 : 316) >= 1190);
-      fold.hidden = role() !== 'student';
+      set.toggle('lx-beside', marking || (on && kind === 'gram' && window.innerWidth - (narrow ? 72 : 316) >= 1190));
+      fold.hidden = !on && !marking;
       fold.replaceChildren(h('span', { 'aria-hidden': 'true' }, narrow ? '»' : '« '), narrow ? sr('Show list') : 'Hide list');
       foot.hidden = role() !== 'student';
       whole.lxOn = !on;

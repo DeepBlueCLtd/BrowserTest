@@ -6,60 +6,11 @@
 @font-face { font-family: 'Plex Mono'; font-weight: 500; src: url(../fonts/ibm-plex-mono-latin-500-normal.woff2); }
 
 :root[data-lx] {
-  color-scheme: dark;
   --lx-font: 'Plex Sans', system-ui, sans-serif;
   --lx-display: var(--lx-font);
   --lx-num-font: 'Plex Mono', ui-monospace, monospace;
   --lx-radius: 4px;
-  --lx-ground: #12131f;
-  --lx-raised: #1b1d2c;
-  --lx-dock-bg: #1b1d2c;
-  --lx-bar: #0b0c14;
-  --lx-bar-text: #f1f1f6;
-  --lx-bar-quiet: #b4b5c6;
-  --lx-text: #e6e6ee;
-  --lx-quiet: #adaec0;
-  --lx-line: #34374b;
-  --lx-input: #0f101a;
-  --lx-input-line: #6d7090;
-  --lx-link: #c3bbf2;
-  --lx-accent: #aca2e5;
-  --lx-accent-strong: #c9c2f0;
-  --lx-on-accent: #12131f;
-  --lx-focus: #ffd166;
-  --lx-right: #7bd6a0;
-  --lx-wrong: #ff9d94;
-  --lx-bar-right: #1f4a37;
-  --lx-bar-wrong: #35384f;
-
-  --qd-font-family: var(--lx-font);
-  --qd-color-text: #e6e6ee;
-  --qd-color-text-muted: #adaec0;
-  --qd-color-text-subtle: #adaec0;
-  --qd-color-on-accent: #12131f;
-  --qd-color-on-dark: #e6e6ee;
-  --qd-color-surface: #1b1d2c;
-  --qd-color-surface-alt: #282b3e;
-  --qd-color-surface-muted: #3a3d53;
-  --qd-color-border: #6d7090;
-  --qd-color-border-subtle: #34374b;
-  --qd-color-border-strong: #8d90ad;
-  --qd-color-primary: #aca2e5;
-  --qd-color-primary-strong: #c9c2f0;
-  --qd-color-primary-tint: #2a2744;
-  --qd-color-focus-ring: rgba(255, 209, 102, 0.7);
-  --qd-color-neutral: #b4b5c6;
-  --qd-color-neutral-strong: #d4d5e2;
-  --qd-color-success: #7bd6a0;
-  --qd-color-success-strong: #7bd6a0;
-  --qd-color-success-tint: #17352a;
-  --qd-color-danger: #ff9d94;
-  --qd-color-danger-strong: #ff9d94;
-  --qd-color-danger-tint: #44211f;
-  --qd-color-danger-on-dark: #ff9d94;
-  --qd-color-warning: #ffd166;
-  --qd-color-warning-strong: #ffd166;
-  --qd-color-warning-tint: #3d3218;
+  --lx-dock-bg: var(--lx-raised);
 }
 
 body.lx {
