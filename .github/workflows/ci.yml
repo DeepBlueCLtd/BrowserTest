@@ -89,8 +89,12 @@ jobs:
           path: dist/oxygen-template-*.zip
 
   e2e:
-    name: E2E Tests
+    name: E2E Tests (${{ matrix.browser }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # a fault in one browser must not hide the other's result
+      matrix:
+        browser: [chromium, firefox]
     env:
       CI: 'true'
       PLAYWRIGHT_BROWSERS_PATH: ~/.cache/ms-playwright
@@ -101,18 +105,18 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
-      - name: Install Playwright Chromium
-        run: npx playwright install chromium --with-deps
+      - name: Install Playwright's browser
+        run: npx playwright install ${{ matrix.browser }} --with-deps
       # The E2E pages under dita-demo/ load the bundle from the copied resources, so build
       # and copy the bundle (the dita-demo copy is not committed back).
       - name: Build bundle
         run: npm run build:dita
       - name: Run Playwright
-        run: npm run test:e2e
+        run: npx playwright test --project=${{ matrix.browser }}
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: playwright-report/
           retention-days: 7

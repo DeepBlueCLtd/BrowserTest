@@ -48,5 +48,12 @@ export default defineConfig({
           : {}),
       },
     },
+    // The course cannot run in Firefox, and says so: only that message is tested there. CI
+    // runs this; locally it needs `npx playwright install firefox`, then `npm run test:e2e:firefox`.
+    {
+      name: 'firefox',
+      testMatch: 'firefox-message.spec.ts',
+      use: { ...devices['Desktop Firefox'] },
+    },
   ],
 });
