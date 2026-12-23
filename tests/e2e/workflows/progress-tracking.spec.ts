@@ -13,6 +13,7 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { submitStudentLogin } from '../helpers.js';
+import { chooseOption } from '../helpers';
 
 // Get absolute path to demo files
 const __filename = fileURLToPath(import.meta.url);
@@ -115,7 +116,7 @@ test.describe('Progress Tracking Workflow', () => {
     await page.waitForTimeout(500);
     const quizTable = page.locator('table.qd-quiz');
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
 
     // Verify answer saved in IndexedDB
     await expect(async () => {
@@ -189,7 +190,7 @@ test.describe('Progress Tracking Workflow', () => {
     await page.waitForTimeout(500);
     const quizTable = page.locator('table.qd-quiz');
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
 
     // Wait for save
     await page.waitForTimeout(500);
@@ -227,7 +228,7 @@ test.describe('Progress Tracking Workflow', () => {
     await page.waitForTimeout(500);
     const quizTable = page.locator('table.qd-quiz');
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
 
     // Wait for save to complete
     await page.waitForTimeout(500);
@@ -261,7 +262,7 @@ test.describe('Progress Tracking Workflow', () => {
     const quizTable = page.locator('table.qd-quiz');
     const inputs = await quizTable.locator('.qd-quiz-input').all();
     for (const input of inputs) {
-      await input.selectOption({ index: 1 });
+      await chooseOption(input, 1);
       await page.waitForTimeout(100);
     }
 

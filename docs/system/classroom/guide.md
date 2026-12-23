@@ -12,8 +12,8 @@ same browser, so everyone's work is in one place.
 
 ### Logging in
 
-The login panel is at the top of every page. Enter your name, your service ID (2 to 10 letters
-and digits) and a 4-digit PIN.
+The login panel is at the bottom left of every page, under the list of the course. Enter your name,
+your service ID (2 to 10 letters and digits) and a 4-digit PIN.
 
 - **First time:** the button reads **Create**. You type the PIN twice, and it becomes your PIN
   for this course. After you press **Create**, the cursor is already in the PIN field, ready for
@@ -29,19 +29,32 @@ and digits) and a 4-digit PIN.
 Your service ID is not checked against any list. Whoever first logs in with an ID owns that
 record, so use your own.
 
+### Finding your way
+
+The course is listed on the left of every page. Once you are logged in, the page you are on opens
+out into its steps: the analysis, if it has one, then each question. You see one step at a time.
+
+- **Next** checks an answer you have typed but not left, then moves on. After the last step it opens
+  the next page. **Back** goes to the step before.
+- Choose any step or page from the list, in any order.
+- **Show the whole page** shows every question together. **One step at a time** goes back.
+- On a page with a gram, the gram stays in view with the step beside it, or beneath it on a smaller
+  screen. The list folds away there to make room, taking your name and **Logout** with it: press
+  **»** to bring it back.
+
 ### Answering questions
 
 Before you log in, quiz pages show the questions with a note to log in first. Once logged in:
 
 - **Multiple choice:** pick an option. With the mouse the result shows at once: **✓ Correct** or
-  **✗ Incorrect**. With the keyboard, the arrow keys only browse the options; the answer counts
-  when you press Enter or Tab away, so browsing is not a wrong first try.
+  **✗ Incorrect**. With the keyboard, the arrow keys only move between the options; the answer
+  counts when you press Enter or Tab away, so browsing is not a wrong first try.
 - **Numbers:** type the value and move out of the field. An answer within the author's tolerance
   is correct. Text that is not a number is not saved, and you are told why.
 - You can try again. Every try is kept, and the instructor sees how many you needed and whether
   the first was right.
 
-![A multiple-choice quiz with one right and one wrong answer](../../walkthrough/img/05-mcq.png)
+![A multiple-choice quiz with its steps in the list on the left](../../walkthrough/img/05-mcq.png)
 
 ### Analysis tables
 
@@ -50,20 +63,20 @@ analysis table with quiz questions.
 
 ### Progress
 
-The panel at the top shows how many questions you have answered and how many are right, for
+The panel at the bottom left shows how many questions you have answered and how many are right, for
 example "12 of 40 answered · 9 correct". The figures are for the whole course, not just the page
 you are on.
 
-Page links on the contents page carry a coloured dot:
+Each page in the list has a circle, and a count of what you have answered or filled in:
 
-| Colour | Meaning |
+| Circle | Meaning |
 |---|---|
-| Red | Not started |
-| Amber | Started, with a question unanswered or wrong, or an analysis cell empty |
-| Green | Every question right and every analysis cell filled |
+| Empty | Not started |
+| Half full | Started, with a question unanswered or wrong, or an analysis field empty |
+| Full | Every question right and every analysis field filled |
 
-Each link also says its state in words (Not started, In progress, Complete), so the colour is not
-the only sign.
+The contents page shows the same as a square for each question, solid when right and struck through
+when wrong, and a button for the next page with something left to do.
 
 ### Logging out, and the time limit
 
@@ -84,16 +97,23 @@ your powers, and could read your password from the browser's developer tools.
 
 ### On each page
 
-- The correct answers, options and tolerances appear in the quiz tables.
-- **Show current answers** lists every student under each question: their name, the last four
+- The right answer is marked on every question, with its tolerance if it has one.
+- **Show current answers** counts the class's choices on each option, says how many were right first
+  time, and lists every student under the question: their name, the last four
   digits of their service ID, their answer and when they gave it. Green is right and red is wrong.
 - On analysis tables, each student's entry appears in the cell it belongs to, with the time it was
   written.
 
 ![The instructor view of a quiz, with each student's answer under the question](../../walkthrough/img/15-student-answers.png)
 
+- On a page with a gram, the class's analysis and answers are to the right of the gram. Buttons at
+  the top go to either part, and **Hide list** makes more room.
+
 ### Across the course
 
+- The contents page opens with **Where the class is getting stuck**: every student against every
+  page, with the share of questions they got right first time. The brighter the cell, the more help is
+  needed. The list on the left gives the whole class's figure for each page.
 - **View All Scores** lists each student with questions answered, correct (with the base of every
   percentage stated), right first time, and analysis cells filled. Expand a student to see each
   page.

@@ -70,6 +70,16 @@ async function shot(page, id, pins = {}) {
   console.log(`  ✓ ${id}`);
 }
 
+/** Choose an option of a multiple-choice question, opening its step first if it is not shown. */
+async function choose(page, question, option) {
+  const row = page.locator(`#question-${question}`);
+  if (!(await row.isVisible())) {
+    await page.locator('.lx-steps button', { hasText: `Question ${question}` }).click();
+  }
+  await row.locator('label.lx-option').nth(option - 1).click();
+  await page.waitForTimeout(400);
+}
+
 async function waitReady(page) {
   await page.locator('qd-login[data-ready]').waitFor({ state: 'attached' });
   await page.waitForTimeout(300);
@@ -130,16 +140,16 @@ async function main() {
     panel: page.locator('qd-login'),
     help: page.locator('qd-login qd-help-trigger'),
     notice: page.locator('.qd-login-notice'),
-    table: page.locator('table.qd-quiz'),
+    course: page.locator('.lx-rail'),
   });
 
   const form = page.locator('qd-login form.login-form');
   await form.locator('input[name="name"]').fill('J');
   await form.locator('input[name="serviceId"]').fill('x');
   await form.locator('input[name="pin"]').fill('12');
-  await form.locator('input[name="name"]').focus();
+  await form.locator('button.login-btn').click();
   await shot(page, '02-validation', {
-    hint: page.locator('qd-login .hint-message'),
+    hint: page.locator('qd-login .message-slot'),
     field: page.locator('qd-login input[name="serviceId"]'),
     button: page.locator('qd-login button.login-btn'),
   });
@@ -158,21 +168,18 @@ async function main() {
   await form.locator('button.login-btn').click();
   await page.locator('qd-status').waitFor({ state: 'visible' });
 
-  const selects = page.locator('table.qd-quiz select');
-  await selects.nth(0).selectOption('2'); // wrong first ...
-  await page.waitForTimeout(400);
-  await selects.nth(0).selectOption('1'); // ... then right: 2 tries
-  await page.waitForTimeout(400);
-  await selects.nth(1).selectOption('2'); // wrong
-  await page.waitForTimeout(600);
+  await choose(page, 2, 2); // wrong
+  await choose(page, 1, 2); // wrong first ...
+  await choose(page, 1, 1); // ... then right: 2 tries
   await shot(page, '05-mcq', {
     progress: page.locator('qd-status .progress-text'),
-    header: page.locator('table.qd-quiz thead th').nth(1),
-    correct: page.locator('.qd-answer-correct .qd-answer-feedback'),
-    incorrect: page.locator('.qd-answer-incorrect .qd-answer-feedback'),
+    steps: page.locator('.lx-steps'),
+    correct: page.locator('.qd-answer-correct .qd-answer-feedback:visible'),
+    next: page.locator('.lx-step-foot'),
   });
 
   await open(page, 'Pages/quiz-numeric.html');
+  await page.getByRole('button', { name: 'Show the whole page' }).click();
   const inputs = page.locator('table.qd-quiz input');
   await inputs.nth(4).fill('1500');
   await inputs.nth(4).press('Tab');
@@ -180,8 +187,10 @@ async function main() {
   await page.waitForTimeout(500);
   await shot(page, '06-numeric', {
     error: page.locator('.qd-input-error'),
-    correct: page.locator('.qd-answer-correct .qd-answer-feedback'),
+    feedback: page.locator('.qd-answer-feedback').first(),
+    whole: page.getByRole('button', { name: 'One step at a time' }),
   });
+  await page.getByRole('button', { name: 'One step at a time' }).click();
 
   await open(page, 'Pages/analysis-tactical.html');
   const cells = page.locator('table.qd-analysis td.interactive');
@@ -193,13 +202,12 @@ async function main() {
   await shot(page, '07-analysis', {
     label: page.locator('table.qd-analysis td').first(),
     cell: cells.nth(0),
-    quiz: page.locator('table.qd-quiz'),
+    steps: page.locator('.lx-steps'),
   });
 
   // A gram page: the GramFrame viewer, with one cross-cursor marker placed
   await open(page, 'Pages/gram-1.html');
   const gram = page.locator('.gram-frame-container').first();
-  await gram.evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await page.locator('.gram-frame-mode-btn', { hasText: 'Cross Cursor' }).click();
   const svg = gram.locator('svg.gram-frame-svg');
   const svgBox = await svg.boundingBox();
@@ -210,18 +218,19 @@ async function main() {
     modes: gram.locator('.gram-frame-mode-btn').first().locator('..'),
     readout: gram.locator('.gram-frame-led-value').first(),
     gram: svg,
-    markers: gram.locator('.gram-frame-table-container').first(),
+    step: page.locator('.lx-stage'),
   });
 
   await open(page, 'page-index.html');
   await shot(page, '08-badges', {
-    amber: page.locator('a.quizPageBtn[href*="quiz-mcq"]'),
-    analysis: page.locator('a.quizPageBtn[href*="analysis-tactical"]'),
-    red: page.locator('a.quizPageBtn[href*="gram-1"]'),
+    course: page.locator('.lx-course-bar'),
+    carry: page.locator('.lx-carry a'),
+    started: page.locator('.lx-row', { has: page.locator('a[href*="quiz-mcq"]') }),
+    list: page.locator('.lx-rail-list'),
   });
 
   await page.locator('qd-status qd-help-trigger').click();
-  await shot(page, '09-help', { modal: page.locator('qd-help-popup[open] .qd-help-body') });
+  await shot(page, '09-help', { modal: page.locator('qd-help-popup dialog[open]') });
   await page.keyboard.press('Escape');
 
   await page.setViewportSize({ width: 768, height: 900 });
@@ -240,10 +249,7 @@ async function main() {
 
   // A second student, right first time, for the instructor views
   await loginStudent(page, 'Sam Smith', '30067890', '5678');
-  for (const [i, option] of ['1', '3', '1', '1', '2'].entries()) {
-    await selects.nth(i).selectOption(option);
-    await page.waitForTimeout(250);
-  }
+  for (const [i, option] of [1, 3, 1, 1, 2].entries()) await choose(page, i + 1, option);
   await page.waitForTimeout(500);
   await logout(page);
 
@@ -269,17 +275,26 @@ async function main() {
   await page.locator('qd-instructor').waitFor({ state: 'visible' });
   await shot(page, '14-instructor-quiz', {
     toolbar: page.locator('qd-instructor .instructor-title'),
+    answer: page.locator('.lx-key-item.lx-right').first(),
     danger: page.locator('qd-instructor .danger-zone'),
-    answer: page.locator('table.qd-quiz tbody td').nth(1),
-    options: page.locator('table.qd-quiz tbody td').nth(2),
   });
 
   await page.locator('qd-instructor input[type="checkbox"]').check();
   await page.waitForTimeout(700);
   await shot(page, '15-student-answers', {
     toggle: page.locator('qd-instructor .toggle-label'),
+    share: page.locator('.lx-key').first(),
     answers: page.locator('qd-student-answers').first(),
   });
+
+  await open(page, 'page-index.html');
+  await page.locator('.lx-matrix').waitFor();
+  await shot(page, '22-class', {
+    table: page.locator('.lx-matrix'),
+    rail: page.locator('.lx-rail-list'),
+  });
+  await open(page, 'Pages/gram-1.html');
+  await shot(page, '23-gram-instructor', { sheet: page.locator('.lx-stage') });
 
   await open(page, 'Pages/analysis-tactical.html');
   await page.waitForTimeout(500);

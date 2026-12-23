@@ -2,7 +2,7 @@
  * Shared helpers for the Playwright E2E suites.
  */
 
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 /**
  * Header row of the instructor CSV export. The first eight columns are the
@@ -88,4 +88,51 @@ export async function submitStudentLogin(form: Locator, pin?: string): Promise<v
     await pinField.fill(typedPin);
     await submit.click();
   }
+}
+
+/**
+ * Bring a question into view. A student sees one step at a time, so a question
+ * other than the current one is opened from the list of steps, as they would.
+ *
+ * @param within - The question's row, or anything inside it
+ */
+export async function openQuestion(within: Locator): Promise<Locator> {
+  const row = within.locator('xpath=ancestor-or-self::tr[1]');
+  await row.waitFor({ state: 'attached' });
+  if (!(await row.isVisible())) {
+    const number = ((await row.getAttribute('id')) ?? '').replace('question-', '');
+    await row
+      .page()
+      .locator('.lx-steps button')
+      .filter({ hasText: new RegExp(`Question ${number}(?!\\d)`) })
+      .click();
+    await row.waitFor({ state: 'visible' });
+  }
+  return row;
+}
+
+/**
+ * Answer a multiple-choice question by clicking one of its options.
+ *
+ * @param input - The question's `.qd-quiz-input`: the quiz script's own
+ *   drop-down, which the layout hides behind the radio buttons
+ * @param option - Option number, from 1
+ */
+export async function chooseOption(input: Locator, option: number): Promise<void> {
+  const row = await openQuestion(input);
+  await row
+    .locator('label.lx-option')
+    .nth(option - 1)
+    .click();
+}
+
+/** Bring the page's analysis table into view, from the list of steps if need be. */
+export async function openAnalysis(page: Page): Promise<Locator> {
+  const cell = page.locator('td.interactive').first();
+  await cell.waitFor({ state: 'attached' });
+  if (!(await cell.isVisible())) {
+    await page.locator('.lx-steps button').filter({ hasText: 'Analysis' }).click();
+    await cell.waitFor({ state: 'visible' });
+  }
+  return cell;
 }

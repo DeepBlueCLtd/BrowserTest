@@ -22,11 +22,11 @@ This is a public demo of BrowserTest.
 </nav>
 `;
 
-// Above the protection bar, which must stay last on the page
-const footer = /<div>\s*<footer\b/;
-if (!footer.test(html)) {
-  console.error('✗ dita-demo/index.html has no footer: scripts/link-docs-from-demo.mjs needs a new place');
+// Inside the content area: the layout sets out the body itself, so a new child of it has no place
+const content = /<div class="[^"]*\bwh_content_area\b[^"]*"[^>]*>/;
+if (!content.test(html)) {
+  console.error('✗ dita-demo/index.html has no content area: scripts/link-docs-from-demo.mjs needs a new place');
   process.exit(1);
 }
-writeFileSync(page, html.replace(footer, (match) => links + match));
+writeFileSync(page, html.replace(content, (match) => match + links));
 console.log('✓ Documentation linked from the demo home page');

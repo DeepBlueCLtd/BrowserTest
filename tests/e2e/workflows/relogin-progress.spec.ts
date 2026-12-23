@@ -9,6 +9,7 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { submitStudentLogin } from '../helpers.js';
+import { chooseOption } from '../helpers';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -84,7 +85,7 @@ test.describe('Re-login Progress Display', () => {
     await waitForBootstrap(page);
 
     const quizTable = page.locator('table.qd-quiz');
-    await quizTable.locator('.qd-quiz-input').first().selectOption({ index: 1 });
+    await chooseOption(quizTable.locator('.qd-quiz-input').first(), 1);
     await page.waitForTimeout(500); // Wait for auto-save
 
     // Step 3: Navigate back to index and verify progress shows
@@ -137,7 +138,7 @@ test.describe('Re-login Progress Display', () => {
     await waitForBootstrap(page);
 
     const quizTable = page.locator('table.qd-quiz');
-    await quizTable.locator('.qd-quiz-input').first().selectOption({ index: 1 });
+    await chooseOption(quizTable.locator('.qd-quiz-input').first(), 1);
     await page.waitForTimeout(500);
 
     // Go back and logout

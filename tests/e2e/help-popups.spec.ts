@@ -47,7 +47,7 @@ async function loginInstructor(page: Page): Promise<void> {
 
 const panels = [
   { name: 'Login', host: 'qd-login', setUp: async () => {}, text: 'Service ID' },
-  { name: 'Status', host: 'qd-status', setUp: loginStudent, text: 'Green' },
+  { name: 'Status', host: 'qd-status', setUp: loginStudent, text: 'Half full' },
   {
     name: 'Instructor',
     host: 'qd-instructor',

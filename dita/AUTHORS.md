@@ -66,26 +66,28 @@ question's list; the message names the topic and the question. A message about
 
 1. Log in as a student, answer one question right and one wrong: each shows ✓ Correct or ✗
    Incorrect.
-2. The panel at the top says "… of N answered", with N your number of quiz questions. If there
+2. The panel at the bottom left says "… of N answered", with N your number of quiz questions. If there
    is no "of N", set `qd-question-total` and publish again.
 3. Log out, log in as instructor with your new password, and check the answers appear.
 4. Hover the **i** next to the panel: it shows the quiz script's version and build id. Quote
    them when reporting a problem.
 
-## Publishing in the Course map layout
+## The course list
 
-A second scenario, **BrowserTest Quiz, Course map**, publishes the same content in a new
-layout: the course on the left, one question at a time, the class's results in one table, all dark.
-It has its own parameters (step 3) and publishes to `out/course-map/`, so your normal output is
-untouched. It lists the pages your contents page links to with the class `quizPageBtn` or
-`enterBtn`. If the list on the left is empty, view the page source and send us the text of
-`data-qd-source`, just after `id="qd-course"`.
+Every page has the course down its left side, with a student's progress or the class's results
+beside each page. The template builds the list when you publish: it holds the pages your contents
+page links to with the class `quizPageBtn` or `enterBtn`, in the same order. With no such links, it
+holds every page with a quiz, an analysis table or a gram, in map order. If the list is empty, view
+the page source and send us the text of `data-qd-source`, just after `id="qd-course"`.
+
+Pages are always dark, to match the gram viewer. A student sees one question at a time and can ask
+for the whole page.
 
 ## Changing the look of the quiz panels
 
 The login form, progress panel, instructor tools and dialogs take their colours and font from
 `template/browsertest-theme.css`. Every setting in it is commented out, so the panels keep their
-built-in look. Uncomment a line, change its value and publish again: no other step is needed.
+built-in dark look. Uncomment a line, change its value and publish again: no other step is needed.
 Keep text readable against its background (a contrast of at least 4.5:1).
 
 ## Writing quiz and analysis tables
@@ -99,5 +101,5 @@ Keep text readable against its background (a contrast of at least 4.5:1).
 - At most one quiz table and one analysis table per page.
 - Give every quiz and analysis page its own file name, even in different folders: the quiz knows a
   page by its file name, so two pages with the same name would share answers.
-- Links on the contents page that should show a red, amber or green progress badge need the
-  class `quizPageBtn`.
+- Links on the contents page to pages with questions or analysis need the class `quizPageBtn`, so
+  that their progress shows. Links to pages with nothing to answer can use `enterBtn`.

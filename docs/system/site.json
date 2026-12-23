@@ -4,9 +4,7 @@
   "branch": "main",
   "mounts": {
     "dita-demo/": "",
-    "docs/walkthrough/": "walkthrough/",
-    "docs/style-options/about.html": "style-options/options/about.html",
-    "docs/layout-options/about.html": "layout-options/layouts/about.html"
+    "docs/walkthrough/": "walkthrough/"
   },
   "sections": [
     {

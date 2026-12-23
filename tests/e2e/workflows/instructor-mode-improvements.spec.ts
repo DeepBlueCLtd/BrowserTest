@@ -9,6 +9,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { chooseOption } from '../helpers';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { submitStudentLogin } from '../helpers.js';
@@ -98,7 +99,7 @@ test.describe('Instructor Mode Improvements', () => {
       if ((await quizTable.count()) > 0) {
         const firstInput = quizTable.locator('.qd-quiz-input').first();
         if ((await firstInput.count()) > 0) {
-          await firstInput.selectOption({ index: 1 });
+          await chooseOption(firstInput, 1);
           await page.waitForTimeout(500);
         }
       }
@@ -293,7 +294,7 @@ test.describe('Instructor Mode Improvements', () => {
         for (let i = 0; i < Math.min(count, 3); i++) {
           const input = inputs.nth(i);
           if ((await input.count()) > 0) {
-            await input.selectOption({ index: (i % 4) + 1 }); // Vary answers (skip disabled index 0)
+            await chooseOption(input, (i % 4) + 1); // Vary answers (skip disabled index 0)
             await page.waitForTimeout(100);
           }
         }
@@ -345,7 +346,7 @@ test.describe('Instructor Mode Improvements', () => {
       if ((await quizTable.count()) > 0) {
         const firstInput = quizTable.locator('.qd-quiz-input').first();
         if ((await firstInput.count()) > 0) {
-          await firstInput.selectOption({ index: 1 });
+          await chooseOption(firstInput, 1);
           await page.waitForTimeout(300);
         }
       }

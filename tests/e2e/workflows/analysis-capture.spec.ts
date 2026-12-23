@@ -83,7 +83,9 @@ test.describe('Analysis Capture Workflow', () => {
     await page.goto(`file://${demoPath}/Pages/gram-1.html`);
     await waitForBootstrap(page);
 
-    // Verify session and table exist
+    // Verify session and table exist. A gram page this small starts with the
+    // course list, and the status panel on it, folded away.
+    await page.getByRole('button', { name: 'Show list' }).click();
     await expect(page.locator('qd-status')).toBeVisible();
     const analysisTable = page.locator('table.qd-analysis');
     await expect(analysisTable).toBeVisible();

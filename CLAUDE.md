@@ -38,6 +38,10 @@ DITA page → enhancers (src/enhancers/) detect tables → services (src/service
   (default `.wh_publication_title .title`), never from a form field.
 - **Events** use the `qd:` namespace (`qd:login`, `qd:logout`, `qd:answer-saved`,
   `qd:state-changed`, `qd:instructor-unlock`, `qd:data-cleared`); see `src/types/contracts.ts`.
+- **Layout**: `dita/template/course-map/` (`head.js`, `layout.js`, `models/*.css`) arranges every page:
+  course list on the left, one step at a time, class table for instructors, always dark. It draws from
+  the `#qd-course` span written by `xslt/inc/courseList.xsl`. `npm run build:dita` copies it into
+  `dita-demo/`; a test fails if the two differ.
 - **Look**: every colour and the font are `--qd-*` custom properties; the full list, commented,
   is `dita/template/browsertest-theme.css`. A unit test fails on a bare colour in `src/`.
 
@@ -50,6 +54,7 @@ DITA page → enhancers (src/enhancers/) detect tables → services (src/service
 | `#qd-title-selector` | Selector for the release title (default `.wh_publication_title .title`) |
 | `#qd-instructor-hash` | SHA-256 of the instructor password, 12 or 64 hex characters |
 | `#qd-answer-key` | Key for answers encoded at publish time (`qd1:`, 13 capital letters) |
+| `#qd-course` | The course's pages with their question, analysis field and gram counts (`courseList.xsl`) |
 | `#qd-question-total` | Question total counted at publish time (`quizQuestionTotal.xsl`); may be empty |
 
 ### Answer security (Constitution VIII, and `docs/SECURITY.md`)
@@ -118,10 +123,8 @@ All must pass with zero errors before a commit: `typecheck`, `lint`, `test:unit`
 - `dita-demo/` is the only published sample: a real Oxygen publish of `dita/dita/` with the
   scenario in `dita/dita/browsertest-quiz.xpr`, which writes straight into `dita-demo/`. No npm
   step after a publish; CI checks it. Do not add hand-built mock pages. Demo instructor
-  password: `pwd`. The derived copies, built in CI, are `style-options/` (trial looks:
-  `scripts/build-style-options.mjs`, `docs/style-options/`) and `layout-options/` (the layout on
-  trial: `scripts/build-layout-options.mjs`, `docs/layout-options/`). `dita-demo-course-map/` is the
-  proof that Oxygen can publish that layout: refresh it by publishing, and drop it after the trial.
+  password: `pwd`. The derived copy built in CI is
+  `sample-class/` (the demo with an invented class: `scripts/build-sample-class.mjs`).
 - GitHub Pages (`gh-pages` branch): `pages.yml` deploys `main/` (demo, walkthrough, docs);
   `pr-preview.yml` publishes `previews/pr-N/`, kept after the PR closes and listed at
   `previews/` (`scripts/preview-index.js`). Never wipe the branch. Both workflows share the

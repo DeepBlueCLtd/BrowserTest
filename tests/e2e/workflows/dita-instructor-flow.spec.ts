@@ -12,6 +12,7 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { submitStudentLogin } from '../helpers.js';
+import { chooseOption } from '../helpers';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -109,10 +110,10 @@ test.describe('DITA Instructor Flow', () => {
 
     // Check that quiz inputs are present
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await expect(firstInput).toBeVisible();
+    await expect(quizTable.locator('.lx-options').first()).toBeVisible();
 
     // Answer the first question (assuming MCQ with select dropdown)
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
 
     // Wait for auto-save
     await page.waitForTimeout(1000);
@@ -155,7 +156,7 @@ test.describe('DITA Instructor Flow', () => {
 
     const quizTable = page.locator('table.qd-quiz');
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
     await page.waitForTimeout(500);
 
     // Logout
@@ -286,7 +287,7 @@ test.describe('DITA Instructor Flow', () => {
 
     // Answer a question
     const quizTable = page.locator('table.qd-quiz');
-    await quizTable.locator('.qd-quiz-input').first().selectOption({ index: 1 });
+    await chooseOption(quizTable.locator('.qd-quiz-input').first(), 1);
     await page.waitForTimeout(500);
 
     // Navigate to quiz page 2
