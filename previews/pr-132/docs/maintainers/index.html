@@ -10,10 +10,11 @@
 <header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
 <div class="layout">
 <nav class="site-nav" aria-label="Documentation">
-<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li></ul>
-<h2>Maintainers and developers</h2><ul><li><a href="index.html" aria-current="page">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="technical-design.html">Technical design</a></li><li><a href="architecture-flows.html">Architecture flows</a></li><li><a href="contracts.html">Data contracts</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
-<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li><li><a href="../authors/user-guide.html">Student and instructor guide</a></li></ul>
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
 <h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="index.html" aria-current="page">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="design.html">Architecture and design</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
 </nav>
 <main>
 <p class="section-label">Maintainers and developers</p>
@@ -31,11 +32,8 @@ network, and the pages are opened from <code>file://</code>.</p>
 <ol>
 <li><a href="guide.html">Maintainer guide</a>: setup, the repository map, where the truth lives,
 and what will surprise you.</li>
-<li><a href="technical-design.html">Technical design</a>: the architecture as built, re-baselined in
-September 2026.</li>
-<li><a href="architecture-flows.html">Architecture flows</a>: login, quiz save and instructor flows,
-step by step.</li>
-<li><a href="contracts.html">Data contracts</a>: the frozen types, events and storage keys.</li>
+<li><a href="design.html">Architecture and design</a>: the parts, start-up, login and saving step by step, stored
+data and events.</li>
 <li><a href="publishing-template.html">Publishing template</a>: how the Oxygen template and the committed quiz
 script are produced, and why authors need no npm.</li>
 <li><a href="release.html">Release process</a>: tag-driven releases.</li>
@@ -53,8 +51,9 @@ answer security (Constitution VIII) is stated in <code>CLAUDE.md</code> and <cod
 <li><strong>Commit the template script with any <code>src/</code> change.</strong> <code>dita/template/resources/sonar-quiz.iife.js</code>
 is committed so authors can publish without npm. CI fails if it differs from a fresh
 <code>npm run build:dita</code>.</li>
-<li><strong>Do not change <code>src/types/contracts.ts</code> without a schema bump and a migration plan.</strong> Stored
-records outlive the code that wrote them.</li>
+<li><strong>Do not change <code>src/types/contracts.ts</code> without a version bump and a changelog line</strong> in its
+header. Nothing stored needs migrating yet, because the system is not in use. Once it is, stored
+records will outlive the code that wrote them, and a change will need a migration plan.</li>
 <li><strong>Say &quot;obfuscation&quot;, never &quot;encryption&quot;.</strong> Nothing in this system is encrypted. See the
 <a href="../security/controls.html">security controls</a>.</li>
 <li><strong>Keep it offline.</strong> No network calls, CDNs or dynamic imports. The IIFE must load from

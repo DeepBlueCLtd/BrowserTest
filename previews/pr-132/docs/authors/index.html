@@ -10,10 +10,11 @@
 <header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
 <div class="layout">
 <nav class="site-nav" aria-label="Documentation">
-<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li></ul>
-<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/technical-design.html">Technical design</a></li><li><a href="../maintainers/architecture-flows.html">Architecture flows</a></li><li><a href="../maintainers/contracts.html">Data contracts</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
-<h2>Quiz authors</h2><ul><li><a href="index.html" aria-current="page">Author overview</a></li><li><a href="publishing.html">Publishing from Oxygen</a></li><li><a href="user-guide.html">Student and instructor guide</a></li></ul>
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="index.html" aria-current="page">Author overview</a></li><li><a href="publishing.html">Publishing from Oxygen</a></li></ul>
 <h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/design.html">Architecture and design</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
 </nav>
 <main>
 <p class="section-label">Quiz authors</p>
@@ -34,10 +35,13 @@ releases.</p>
 <ol>
 <li><a href="publishing.html">Publishing from Oxygen</a>: open the project, set the parameters,
 publish, check the result, and the rules for quiz and analysis tables.</li>
-<li><a href="user-guide.html">Student and instructor guide</a>: what your students and instructors will see,
+<li><a href="../classroom/guide.html">Student and instructor guide</a>: what your students and instructors will see,
 so you can check a publication and answer their questions.</li>
+<li><a href="../classroom/test-day.html">Running a test: checklist</a>: give this to instructors with the course.</li>
 </ol>
-<h2 id="four-things-that-go-wrong">Four things that go wrong</h2>
+<p>The zip holds these pages in its <code>docs</code> folder, so you and your instructors can read them with no
+network. Open <code>docs/index.html</code>.</p>
+<h2 id="five-things-that-go-wrong">Five things that go wrong</h2>
 <ul>
 <li><strong>Keeping the public defaults.</strong> The zip ships answer key <code>KXMQBRTLHZWDP</code> and instructor
 password <code>pwd</code>. Both are public. Set a new key and a new password hash for every publication.</li>
@@ -49,13 +53,14 @@ a decimal point. For multiple choice, the answer is the option&#39;s number, not
 must be from 1 to the number of options in the list. The message names the topic and question.</li>
 <li><strong>A table is not interactive.</strong> Check the output class (<code>qd-quiz</code> or <code>qd-analysis</code>), that a
 quiz table has exactly three columns, and that the page has at most one of each kind of table.</li>
+<li><strong>Two pages share answers.</strong> The quiz knows a page by its file name alone. Give every quiz and
+analysis page in a course its own file name, even in different folders.</li>
 </ul>
 <h2 id="what-students-data-means-for-you">What students&#39; data means for you</h2>
 <p>Everything students type stays in the browser on the classroom machine. Nothing is sent
 anywhere. If the browser profile is cleared, the work is gone unless the instructor has saved a backup
 file. If you
-change a publication&#39;s title, the quiz treats it as a new release, and students start again. The
-<a href="../security/index.html">reviewer summary</a> explains what is stored and how well it is protected.</p>
+change a publication&#39;s title, the quiz treats it as a new release, and students start again.</p>
 
 <footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/system/authors/index.md"><code>docs/system/authors/index.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
 </main>

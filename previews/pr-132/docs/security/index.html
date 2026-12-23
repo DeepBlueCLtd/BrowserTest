@@ -10,17 +10,18 @@
 <header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
 <div class="layout">
 <nav class="site-nav" aria-label="Documentation">
-<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li></ul>
-<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/technical-design.html">Technical design</a></li><li><a href="../maintainers/architecture-flows.html">Architecture flows</a></li><li><a href="../maintainers/contracts.html">Data contracts</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
-<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li><li><a href="../authors/user-guide.html">Student and instructor guide</a></li></ul>
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
 <h2>Security reviewers</h2><ul><li><a href="index.html" aria-current="page">Reviewer summary</a></li><li><a href="data-inventory.html">Data inventory</a></li><li><a href="controls.html">Security controls in detail</a></li><li><a href="assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/design.html">Architecture and design</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
 </nav>
 <main>
 <p class="section-label">Security reviewers</p>
 <h1 id="reviewer-summary">Reviewer summary</h1>
 <p>For security and accreditation reviewers. This page states what BrowserTest claims, what it
 does not claim, and where the evidence is. The detail is in the three pages after it.</p>
-<p>Checked against the code on <code>main</code> on 18 December 2026. The system is not yet in use on the
+<p>Checked against the code on <code>main</code> on 23 December 2026. The system is not yet in use on the
 target network.</p>
 <h2 id="the-system-in-brief">The system in brief</h2>
 <ul>
@@ -143,7 +144,7 @@ use the full 64-hex SHA-256 hash instead. Even then, a weak password can be gues
 <li>Whoever first logs in with a service ID owns it, including after a PIN reset.</li>
 <li>The CSV export and the backup file are plain files in the instructor&#39;s downloads folder. The
 backup also holds every PIN verifier, which can be brute-forced offline. Both hold names, service
-IDs and answers, and is outside the system&#39;s control once written.</li>
+IDs and answers, and are outside the system&#39;s control once written.</li>
 <li>There is no integrity protection. A student can edit their own stored results.</li>
 <li>The template ships with a public default answer key and password. A publication that keeps
 them has no answer protection at all. This depends on the author, not the code.</li>
