@@ -91,6 +91,21 @@ that a later maintainer could otherwise undo by accident.</p>
 <td>As above</td>
 </tr>
 <tr>
+<td>Logging in clears the last student&#39;s place on each page and their &quot;Show the whole page&quot; choice; a student starts at their first unanswered question.</td>
+<td>Computers are shared: the next student opened a page at the question the last one had reached. Found by the tests added on 23 December 2026.</td>
+<td><code>course-map/layout.js</code>, <code>tests/e2e/course-layout.spec.ts</code></td>
+</tr>
+<tr>
+<td>Chrome and Edge only. In Firefox, a course opened from a folder shows a message and takes no login.</td>
+<td>Firefox treats each <code>file://</code> page as its own site: a login or answer on one page does not exist on the next. Measured on Firefox 162; Mozilla says it is <a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1730419">deliberate</a>. Earlier documents listed Firefox 102 as supported, but it had never been tried.</td>
+<td>Project owner, 23 Dec 2026. <code>src/utils/browser-support.ts</code></td>
+</tr>
+<tr>
+<td>No screenshot tests, and no test with a large course.</td>
+<td>Courses are expected to stay at about six pages.</td>
+<td>Project owner, 23 Dec 2026</td>
+</tr>
+<tr>
 <td>Trial looks were shown to stakeholders as switchable copies of the demo (December 2026, ended). An invented class of 12 stays, at <code>main/sample-class/</code>.</td>
 <td>A real publish has no students in it, so the instructor&#39;s views would be empty.</td>
 <td>PR #120, <code>scripts/build-sample-class.mjs</code></td>

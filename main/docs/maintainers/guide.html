@@ -195,6 +195,8 @@ level. When you add tests, raise them in the same PR so the improvement is locke
 <p><strong>E2E locally.</strong> The specs open <code>dita-demo/</code> over <code>file://</code>; there is no web server to start.
 Run <code>npm run build:dita</code> first. If the installed Chromium is not the build Playwright expects
 (as in a Claude Code cloud container), point it at one with <code>PW_CHROMIUM_PATH=&lt;binary&gt;</code>.
+The course does not run in Firefox; CI checks there that it says so. Locally, run <code>npx playwright install firefox</code> once, then
+<code>npm run test:e2e:firefox</code>.
 In CI a test that passes only on a retry fails the run (<code>failOnFlakyTests</code>).
 <code>npm run build:dita</code> builds the one bundle that releases, the Oxygen template and the E2E suite
 all use. The template&#39;s copy is committed; CI (<code>npm run check:template-script</code>) fails when it
