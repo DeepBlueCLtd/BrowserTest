@@ -550,7 +550,13 @@
         }
         if (sheet.lxText !== css) {
           sheet.lxText = css;
-          sheet.replaceSync(css);
+          // Land on the new colours at once: the components' own fade would start from theirs
+          sheet.replaceSync(css + '*{transition:none!important}');
+          window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+              sheet.replaceSync(css);
+            });
+          });
         }
       }
       $$('qd-instructor-login,qd-instructor-export,qd-instructor-backup,qd-instructor-manage', el.shadowRoot).forEach(visit);
