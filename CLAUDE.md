@@ -96,6 +96,7 @@ npm run test:coverage:all # Both, with the coverage ratchet in vitest*.config.ts
 npm run build             # dist/sonar-quiz.iife.js
 npm run build:dita        # build + copy into dita/template and dita-demo
 npm run test:e2e          # Playwright against dita-demo/ over file:// (run build:dita first)
+npm run test:e2e:firefox  # The same in Firefox (CI runs both)
 npm run size-check
 npm run check:template-script                 # committed template script = fresh build (CI)
 npm run check:answer-leak -- dita-demo        # CI

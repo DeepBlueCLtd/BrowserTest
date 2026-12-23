@@ -48,5 +48,11 @@ export default defineConfig({
           : {}),
       },
     },
+    // Firefox is a supported browser (102 or later). CI runs this; locally it needs
+    // `npx playwright install firefox`, then `npm run test:e2e:firefox`.
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+    },
   ],
 });

@@ -6,7 +6,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { chooseOption, openQuestion, submitStudentLogin } from './helpers';
+import { chooseOption, submitStudentLogin } from './helpers';
 
 const demo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../dita-demo');
 
@@ -22,6 +22,24 @@ async function loginStudent(page: Page, name = 'Ann Lee', id = 'LAY01'): Promise
   await form.locator('input[name="pin"]').fill('1234');
   await submitStudentLogin(form);
   await expect(page.locator('qd-status')).toBeVisible();
+}
+
+async function logout(page: Page): Promise<void> {
+  await page.locator('qd-status .logout-button').click();
+  await expect(page.locator('qd-login')).toBeVisible();
+}
+
+/** The right option for each question on Pages/quiz-mcq.html (dita/dita/Pages/quiz-mcq.dita). */
+const MCQ_RIGHT = [1, 3, 1, 1, 2];
+
+/** Answer one multiple-choice question, wait for its mark, and check it is the one expected. */
+async function answer(page: Page, question: number, right: boolean): Promise<void> {
+  const key = MCQ_RIGHT[question - 1] ?? 0;
+  await chooseOption(page.locator('.qd-quiz-input').nth(question - 1), right ? key : (key % 4) + 1);
+  await expect(page.locator(`#question-${question}`)).toHaveAttribute(
+    'data-state',
+    right ? 'correct' : 'incorrect',
+  );
 }
 
 async function loginInstructor(page: Page): Promise<void> {
@@ -87,26 +105,25 @@ test.describe('Course layout', () => {
   // The same rule as the quiz script's own page state: answered is not enough
   test('calls a page complete only when every answer is right', async ({ page }) => {
     await loginStudent(page);
-    const inputs = page.locator('.qd-quiz-input');
     const here = page.locator('.lx-rail-list [aria-current="page"]');
-    const correct = page.locator('.qd-answer-correct .qd-answer-feedback:visible');
-    for (let q = 0; q < (await inputs.count()); q++) {
+    for (let q = 1; q <= MCQ_RIGHT.length; q++) await answer(page, q, q === 1);
+    await expect(here).toContainText('5/5'); // all answered, one right
+    await expect(here).toContainText('In progress');
+    await expect(here).not.toContainText('Complete');
+
+    for (let q = 2; q <= MCQ_RIGHT.length; q++) {
       await expect(here).not.toContainText('Complete');
-      await openQuestion(inputs.nth(q));
-      for (let option = 1; !(await correct.isVisible()); option++) {
-        await chooseOption(inputs.nth(q), option);
-        await page.waitForTimeout(200); // the mark for this option
-      }
+      await answer(page, q, true);
     }
     await expect(here).toContainText('Complete');
+    await expect(here).not.toContainText('In progress');
   });
 
   test("shows nothing of a student's results after they log out", async ({ page }) => {
     await loginStudent(page);
     await chooseOption(page.locator('.qd-quiz-input').first(), 1);
     await expect(page.locator('#question-1')).toHaveAttribute('data-state', 'correct');
-    await page.locator('qd-status .logout-button').click();
-    await expect(page.locator('qd-login')).toBeVisible();
+    await logout(page);
     await expect(page.locator('#question-1')).toHaveAttribute('data-state', 'empty');
     await expect(page.locator('.lx-rail-list')).not.toContainText(/In progress|1\/5/);
   });
@@ -146,6 +163,138 @@ test.describe('Course layout', () => {
     await loginInstructor(page);
     const line = page.locator('.lx-matrix tbody tr').filter({ hasText: 'Ann Lee' });
     await expect(line).toContainText('50%*');
+  });
+
+  test('counts the class by first tries, not by where they ended up', async ({ page }) => {
+    await loginStudent(page);
+    await answer(page, 1, true);
+    await answer(page, 2, false);
+    await answer(page, 2, true); // right in the end, but not first time
+    await logout(page);
+    await loginStudent(page, 'Bob Ray', 'LAY02');
+    await answer(page, 1, false);
+    await logout(page);
+
+    await loginInstructor(page);
+    // Three questions answered between them, one of them right first time
+    await expect(page.locator('.lx-rail-list [aria-current="page"]')).toContainText('33%');
+    await page.goto(`file://${demo}/page-index.html`);
+    const lines = page.locator('.lx-matrix tbody tr');
+    await expect(lines).toHaveCount(3);
+    await expect(lines.filter({ hasText: 'Ann Lee' })).toContainText('50%*');
+    await expect(lines.filter({ hasText: 'Bob Ray' })).toContainText('0%*');
+    await expect(lines.filter({ hasText: 'Whole class' })).toContainText('33%');
+  });
+
+  test('shows an instructor what the class answered to each question', async ({ page }) => {
+    await loginStudent(page);
+    await answer(page, 1, true);
+    await page.goto(`file://${demo}/Pages/quiz-numeric.html`);
+    const typed = page.locator('input.qd-quiz-input').first();
+    await typed.fill('-120.5');
+    await typed.press('Enter');
+    await expect(page.locator('#question-1')).toHaveAttribute('data-state', 'incorrect');
+    await logout(page);
+    await loginInstructor(page);
+    await page.locator('qd-instructor').getByText('Show current answers').click();
+    await expect(page.locator('#question-1 .lx-key-others')).toContainText('-120.5 × 1');
+
+    await page.goto(`file://${demo}/Pages/quiz-mcq.html`);
+    const options = page.locator('#question-1 .lx-key-item');
+    await expect(options).toHaveCount(4);
+    await expect(options.nth(0)).toContainText('Right answer');
+    await expect(options.nth(0).locator('.lx-key-count')).toHaveText('1 student');
+    await expect(options.nth(1).locator('.lx-key-count')).toHaveText('0 students');
+    await expect(page.locator('#question-1 .lx-key-sum')).toHaveText('1 of 1 right first time');
+  });
+
+  test('leaves students of another release out of the class', async ({ page }) => {
+    await loginStudent(page);
+    await answer(page, 1, true);
+    // The same student's record, as another course on this computer would have stored it
+    await page.evaluate(async () => {
+      const done = <T>(req: IDBRequest<T>): Promise<T> =>
+        new Promise((resolve, reject) => {
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(new Error('IndexedDB request failed'));
+        });
+      const name = document.getElementById('qd-db-name')?.textContent?.trim() ?? '';
+      const db = await done(indexedDB.open(name));
+      const store = db.transaction('students', 'readwrite').objectStore('students');
+      const [record] = (await done(store.getAll())) as Record<string, unknown>[];
+      const other = { ...record, release: 'Another course', name: 'Zed Other', serviceId: 'LAY09' };
+      await done(store.put(other, 'qd/Another course/uLAY09'));
+      db.close();
+    });
+    await logout(page);
+    await page.goto(`file://${demo}/page-index.html`);
+    await loginInstructor(page);
+    const lines = page.locator('.lx-matrix tbody tr');
+    await expect(lines.filter({ hasText: 'Ann Lee' })).toHaveCount(1);
+    await expect(lines).toHaveCount(2); // Ann Lee and the whole class
+  });
+
+  test('brings a student back to the question they left', async ({ page }) => {
+    await loginStudent(page);
+    await page.locator('.lx-next-step').click();
+    await page.locator('.lx-next-step').click();
+    await expect(page.locator('.lx-where')).toHaveText('Question 3 of 5');
+    await page.goto(`file://${demo}/Pages/quiz-numeric.html`);
+    await expect(page.locator('.lx-where')).toContainText('Question 1 ');
+    await page.goto(`file://${demo}/Pages/quiz-mcq.html`);
+    await expect(page.locator('.lx-where')).toHaveText('Question 3 of 5');
+  });
+
+  test('starts the next student at their own first question, not where the last one was', async ({
+    page,
+  }) => {
+    await loginStudent(page);
+    await page.locator('.lx-next-step').click();
+    await page.locator('.lx-next-step').click();
+    await expect(page.locator('.lx-where')).toHaveText('Question 3 of 5');
+    await logout(page);
+    await loginStudent(page, 'Bob Ray', 'LAY02');
+    await expect(page.locator('.lx-where')).toHaveText('Question 1 of 5');
+  });
+
+  test('starts a returning student at the first question they have not answered', async ({
+    page,
+  }) => {
+    await loginStudent(page);
+    await answer(page, 1, true);
+    await answer(page, 2, true);
+    await logout(page);
+    await loginStudent(page);
+    await expect(page.locator('.lx-where')).toHaveText('Question 3 of 5');
+  });
+
+  test('links the pages in the order of the course list, both ways', async ({ page }) => {
+    const names = await page
+      .locator('.lx-rail-list > li > a')
+      .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).title));
+    const hrefs = await page
+      .locator('.lx-rail-list > li > a')
+      .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
+    for (const [i, href] of hrefs.entries()) {
+      await page.goto(href);
+      const next = page.locator('.lx-pager .lx-next span');
+      const prev = page.locator('.lx-pager .lx-prev span');
+      if (i < names.length - 1) await expect(next).toHaveText(names[i + 1] ?? '');
+      else await expect(next).toHaveCount(0);
+      if (i > 0) await expect(prev).toHaveText(names[i - 1] ?? '');
+      else await expect(prev).toHaveCount(0);
+    }
+  });
+
+  test('keeps the gram clear of the page heading', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await open(page, 'Pages/gram-1.html');
+    await loginStudent(page);
+    const heading = await page.locator('h1').boundingBox();
+    const gram = await page.locator('.gram-frame-container').first().boundingBox();
+    if (!heading || !gram) throw new Error('heading or gram not on screen');
+    expect(gram.y).toBeGreaterThanOrEqual(heading.y + heading.height);
+    await expect(page.locator('.lx-rail-mark').last()).toBeVisible();
   });
 
   test('puts the answer sheet to the right of the gram for an instructor', async ({ page }) => {

@@ -1003,8 +1003,16 @@
       arrange();
     });
     window.addEventListener('resize', arrange);
+    // The quiz script fetches a student's stored answers just after the login, so work the
+    // step out again once they arrive, unless the student has already moved
+    var arriving = false;
     document.addEventListener('qd:login', function () {
+      arriving = true;
       at = firstStep();
+    });
+    document.addEventListener('qd:cache-rebuild', function () {
+      if (arriving && kept(STEP) === null) at = firstStep();
+      arriving = false;
     });
     document.addEventListener('DOMContentLoaded', function () {
       if (railItem) railItem.scrollIntoView({ block: 'nearest' });
@@ -1033,6 +1041,18 @@
 
   document.body.classList.add('lx', 'on-' + kind);
   prepareTables();
+  // Someone has logged in, maybe the next student on this computer: forget the last one's
+  // place on each page and their "whole page" choice. Before courseMap(), whose own
+  // listener then works out this student's first step.
+  document.addEventListener('qd:login', function () {
+    try {
+      Object.keys(window.sessionStorage).forEach(function (key) {
+        if (/^bt-step/.test(key)) window.sessionStorage.removeItem(key);
+      });
+    } catch {
+      /* ignore */
+    }
+  });
   courseMap();
 
   var instructorView = function (on) {
