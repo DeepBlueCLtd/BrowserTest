@@ -218,6 +218,8 @@ the publish uses for the answer key. <code>encodeForStore</code> encodes, and ev
 (<code>decodeStoredValue</code>, <code>getStudentsByRelease</code>) decodes, so the
 instructor views and the CSV export see the answers as given. Values outside the answer
 alphabet (<code>0-9 - + .</code>) cannot be correct answers and are stored as typed.</li>
+<li>The template&#39;s layout script (<code>dita/template/course-map/layout.js</code>) has its own copy of the key, to
+read answers for the instructor&#39;s class table. It only reads.</li>
 <li>The key is fixed in the bundle, not <code>#qd-answer-key</code>: the page key can change on a republish,
 and a substitution decoded with the wrong key yields other digits rather than an error, so
 stored answers would turn silently wrong in the instructor views.</li>

@@ -182,17 +182,17 @@ const SLIDES = [
 
   { section: 'Student', shot: '01-logged-out', title: 'Arriving at a quiz page',
     notes: [
-      ['panel', 'The login panel sits in the page header, added by the script with no change to the DITA content.'],
+      ['course', 'The course is listed on the left of every page, in the order of the contents page.'],
+      ['panel', 'The login panel sits below it, added by the script with no change to the DITA content.'],
       ['help', 'Help explains the login, including the 4-digit PIN.'],
-      ['notice', 'Logged out, the page says how to answer rather than showing a bare list.', 'SRD 013 UX-05'],
-      ['table', 'Answers and options are already removed from the page, before anyone logs in.'],
+      ['notice', 'Logged out, the page says how to answer rather than showing a bare list. Answers and options are already removed from the page.', 'SRD 013 UX-05'],
     ] },
 
   { section: 'Student', shot: '02-validation', title: 'The form explains itself',
     notes: [
-      ['hint', 'Every problem is listed at once, and read out by a screen reader when Login is pressed.', 'UX-10'],
-      ['field', 'Fields the student has touched turn red and are marked invalid for screen readers.'],
-      ['button', 'Login is never disabled. Pressing it with a problem left moves the cursor to the first field to fix.'],
+      ['hint', 'Every problem is listed at once, and read out by a screen reader.', 'UX-10'],
+      ['field', 'The cursor goes to the first field to fix, which is marked invalid for screen readers.'],
+      ['button', 'Login can always be pressed, so it can always say what is wrong.'],
     ] },
 
   { section: 'Student', shot: '03-create', title: 'A new service ID creates an account',
@@ -206,25 +206,26 @@ const SLIDES = [
       ['hint', 'The hint says what is needed. After confirming, the student is straight in, with no extra dialog.', 'UX-02'],
     ] },
 
-  { section: 'Student', shot: '05-mcq', title: 'Answering multiple-choice questions',
+  { section: 'Student', shot: '05-mcq', title: 'One question at a time',
     notes: [
       ['progress', '"Answered" and "correct" come from the stored record, so they do not change with the page. The template counts the questions in the publication, so it reads "2 of 37 answered".', 'SCO-02, SCO-03'],
-      ['header', 'The column is headed "Your answer", whatever the author called it.', 'UX-04'],
+      ['steps', 'The page opens out into its steps, each marked right or wrong. Any step can be chosen, in any order.'],
       ['correct', 'Right and wrong are shown with a mark and words, not colour alone, and announced to screen readers.', 'A11Y-02'],
-      ['incorrect', 'Retries are allowed for learning. The first result and the number of tries are kept for the instructor.', 'SCO-01'],
+      ['next', 'Next moves on, and into the next page after the last question. Retries are allowed: the first result and the number of tries are kept for the instructor.', 'SCO-01'],
     ] },
 
   { section: 'Student', shot: '06-numeric', title: 'Numeric questions',
     notes: [
       ['error', 'Text that is not a number is not saved or counted, and the student is told why.', 'UX-03'],
-      ['correct', 'An answer within the author\'s tolerance is marked correct. A number counts as a try when the field is left, so typing slowly is not several tries.'],
+      ['whole', '"Show the whole page" puts every question on one page, as here. This goes back.'],
+      ['feedback', 'An answer within the author\'s tolerance is marked correct. A number counts as a try when the field is left, so typing slowly is not several tries.'],
     ] },
 
   { section: 'Student', shot: '07-analysis', title: 'Analysis worksheets',
     notes: [
-      ['label', 'Each editable cell is named by its row label for screen readers.', 'A11Y-03'],
-      ['cell', 'Students type directly into the table. Entries save automatically.'],
-      ['quiz', 'A page can mix an analysis table with verification questions.'],
+      ['label', 'Each box is named by its label for screen readers.', 'A11Y-03'],
+      ['cell', 'Students type directly into the box. Entries save automatically.'],
+      ['steps', 'The analysis is one step, and the questions about it follow.'],
     ] },
 
   { section: 'Student', shot: '21-gram', title: 'Measuring a gram',
@@ -232,23 +233,24 @@ const SLIDES = [
       ['modes', 'Gram pages carry the GramFrame viewer (v0.6.0), shipped inside the template so it works offline. Pick a tool: pan, cross cursor, harmonics, sidebands or Doppler.'],
       ['gram', 'Click or drag on the gram to place a feature. Ctrl + wheel zooms about the pointer; Shift + drag zooms to a box.'],
       ['readout', 'The readout gives the frequency and time of the pointer, or of the selected feature.'],
-      ['markers', 'Each feature is listed in its table, where it can be selected, restyled or deleted. Features are saved in the browser.'],
+      ['step', 'The analysis, and then each question, stays beside the gram. On a smaller screen the course list folds away to make room.'],
     ] },
   { section: 'Student', shot: '08-badges', title: 'Progress on the contents page',
     notes: [
-      ['amber', 'Amber: started, with questions unanswered or wrong.'],
-      ['analysis', 'Analysis work counts: this worksheet turned amber once entries were made.', 'ANA-04'],
-      ['red', 'Red: not started. Green means every question right and every analysis cell filled.'],
+      ['course', 'The whole course as one strip: a square for each question, solid when right and struck through when wrong.'],
+      ['carry', 'The next page with something left to do.'],
+      ['started', 'Each page has its own squares and figures. Analysis work counts too.', 'ANA-04'],
+      ['list', 'The circles say the same on every page. Empty: not started. Half: started, with something unanswered, wrong or not filled in. Full: all of it right.'],
     ] },
 
-  { section: 'Student', shot: '09-help', title: 'Help says what the colours mean',
+  { section: 'Student', shot: '09-help', title: 'Help says what the marks mean',
     notes: [
-      ['modal', 'Each colour has one meaning, matching how page state is worked out.', 'UX-09'],
+      ['modal', 'Each circle has one meaning, matching how page state is worked out.', 'UX-09'],
     ] },
 
   { section: 'Student', shot: '10-narrow', title: 'Narrower screens',
     notes: [
-      ['panel', 'Below 1000 px the panel takes its own header row. At 768 px it used to run off screen and hide Logout.', 'UX-06'],
+      ['panel', 'Below 1000 px the course list and the panel move above the page, with Logout always in reach.', 'UX-06'],
     ] },
 
   { section: 'Shared machine', shot: '11-timeout', title: 'Idle sessions end, and say so',
@@ -269,15 +271,26 @@ const SLIDES = [
   { section: 'Instructor', shot: '14-instructor-quiz', title: 'The instructor view of a quiz',
     notes: [
       ['toolbar', 'The instructor toolbar replaces the student panel.'],
-      ['answer', 'The correct answers come back, from memory, not from the page source.'],
-      ['options', 'The options and tolerances come back too.'],
+      ['answer', 'The right answer is marked on every question, from memory, not from the page source.'],
       ['danger', 'Actions that change student data are grouped apart and stay quiet until hovered.', 'UX-08'],
     ] },
 
   { section: 'Instructor', shot: '15-student-answers', title: 'Every student\'s answers on the page',
     notes: [
-      ['toggle', 'Show current answers lists each student under each question.'],
+      ['toggle', 'Show current answers lists each student under each question, on every page until it is turned off.'],
+      ['share', 'A bar and a count on each option show where the class went, with how many were right first time.'],
       ['answers', 'Name with the last four digits of the service ID, the answer, and when. Green is right, red is wrong.'],
+    ] },
+
+  { section: 'Instructor', shot: '22-class', title: 'Where the class is getting stuck',
+    notes: [
+      ['table', 'The contents page opens with every student against every page: the share of questions right first time. Bright cells need help.'],
+      ['rail', 'The whole class\'s figure for each page stays on the left as the instructor moves through the course.'],
+    ] },
+
+  { section: 'Instructor', shot: '23-gram-instructor', title: 'Marking against the gram',
+    notes: [
+      ['sheet', 'The class\'s analysis and answers sit to the right of the gram, so the two can be compared.'],
     ] },
 
   { section: 'Instructor', shot: '16-analysis-instructor', title: 'Analysis entries side by side',

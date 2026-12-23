@@ -2,339 +2,373 @@
 window.WALKTHROUGH_SHOTS = {
   "01-logged-out": {
     "panel": {
-      "x": 55.52,
-      "y": 10.13,
-      "w": 43.03,
-      "h": 12.56
+      "x": 1.17,
+      "y": 49.75,
+      "w": 22.27,
+      "h": 45.69
     },
     "help": {
-      "x": 95.2,
-      "y": 11.25,
+      "x": 14.47,
+      "y": 49.75,
       "w": 2.34,
-      "h": 3.75
+      "h": 3.88
     },
     "notice": {
-      "x": 1.41,
-      "y": 34.02,
-      "w": 85.23,
-      "h": 5.22
+      "x": 27.27,
+      "y": 16.86,
+      "w": 70.16,
+      "h": 4.15
     },
-    "table": {
-      "x": 1.41,
-      "y": 41.24,
-      "w": 31.13,
-      "h": 29.97
+    "course": {
+      "x": 0,
+      "y": 17.71,
+      "w": 24.84,
+      "h": 30.91
     }
   },
   "02-validation": {
     "hint": {
-      "x": 53.32,
-      "y": 11.25,
-      "w": 44.22,
-      "h": 3.81
+      "x": 1.17,
+      "y": 42.88,
+      "w": 22.27,
+      "h": 6.63
     },
     "field": {
-      "x": 64.1,
-      "y": 21.63,
-      "w": 10.78,
-      "h": 4
+      "x": 1.17,
+      "y": 67.25,
+      "w": 22.27,
+      "h": 5.75
     },
     "button": {
-      "x": 83.95,
-      "y": 21.88,
-      "w": 4.45,
-      "h": 3.75
+      "x": 1.17,
+      "y": 83.31,
+      "w": 22.27,
+      "h": 5.88
     }
   },
   "03-create": {
     "button": {
-      "x": 86.69,
-      "y": 17.82,
-      "w": 4.92,
-      "h": 3.75
+      "x": 1.17,
+      "y": 83.31,
+      "w": 22.27,
+      "h": 5.88
     }
   },
   "04-confirm": {
     "pin": {
-      "x": 77.2,
-      "y": 17.63,
-      "w": 9.06,
-      "h": 4
+      "x": 1.17,
+      "y": 76.81,
+      "w": 22.27,
+      "h": 5.75
     },
     "hint": {
-      "x": 55.63,
-      "y": 11.25,
-      "w": 26.14,
-      "h": 3.81
+      "x": 1.17,
+      "y": 45.31,
+      "w": 22.27,
+      "h": 4.19
     }
   },
   "05-mcq": {
     "progress": {
-      "x": 72.73,
-      "y": 14.5,
-      "w": 13.84,
-      "h": 3.19
+      "x": 2.73,
+      "y": 92.06,
+      "w": 13.95,
+      "h": 3.38
     },
-    "header": {
-      "x": 32.02,
-      "y": 31.7,
-      "w": 29.48,
-      "h": 5.6
+    "steps": {
+      "x": 1.72,
+      "y": 56.96,
+      "w": 22.34,
+      "h": 20.75
     },
     "correct": {
-      "x": 32.61,
-      "y": 41.74,
-      "w": 4.87,
-      "h": 3.72
+      "x": 27.27,
+      "y": 55.51,
+      "w": 67.66,
+      "h": 4.15
     },
-    "incorrect": {
-      "x": 32.61,
-      "y": 50.84,
-      "w": 5.58,
-      "h": 3.72
+    "next": {
+      "x": 24.45,
+      "y": 88.06,
+      "w": 75.55,
+      "h": 9.38
     }
   },
   "06-numeric": {
     "error": {
-      "x": 44.48,
-      "y": 44.21,
-      "w": 19.71,
-      "h": 3.72
+      "x": 28.75,
+      "y": 31.39,
+      "w": 31.8,
+      "h": 4.15
     },
-    "correct": {
-      "x": 44.48,
-      "y": 80.09,
-      "w": 4.87,
-      "h": 3.72
+    "feedback": {
+      "x": 28.75,
+      "y": 69.38,
+      "w": 31.8,
+      "h": 4.15
+    },
+    "whole": {
+      "x": 27.27,
+      "y": 91.09,
+      "w": 11.75,
+      "h": 5
     }
   },
   "07-analysis": {
     "label": {
-      "x": 1.45,
-      "y": 42.28,
-      "w": 12.99,
-      "h": 5.6
+      "x": 27.27,
+      "y": 29.41,
+      "w": 70.16,
+      "h": 4.15
     },
     "cell": {
-      "x": 13.97,
-      "y": 42.28,
-      "w": 25.52,
-      "h": 5.6
+      "x": 27.27,
+      "y": 33.19,
+      "w": 70.16,
+      "h": 6.65
     },
-    "quiz": {
-      "x": 1.41,
-      "y": 89.18,
-      "w": 44.3,
-      "h": 10.82
+    "steps": {
+      "x": 1.72,
+      "y": 71.84,
+      "w": 22.34,
+      "h": 12.75
     }
   },
   "21-gram": {
     "modes": {
-      "x": 2.27,
-      "y": 3.04,
+      "x": 8.13,
+      "y": 15.89,
       "w": 10.86,
       "h": 20.13
     },
     "readout": {
-      "x": 17.73,
-      "y": 3.29,
+      "x": 23.59,
+      "y": 16.14,
       "w": 10.46,
       "h": 5.25
     },
     "gram": {
-      "x": 2.42,
-      "y": 32.66,
-      "w": 76.64,
-      "h": 36.5
+      "x": 8.28,
+      "y": 45.51,
+      "w": 61.25,
+      "h": 30
     },
-    "markers": {
-      "x": 50.39,
-      "y": 3.29,
-      "w": 12.32,
-      "h": 28.5
+    "step": {
+      "x": 71.64,
+      "y": 2.56,
+      "w": 28.36,
+      "h": 86.25
     }
   },
   "08-badges": {
-    "amber": {
-      "x": 32.21,
-      "y": 52.04,
-      "w": 35.74,
-      "h": 8.5
+    "course": {
+      "x": 27.27,
+      "y": 11.71,
+      "w": 70.16,
+      "h": 9.28
     },
-    "analysis": {
-      "x": 47.64,
-      "y": 69.29,
-      "w": 38.62,
-      "h": 8.5
+    "carry": {
+      "x": 27.27,
+      "y": 22.74,
+      "w": 18.16,
+      "h": 6.9
     },
-    "red": {
-      "x": 36.47,
-      "y": 34.79,
-      "w": 30.73,
-      "h": 8.5
+    "started": {
+      "x": 27.27,
+      "y": 71.04,
+      "w": 70.16,
+      "h": 7.28
+    },
+    "list": {
+      "x": 0.55,
+      "y": 22.96,
+      "w": 23.52,
+      "h": 52
     }
   },
   "09-help": {
     "modal": {
-      "x": 33.75,
-      "y": 38.34,
-      "w": 32.5,
-      "h": 30.94
+      "x": 32.19,
+      "y": 26.82,
+      "w": 35.63,
+      "h": 46.36
     }
   },
   "10-narrow": {
     "panel": {
-      "x": 2.41,
-      "y": 15.89,
-      "w": 95.18,
-      "h": 7.5
+      "x": 1.95,
+      "y": 17.41,
+      "w": 96.09,
+      "h": 7.11
     }
   },
   "11-timeout": {
     "notice": {
-      "x": 56.54,
-      "y": 15.25,
-      "w": 41,
-      "h": 3.81
+      "x": 1.17,
+      "y": 47.75,
+      "w": 22.27,
+      "h": 6.63
     }
   },
   "12-lockout": {
     "banner": {
-      "x": 56.54,
-      "y": 11.25,
-      "w": 25.24,
+      "x": 1.17,
+      "y": 46.69,
+      "w": 22.27,
       "h": 3.81
     }
   },
   "13-instructor-login": {
     "password": {
       "x": 41.68,
-      "y": 49.13,
+      "y": 49.06,
       "w": 16.64,
       "h": 5
     }
   },
   "14-instructor-quiz": {
     "toolbar": {
-      "x": 28.74,
-      "y": 10.41,
-      "w": 13.23,
-      "h": 3.81
-    },
-    "danger": {
-      "x": 29.05,
-      "y": 15.07,
-      "w": 17.74,
-      "h": 4.38
+      "x": 1.17,
+      "y": 62.75,
+      "w": 22.27,
+      "h": 3.88
     },
     "answer": {
-      "x": 32.02,
-      "y": 37.74,
-      "w": 5.32,
-      "h": 15.77
+      "x": 28.75,
+      "y": 22.94,
+      "w": 31.8,
+      "h": 5.65
     },
-    "options": {
-      "x": 36.88,
-      "y": 37.74,
-      "w": 24.65,
-      "h": 15.77
+    "danger": {
+      "x": 1.17,
+      "y": 83.19,
+      "w": 22.27,
+      "h": 6
     }
   },
   "15-student-answers": {
     "toggle": {
-      "x": 42.74,
-      "y": 10.57,
-      "w": 13.48,
-      "h": 3.5
+      "x": 1.17,
+      "y": 66.88,
+      "w": 22.27,
+      "h": 6.31
+    },
+    "share": {
+      "x": 28.75,
+      "y": 22.94,
+      "w": 31.8,
+      "h": 26.25
     },
     "answers": {
-      "x": 32.61,
-      "y": 43.15,
-      "w": 18.35,
-      "h": 9.2
+      "x": 28.75,
+      "y": 49.69,
+      "w": 31.8,
+      "h": 9.55
+    }
+  },
+  "22-class": {
+    "table": {
+      "x": 27.27,
+      "y": 23.34,
+      "w": 72.73,
+      "h": 27.09
+    },
+    "rail": {
+      "x": 0.55,
+      "y": 22.96,
+      "w": 23.52,
+      "h": 52
+    }
+  },
+  "23-gram-instructor": {
+    "sheet": {
+      "x": 71.64,
+      "y": 2.56,
+      "w": 28.36,
+      "h": 94.88
     }
   },
   "16-analysis-instructor": {
     "entries": {
-      "x": 18.59,
-      "y": 45.9,
-      "w": 32.42,
-      "h": 7.1
+      "x": 29.69,
+      "y": 37.19,
+      "w": 29.38,
+      "h": 7.92
     }
   },
   "17-scores": {
     "answered": {
-      "x": 32.13,
-      "y": 49.63,
-      "w": 6.31,
-      "h": 8.63
+      "x": 32.75,
+      "y": 49.44,
+      "w": 6.02,
+      "h": 8.75
     },
     "correct": {
-      "x": 37.97,
-      "y": 49.63,
-      "w": 11.59,
-      "h": 8.63
+      "x": 38.3,
+      "y": 49.44,
+      "w": 10.94,
+      "h": 8.75
     },
     "first": {
-      "x": 49.08,
-      "y": 49.63,
-      "w": 8.35,
-      "h": 8.63
+      "x": 48.78,
+      "y": 49.44,
+      "w": 8.13,
+      "h": 8.75
     },
     "tries": {
-      "x": 64.31,
-      "y": 50.19,
-      "w": 6.07,
-      "h": 2.75
+      "x": 63.78,
+      "y": 50,
+      "w": 5.85,
+      "h": 2.88
     },
     "analysis": {
-      "x": 64.31,
-      "y": 54.69,
-      "w": 9.77,
-      "h": 3
+      "x": 63.78,
+      "y": 54.75,
+      "w": 9.11,
+      "h": 2.88
     }
   },
   "18-reset-pin": {
     "password": {
-      "x": 39.88,
-      "y": 53.25,
-      "w": 20.23,
+      "x": 40.47,
+      "y": 53.19,
+      "w": 19.05,
       "h": 5
     },
     "confirm": {
-      "x": 52.52,
-      "y": 59.5,
+      "x": 51.93,
+      "y": 59.44,
       "w": 7.6,
       "h": 4.63
     }
   },
   "19-erase": {
     "phrase": {
-      "x": 30.23,
-      "y": 49.38,
-      "w": 39.53,
+      "x": 30.92,
+      "y": 48.31,
+      "w": 38.16,
       "h": 5.13
     },
     "password": {
-      "x": 30.23,
-      "y": 58.88,
-      "w": 39.53,
+      "x": 30.92,
+      "y": 57.81,
+      "w": 38.16,
       "h": 5.13
     }
   },
   "20-forged-flag": {
     "panel": {
-      "x": 55.52,
-      "y": 10.13,
-      "w": 43.03,
-      "h": 12.56
+      "x": 1.17,
+      "y": 49.75,
+      "w": 22.27,
+      "h": 45.69
     },
     "table": {
-      "x": 1.41,
-      "y": 41.24,
-      "w": 31.13,
-      "h": 29.97
+      "x": 27.27,
+      "y": 22.01,
+      "w": 70.16,
+      "h": 35
     }
   }
 };
-window.WALKTHROUGH_CSV = "Service ID,Name,Release,Page ID,Question Index,Answer,Success,Timestamp,Kind,Attempts,First Attempt Correct\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-mcq,0,1,true,2026-12-23T09:08:39.996Z,quiz,2,false\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-mcq,1,2,false,2026-12-23T09:08:40.405Z,quiz,1,false\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-numeric,4,1500,true,2026-12-23T09:08:41.826Z,quiz,1,true\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,analysis-tactical,Threat Assessment,High: submarine contact bearing 045,,2026-12-23T09:08:43.629Z,analysis,,\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,analysis-tactical,Recommended Action,Turn away and increase speed,,2026-12-23T09:08:43.629Z,analysis,,\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,0,1,true,2026-12-23T09:08:50.020Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,1,3,true,2026-12-23T09:08:50.279Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,2,1,true,2026-12-23T09:08:50.538Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,3,1,true,2026-12-23T09:08:50.795Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,4,2,true,2026-12-23T09:08:51.053Z,quiz,1,true";
+window.WALKTHROUGH_CSV = "Service ID,Name,Release,Page ID,Question Index,Answer,Success,Timestamp,Kind,Attempts,First Attempt Correct\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-mcq,0,1,true,2026-12-23T09:53:37.557Z,quiz,2,false\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-mcq,1,2,false,2026-12-23T09:53:36.590Z,quiz,1,false\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-numeric,4,1500,true,2026-12-23T09:53:38.926Z,quiz,1,true\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,analysis-tactical,Threat Assessment,High: submarine contact bearing 045,,2026-12-23T09:53:41.012Z,analysis,,\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,analysis-tactical,Recommended Action,Turn away and increase speed,,2026-12-23T09:53:41.012Z,analysis,,\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,0,1,true,2026-12-23T09:53:47.553Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,1,3,true,2026-12-23T09:53:48.055Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,2,1,true,2026-12-23T09:53:48.558Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,3,1,true,2026-12-23T09:53:49.056Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,4,2,true,2026-12-23T09:53:49.573Z,quiz,1,true";
