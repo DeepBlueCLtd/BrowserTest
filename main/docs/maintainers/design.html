@@ -14,7 +14,7 @@
 <h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
 <h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
 <h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
-<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="design.html" aria-current="page">Architecture and design</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="design.html" aria-current="page">Architecture and design</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="keeping-current.html">Keeping the docs current</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
 </nav>
 <main>
 <p class="section-label">Maintainers and developers</p>
@@ -264,12 +264,12 @@ themselves and the event bubbles up; services and enhancers dispatch on <code>do
 <td>Nothing yet</td>
 </tr>
 <tr>
-<td><code>qd:instructor-show-answers</code>, <code>-hide-answers</code></td>
+<td><code>qd:instructor-show-answers</code>, <code>qd:instructor-hide-answers</code></td>
 <td>The instructor uses the tick box</td>
 <td>Quiz and analysis tables</td>
 </tr>
 <tr>
-<td><code>qd:instructor-unlock</code>, <code>-lock</code></td>
+<td><code>qd:instructor-unlock</code>, <code>qd:instructor-lock</code></td>
 <td>Instructor mode starts or ends from the toolbar</td>
 <td>Logging only</td>
 </tr>
@@ -299,9 +299,10 @@ themselves and the event bubbles up; services and enhancers dispatch on <code>do
 <code>qd:confirm</code>, <code>qd:cancel</code> and <code>qd:password-submit</code>. <code>qd:storage-error</code> is declared in the contracts
 but never sent: a failed save is only logged.</p>
 <h2 id="look">Look</h2>
-<p>Pages are always dark, to match GramFrame. Panels draw in Shadow DOM, so page styles cannot reach them. Every colour and the font come from a
-<code>--qd-*</code> custom property, which can. <code>dita/template/browsertest-theme.css</code> lists them all; a unit
-test fails on a colour written directly in <code>src/</code>.</p>
+<p>Pages are always dark, to match GramFrame. Panels draw in Shadow DOM, so page styles cannot reach
+them. Every colour and the font come from a <code>--qd-*</code> custom property, which can.
+<code>dita/template/browsertest-theme.css</code> lists them all; a unit test fails on a colour written directly
+in <code>src/</code>.</p>
 <h2 id="why-it-is-built-this-way">Why it is built this way</h2>
 <table>
 <thead>

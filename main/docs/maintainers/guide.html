@@ -14,7 +14,7 @@
 <h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
 <h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
 <h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
-<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html" aria-current="page">Maintainer guide</a></li><li><a href="design.html">Architecture and design</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html" aria-current="page">Maintainer guide</a></li><li><a href="design.html">Architecture and design</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="keeping-current.html">Keeping the docs current</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
 </nav>
 <main>
 <p class="section-label">Maintainers and developers</p>
@@ -231,7 +231,7 @@ no runtime validation banner for authoring errors; no <code>qd:storage-error</co
 <li>Create <code>specs/0NN-name/</code> with <code>spec.md</code>, <code>plan.md</code>, <code>tasks.md</code> (the Spec Kit skills in <code>.claude/</code> generate these).</li>
 <li>Tests first (TDD: write the test, see it fail, then implement). Put unit tests at <code>tests/unit/&lt;same path as src&gt;/&lt;name&gt;.test.ts</code>.</li>
 <li>Keep the IIFE under budget; run <code>npm run size-check</code> before pushing.</li>
-<li>If you add or rename a <code>qd:*</code> event, update the events table in <code>docs/system/maintainers/design.md</code> and <code>src/types/contracts.ts</code> together.</li>
+<li>Update the docs in the same pull request: <a href="keeping-current.html">Keeping the docs current</a> lists which page goes with which change. A new or renamed <code>qd:*</code> event also goes in <code>src/types/contracts.ts</code>.</li>
 <li>Run the full definition-of-done list in <code>CLAUDE.md</code> before opening a PR.</li>
 </ol>
 

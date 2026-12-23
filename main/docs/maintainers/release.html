@@ -14,7 +14,7 @@
 <h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
 <h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
 <h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
-<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="design.html">Architecture and design</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="release.html" aria-current="page">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="design.html">Architecture and design</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="keeping-current.html">Keeping the docs current</a></li><li><a href="release.html" aria-current="page">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
 </nav>
 <main>
 <p class="section-label">Maintainers and developers</p>
@@ -33,6 +33,9 @@ main product is the author zip. Do not tag without the project owner&#39;s say-s
 <p>The version is built into the quiz script, and the script is committed in the template. So the version
 must change <strong>before</strong> the tag, in a pull request:</p>
 <ol>
+<li><p>Do the <a href="keeping-current.html#release-read-through">documentation read-through</a>. The
+zip carries the guides, so authors keep any mistake until the next release.</p>
+</li>
 <li><p>Set the version, rebuild the committed script, and open a pull request:</p>
 <pre><code class="language-bash">npm version X.Y.Z --no-git-tag-version
 npm run build:dita
@@ -56,7 +59,7 @@ git push origin vX.Y.Z
 </li>
 </ol>
 <blockquote>
-<p><strong>Do not skip step 1.</strong> The workflow does set <code>package.json</code> to the tag&#39;s version if they differ, but
+<p><strong>Do not skip step 2.</strong> The workflow does set <code>package.json</code> to the tag&#39;s version if they differ, but
 only after building. The release would then report the old version in the <strong>i</strong> tooltip, and CI&#39;s
 <code>check:template-script</code> would fail on <code>main</code>.</p>
 </blockquote>

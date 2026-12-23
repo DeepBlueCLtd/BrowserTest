@@ -14,7 +14,7 @@
 <h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
 <h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
 <h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
-<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="design.html">Architecture and design</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html" aria-current="page">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="design.html">Architecture and design</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="keeping-current.html">Keeping the docs current</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html" aria-current="page">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
 </nav>
 <main>
 <p class="section-label">Maintainers and developers</p>
@@ -281,6 +281,11 @@ that a later maintainer could otherwise undo by accident.</p>
 </tr>
 </thead>
 <tbody><tr>
+<td>Docs change in the same pull request as the behaviour they describe, with a read-through before each release. A test compares the facts that can be compared. There is no CI rule that code changes must touch docs.</td>
+<td>Pages drifted before because updating them was nobody&#39;s step. A hard rule would block changes that need no docs, and teach people to work round it.</td>
+<td>Asked for by the project owner, 23 Dec 2026. <a href="keeping-current.html">Keeping the docs current</a></td>
+</tr>
+<tr>
 <td>Offline-first: everything runs from <code>file://</code> with no network.</td>
 <td>The target network is air-gapped.</td>
 <td>Constitution I in <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/.specify/memory/constitution.md"><code>.specify/memory/constitution.md</code></a></td>
