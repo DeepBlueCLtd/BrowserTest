@@ -36,6 +36,9 @@ After a visible change, run `npm run build:dita && npm run walkthrough:capture`,
 pictures, and correct any caption in `docs/walkthrough/index.html` that no longer fits. The guides use
 the same pictures.
 
+Put screenshots in the pull request too, whenever it changes something a person sees or a picture would
+help the reviewer check it. The pull request template has a place for them.
+
 ## What is checked by machine
 
 | Check | Catches |

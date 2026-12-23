@@ -119,6 +119,8 @@ All must pass with zero errors before a commit: `typecheck`, `lint`, `test:unit`
 - Update the docs page that describes any behaviour you change, in the same pull request
   (`docs/system/maintainers/keeping-current.md` maps changes to pages), and add a row to
   `docs/system/maintainers/decisions.md` for a decision.
+- Fill in `.github/pull_request_template.md`. Include screenshots if the change is visible in the GUI,
+  or if a picture would help the reviewer verify it.
 - All event handlers are arrow functions or bound; no `any` without an eslint-disable comment.
 
 ## Demo, publishing and Pages
