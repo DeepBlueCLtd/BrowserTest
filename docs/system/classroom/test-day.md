@@ -7,8 +7,8 @@ For the instructor. It assumes the course is already published and on the classr
 
 - [ ] Open the course on the classroom machine, in the browser the class will use. Results stay in
       that browser, so everyone must use the same one, signed in to the same Windows account.
-- [ ] Log in as instructor. Confirm that the password works and that it is not the sample
-      password `pwd`. If it is, ask the author to publish again with a new password and answer key.
+- [ ] Open **Assessment** and log in as instructor. Confirm that the password works and that it is
+      not the sample password `pwd`. If it is, ask the author to publish again with a new password and answer key.
 - [ ] Open **View All Scores**. If an earlier class is listed, **Save backup** and **Export CSV**,
       then **Erase All Data**. This also clears any other course that shares this one's data store,
       so back those up first.

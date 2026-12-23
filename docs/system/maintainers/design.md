@@ -230,8 +230,8 @@ themselves and the event bubbles up; services and enhancers dispatch on `documen
 | `qd:state-changed` | A page's state may have changed | Status panel, badges |
 | `qd:cache-rebuild` | The cache is ready after a login | Status panel, badges |
 | `qd:analysis-saved` | An analysis cell is stored | Nothing yet |
-| `qd:instructor-show-answers`, `-hide-answers` | The instructor uses the tick box | Quiz and analysis tables |
-| `qd:instructor-unlock`, `-lock` | Instructor mode starts or ends from the toolbar | Logging only |
+| `qd:instructor-show-answers`, `qd:instructor-hide-answers` | The instructor uses the tick box | Quiz and analysis tables |
+| `qd:instructor-unlock`, `qd:instructor-lock` | Instructor mode starts or ends from the toolbar | Logging only |
 | `qd:data-cleared` | Erase All Data has finished | Instructor panel, `EventCoordinator` |
 | `qd:data-restored` | A backup was restored | Instructor panel |
 | `qd:session-expired` | The idle timeout ends a session | Nothing; the login form reads the stored flag |
@@ -244,9 +244,10 @@ but never sent: a failed save is only logged.
 
 ## Look
 
-Pages are always dark, to match GramFrame. Panels draw in Shadow DOM, so page styles cannot reach them. Every colour and the font come from a
-`--qd-*` custom property, which can. `dita/template/browsertest-theme.css` lists them all; a unit
-test fails on a colour written directly in `src/`.
+Pages are always dark, to match GramFrame. Panels draw in Shadow DOM, so page styles cannot reach
+them. Every colour and the font come from a `--qd-*` custom property, which can.
+`dita/template/browsertest-theme.css` lists them all; a unit test fails on a colour written directly
+in `src/`.
 
 ## Why it is built this way
 

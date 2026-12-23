@@ -82,10 +82,12 @@ when wrong, and a button for the next page with something left to do.
 
 ### Logging out, and the time limit
 
-Log out when you finish, so the next person does not use your session. If nobody touches the page
-for 10 minutes, the session ends by itself, and the login form says so. A minute before that, a
-notice asks whether you are still there: press **Stay logged in** to carry on. Your answers are
-kept either way.
+Log out when you finish, so the next person does not use your session. **Logout** is on the
+assessment pages only: from any other page, go back to **Assessment** first.
+
+If nobody touches the page for 10 minutes, the session ends by itself, and the login form says so. A
+minute before that, a notice asks whether you are still there: press **Stay logged in** to carry on.
+Your answers are kept either way.
 
 ## For instructors
 
@@ -139,7 +141,7 @@ These are grouped apart in the toolbar, and each asks for the instructor passwor
   service ID sets the new PIN, so tell the student to log in straight away.
 - **Erase All Data** deletes every student's records in this course's data store on this browser,
   and in any other course published with the same `qd-db-name`. You type
-  `DELETE ALL DATA` and the password. It cannot be undone, and it does not offer an export first,
+  `DELETE ALL DATA` and the password, then press **Delete All Data**. It cannot be undone, and it does not offer an export first,
   so save a backup (and export the CSV if you need one) before you erase.
 
 ## Limits to know
