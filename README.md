@@ -21,7 +21,7 @@ BrowserTest is an interactive quiz and analysis platform designed for offline us
 - **Build:** Vite + TypeScript
 - **Storage:** IndexedDB (primary), sessionStorage (session cache)
 - **Testing:** Vitest (unit + integration), Playwright (E2E, against the published demo)
-- **Target:** Chromium ≥96, Firefox ≥102, offline-capable
+- **Target:** Chrome or Edge ≥96, offline-capable (not Firefox)
 
 ## Prerequisites
 

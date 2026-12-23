@@ -413,8 +413,13 @@ body.lx {
   grid-template:
     'prot' auto
     'bar' auto
+    'note' auto
     'main' minmax(0, 1fr)
     'foot' auto / minmax(0, 1fr);
+}
+/* The quiz script's message to Firefox users, which has no panel to go in here */
+.lx-plain > .qd-browser-notice {
+  grid-area: note;
 }
 .lx-plain header.wh_header {
   border-right: 0;

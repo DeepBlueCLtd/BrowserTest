@@ -263,6 +263,7 @@ The [decision log](decisions.md) has the rest, with who decided and when.
 ## Limits set by the design
 
 - The script must stay under 100 KB compressed (`npm run size-check`).
-- Browsers: Chrome or Edge 96 and later, Firefox 102 and later.
+- Browsers: Chrome or Edge 96 and later. Not Firefox: it gives every `file://` page its own storage, so
+  the script shows a message there and takes no login (`src/utils/browser-support.ts`).
 - Debug logging is off. `SonarQuiz.setDebugMode(true)` in the console turns it on. `window.SonarQuiz`
   has only that, `VERSION` and `BUILD_ID`. It is not an API.

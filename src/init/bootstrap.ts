@@ -6,13 +6,18 @@
 import { info, warn } from '../utils/logger.js';
 import { EventCoordinator } from './event-coordinator.js';
 import { SessionCoordinator } from './session-coordinator.js';
-import { injectComponents, type ComponentInjectorConfig } from './component-injector.js';
+import {
+  injectBrowserNotice,
+  injectComponents,
+  type ComponentInjectorConfig,
+} from './component-injector.js';
 import { enhanceQuizTable, getQuizTableMetadata } from '../enhancers/quiz-table.js';
 import { revealInstructorAnswers } from '../enhancers/instructor-answer-reveal.js';
 import { enhanceAnalysisTable } from '../enhancers/analysis-table.js';
 import { enhanceHomeBadges } from '../enhancers/home-badges.js';
 import { getStorageService } from '../services/storage-service.js';
 import { getJSON, setJSON } from '../utils/storage-helpers.js';
+import { BROWSER_QUIZ_NOTICE_TEXT, isUnsupportedBrowser } from '../utils/browser-support.js';
 import { getPageIdFromUrl } from '../utils/page-id.js';
 import { injectGlobalStyles } from './global-styles.js';
 import { STORAGE_KEYS, type SessionData, type SessionCache } from '../types/contracts.js';
@@ -59,6 +64,11 @@ export async function bootstrap(config: BootstrapConfig = {}): Promise<void> {
 
   // 0. Inject required global styles
   injectGlobalStyles();
+
+  if (isUnsupportedBrowser()) {
+    bootstrapReadOnly(config);
+    return;
+  }
 
   // 1. Initialize storage service (IndexedDB)
   // dbName is REQUIRED - readDOMConfig() throws if missing
@@ -122,6 +132,25 @@ export async function bootstrap(config: BootstrapConfig = {}): Promise<void> {
 
   state.initialized = true;
   info('Bootstrap complete');
+}
+
+/**
+ * In a browser that cannot keep a student's work: say so, take no login, and
+ * still take the answers out of the page.
+ */
+function bootstrapReadOnly(config: BootstrapConfig): void {
+  warn('Unsupported browser: showing a message instead of the login');
+  injectBrowserNotice(config.statusPanelContainer);
+  enhanceAllTables('table.qd-quiz', 'quiz', (table) =>
+    enhanceQuizTable(table, { interactive: false }),
+  );
+  enhanceAllTables('table.qd-analysis', 'analysis', (table) =>
+    enhanceAnalysisTable(table, { interactive: false }),
+  );
+  document.querySelectorAll('.qd-login-notice').forEach((notice) => {
+    notice.textContent = BROWSER_QUIZ_NOTICE_TEXT;
+  });
+  state.initialized = true;
 }
 
 /**

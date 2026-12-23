@@ -105,6 +105,17 @@ const GLOBAL_CSS = `
       font-size: 0.9em;
     }
 
+    /* In place of the login panel, in a browser that cannot run the course */
+    .qd-browser-notice {
+      margin: 0;
+      padding: 10px 12px;
+      border: 2px solid var(--qd-color-danger, #d32f2f);
+      background: var(--qd-color-danger-tint, #ffebee);
+      color: var(--qd-color-text, #333);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
     /*
      * Narrow screens: give the header's panel container its own full-width row
      * so the login and status panels stay on screen (SRD 013 UX-06)

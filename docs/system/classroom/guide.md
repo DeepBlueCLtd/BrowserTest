@@ -4,8 +4,8 @@ What students and instructors see in a published course, and what each control d
 screenshots come from the [demo publication](../../../dita-demo/index.html) and the
 [slide walkthrough](../../walkthrough/index.html), which has a note on every screen.
 
-The course runs in Chrome or Edge (version 96 or later) or Firefox (102 or later), opened from the
-local disk. Nothing is sent over a network. Everyone in the class uses the same machine and the
+The course runs in Chrome or Edge (version 96 or later), opened from the local disk. It does not run
+in Firefox, which keeps each page's logins and answers apart; there, a message asks for Chrome or Edge. Nothing is sent over a network. Everyone in the class uses the same machine and the
 same browser, so everyone's work is in one place.
 
 ## For students
