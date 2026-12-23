@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publishing from Oxygen · BrowserTest system documentation</title>
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
+<div class="layout">
+<nav class="site-nav" aria-label="Documentation">
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/technical-design.html">Technical design</a></li><li><a href="../maintainers/architecture-flows.html">Architecture flows</a></li><li><a href="../maintainers/contracts.html">Data contracts</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="index.html">Author overview</a></li><li><a href="publishing.html" aria-current="page">Publishing from Oxygen</a></li><li><a href="user-guide.html">Student and instructor guide</a></li></ul>
+<h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+</nav>
+<main>
+<p class="section-label">Quiz authors</p>
+<h1 id="browsertest-quiz-template-author-guide">BrowserTest quiz template: author guide</h1>
+<p>Publish quiz-enabled WebHelp from Oxygen XML Author or Editor. You need nothing else: no
+command line, no npm, no network.</p>
+<blockquote>
+<p><strong>Before every real publication, change two public defaults.</strong> The project file ships
+<code>qd-answer-key</code> = <code>KXMQBRTLHZWDP</code> and <code>qd-instructor-hash</code> = the hash of the password <code>pwd</code>.
+Both are published on GitHub, so anyone can decode the answers, or open instructor mode, on a
+publication that keeps them. Set a new key and a new hash for each publication (step 3).</p>
+</blockquote>
+<h2 id="what-is-in-this-folder">What is in this folder</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>dita/browsertest-quiz.xpr</code></td>
+<td>The Oxygen project, with the <strong>BrowserTest Quiz WebHelp Responsive</strong> scenario</td>
+</tr>
+<tr>
+<td><code>dita/index.ditamap</code> and the folders beside it</td>
+<td>A sample publication, set up for that scenario</td>
+</tr>
+<tr>
+<td><code>template/</code></td>
+<td>The publishing template, with the quiz script already inside it</td>
+</tr>
+<tr>
+<td><code>generate-password-hash.html</code></td>
+<td>Makes the instructor password hash</td>
+</tr>
+</tbody></table>
+<p>Keep these together. The project finds the template at <code>../template/</code> and publishes to
+<code>out/oxygen/</code>, both relative to the <code>dita</code> folder. Use a whole new zip for each release; do not
+mix files from different releases.</p>
+<h2 id="1-open-the-project">1. Open the project</h2>
+<ol>
+<li>Unzip to a local or mapped drive.</li>
+<li>In Oxygen: <strong>Project → Open Project…</strong> and choose <code>dita/browsertest-quiz.xpr</code>.</li>
+<li>Open <code>index.ditamap</code> from the Project view.</li>
+</ol>
+<h2 id="2-try-the-sample">2. Try the sample</h2>
+<p>Run the <strong>BrowserTest Quiz WebHelp Responsive</strong> scenario (<strong>Apply Transformation Scenarios</strong>).
+Open <code>out/oxygen/index.html</code> in Chrome or Edge, open a quiz page, log in as a student and answer
+a question. If the quiz works, your setup is good.</p>
+<h2 id="3-set-the-parameters-for-your-publication">3. Set the parameters for your publication</h2>
+<p><strong>Configure Transformation Scenario</strong> → <strong>BrowserTest Quiz WebHelp Responsive</strong> → <strong>Edit</strong> →
+<strong>Parameters</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>What to enter</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>qd-answer-key</code></td>
+<td>13 <strong>different</strong> capital letters, for example <code>RJWTQZBNMEXCA</code>. New for each publication.</td>
+</tr>
+<tr>
+<td><code>qd-instructor-hash</code></td>
+<td>Open <code>generate-password-hash.html</code> in a browser, type the instructor password, copy the result.</td>
+</tr>
+<tr>
+<td><code>qd-db-name</code></td>
+<td>Name for the browser&#39;s data store, for example <code>BrowserTestDB</code>. <strong>Required.</strong></td>
+</tr>
+<tr>
+<td><code>qd-question-total</code></td>
+<td>Leave empty: the template counts the questions. If the published panel shows no &quot;of N&quot; (step 5), set the number of quiz questions here and publish again. Without a total, students never get a green progress dot.</td>
+</tr>
+<tr>
+<td><code>qd-status-container</code>, <code>qd-title-selector</code></td>
+<td>Leave empty.</td>
+</tr>
+</tbody></table>
+<p>Optional banner: <code>webhelp.show.protection</code> (<code>yes</code>), <code>webhelp.protection.text</code> and
+<code>webhelp.protection.background.color</code>.</p>
+<h2 id="4-publish-your-own-content">4. Publish your own content</h2>
+<p>Add your topics to the map (or replace the sample with your own map) and run the same scenario.
+The template hides each quiz answer and numeric tolerance in the published pages, counts the quiz
+questions, and leaves out full-text search (its results used to show answers).</p>
+<p><strong>If the build stops</strong> with a message about a quiz answer, the answer holds something other than
+digits, a minus or plus sign and a decimal point; fix it in the DITA source. A message about an
+<strong>MCQ answer</strong> means the answer is not a whole number from 1 to the number of options in that
+question&#39;s list; the message names the topic and the question. A message about
+<code>qd-answer-key</code> means the key is not 13 different capital letters.</p>
+<h2 id="5-check-the-result">5. Check the result</h2>
+<ol>
+<li>Log in as a student, answer one question right and one wrong: each shows ✓ Correct or ✗
+Incorrect.</li>
+<li>The panel at the bottom left says &quot;… of N answered&quot;, with N your number of quiz questions. If there
+is no &quot;of N&quot;, set <code>qd-question-total</code> and publish again.</li>
+<li>Log out, log in as instructor with your new password, and check the answers appear.</li>
+<li>Hover the <strong>i</strong> next to the panel: it shows the quiz script&#39;s version and build id. Quote
+them when reporting a problem.</li>
+</ol>
+<h2 id="the-course-list">The course list</h2>
+<p>Every page has the course down its left side, with a student&#39;s progress or the class&#39;s results
+beside each page. The template builds the list when you publish: it holds the pages your contents
+page links to with the class <code>quizPageBtn</code> or <code>enterBtn</code>, in the same order. With no such links, it
+holds every page with a quiz, an analysis table or a gram, in map order. If the list is empty, view
+the page source and send us the text of <code>data-qd-source</code>, just after <code>id=&quot;qd-course&quot;</code>.</p>
+<p>Pages are always dark, to match the gram viewer. A student sees one question at a time and can ask
+for the whole page.</p>
+<h2 id="changing-the-look-of-the-quiz-panels">Changing the look of the quiz panels</h2>
+<p>The login form, progress panel, instructor tools and dialogs take their colours and font from
+<code>template/browsertest-theme.css</code>. Every setting in it is commented out, so the panels keep their
+built-in dark look. Uncomment a line, change its value and publish again: no other step is needed.
+Keep text readable against its background (a contrast of at least 4.5:1).</p>
+<h2 id="writing-quiz-and-analysis-tables">Writing quiz and analysis tables</h2>
+<ul>
+<li><strong>Quiz table</strong>: output class <code>qd-quiz</code>, exactly three columns: Question, Answer, Detail.<ul>
+<li><strong>Multiple choice</strong>: options in a numbered list in Detail. The Answer is the option&#39;s
+number (the first is 1).</li>
+<li><strong>Numeric</strong>: the Answer is the number; Detail holds the tolerance.</li>
+</ul>
+</li>
+<li><strong>Analysis table</strong>: output class <code>qd-analysis</code>. Cells with class <code>interactive</code> are the ones
+students type into; put a label in the cell to their left.</li>
+<li>At most one quiz table and one analysis table per page.</li>
+<li>Links on the contents page to pages with questions or analysis need the class <code>quizPageBtn</code>, so
+that their progress shows. Links to pages with nothing to answer can use <code>enterBtn</code>.</li>
+</ul>
+
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/dita/AUTHORS.md"><code>dita/AUTHORS.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+</main>
+</div>
+</body>
+</html>
