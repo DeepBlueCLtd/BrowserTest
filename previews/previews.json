@@ -679,14 +679,14 @@
   },
   "133": {
     "number": 133,
-    "published": "2026-12-23T10:50:50.024Z",
+    "published": "2026-12-23T10:56:15.005Z",
     "title": "Test the Course map layout's behaviour, and support Chrome and Edge only",
     "author": "IanMayo",
     "branch": "claude/project-thread-u1a7a0",
-    "sha": "f0dc1fd94120bfd1abd7f741a93b723eb974dd7d",
+    "sha": "6c722e97dc003b47267ce9020ae39935d3696bf8",
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/133",
     "state": "open",
-    "updated": "2026-12-23T10:50:50.024Z"
+    "updated": "2026-12-23T10:56:15.005Z"
   },
   "134": {
     "number": 134,
