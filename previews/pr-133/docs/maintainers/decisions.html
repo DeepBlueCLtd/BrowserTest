@@ -10,10 +10,11 @@
 <header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
 <div class="layout">
 <nav class="site-nav" aria-label="Documentation">
-<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li></ul>
-<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="technical-design.html">Technical design</a></li><li><a href="architecture-flows.html">Architecture flows</a></li><li><a href="contracts.html">Data contracts</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html" aria-current="page">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
-<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li><li><a href="../authors/user-guide.html">Student and instructor guide</a></li></ul>
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
 <h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="design.html">Architecture and design</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html" aria-current="page">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
 </nav>
 <main>
 <p class="section-label">Maintainers and developers</p>
@@ -35,6 +36,26 @@ that a later maintainer could otherwise undo by accident.</p>
 </tr>
 </thead>
 <tbody><tr>
+<td>The published documentation also serves decision makers (one page) and instructors (their own section).</td>
+<td>Stakeholders are sent to the site to judge the trials, and instructors use the system daily but had their guide filed under authors.</td>
+<td>Project owner, 22 Dec 2026</td>
+</tr>
+<tr>
+<td>The author zip carries the author and classroom guides as web pages. The security and maintainer pages stay out of it.</td>
+<td>The site cannot be reached from the air-gapped network. The security pages explain how far each control goes, so they go to reviewers directly.</td>
+<td>Project owner, 22 Dec 2026</td>
+</tr>
+<tr>
+<td>Diagrams are written as Mermaid in the Markdown and drawn as SVG by the docs build.</td>
+<td>Loading Mermaid in the page would add 2.6 MB to every PR preview, on a site capped at 1 GB, and would need JavaScript.</td>
+<td><code>scripts/build-docs.mjs</code></td>
+</tr>
+<tr>
+<td>Technical design, Architecture flows and Data contracts are replaced by one page.</td>
+<td>They overlapped, and had drifted from the code separately.</td>
+<td><a href="design.html">Architecture and design</a></td>
+</tr>
+<tr>
 <td>A multiple-choice answer is committed when the student leaves the drop-down (Tab, click away) or presses Enter, not on every <code>change</code>. A mouse pick still commits at once.</td>
 <td>In Chrome, arrow keys on a closed <code>&lt;select&gt;</code> fire <code>change</code> at each step, so keyboard and screen-reader users recorded a wrong attempt for every option they passed, and lost &quot;right first time&quot;.</td>
 <td>Project owner chose to fix all audit findings, 20 Dec 2026. <a href="accessibility.html">Accessibility</a></td>
@@ -262,12 +283,12 @@ that a later maintainer could otherwise undo by accident.</p>
 <tr>
 <td>Lit 3 web components in Shadow DOM.</td>
 <td>Small runtime, and no style leaks into or out of the WebHelp page.</td>
-<td><a href="architecture-flows.html#why-shadow-dom-for-components">Architecture flows</a></td>
+<td><a href="design.html#why-it-is-built-this-way">Architecture and design</a></td>
 </tr>
 <tr>
 <td>IndexedDB for records, sessionStorage for the session and cache.</td>
 <td>Both work from <code>file://</code> with no setup. sessionStorage ends with the tab.</td>
-<td><a href="technical-design.html#7-data-and-session-model">Technical design §7</a></td>
+<td><a href="design.html#stored-data">Architecture and design</a></td>
 </tr>
 <tr>
 <td>Configuration through hidden <code>&lt;span&gt;</code> elements written by the template.</td>

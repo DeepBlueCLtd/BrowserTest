@@ -10,16 +10,17 @@
 <header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
 <div class="layout">
 <nav class="site-nav" aria-label="Documentation">
-<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li></ul>
-<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/technical-design.html">Technical design</a></li><li><a href="../maintainers/architecture-flows.html">Architecture flows</a></li><li><a href="../maintainers/contracts.html">Data contracts</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
-<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li><li><a href="../authors/user-guide.html">Student and instructor guide</a></li></ul>
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
 <h2>Security reviewers</h2><ul><li><a href="index.html">Reviewer summary</a></li><li><a href="data-inventory.html">Data inventory</a></li><li><a href="controls.html">Security controls in detail</a></li><li><a href="assurance.html" aria-current="page">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/design.html">Architecture and design</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
 </nav>
 <main>
 <p class="section-label">Security reviewers</p>
 <h1 id="assurance-evidence">Assurance evidence</h1>
 <p>The tests and checks behind the <a href="index.html">reviewer summary</a>&#39;s claims, how to repeat them, and
-what nothing tests. Checked against <code>.github/workflows/</code> and <code>tests/</code> on 18 December 2026.</p>
+what nothing tests. Checked against <code>.github/workflows/</code> and <code>tests/</code> on 23 December 2026.</p>
 <h2 id="what-runs-on-every-pull-request">What runs on every pull request</h2>
 <p><code>ci.yml</code> runs these on every push and pull request, and a failure shows on the pull request.</p>
 <table>
@@ -49,6 +50,11 @@ what nothing tests. Checked against <code>.github/workflows/</code> and <code>te
 <td>Committed template script</td>
 <td>The script authors publish with is byte-for-byte what the reviewed source builds</td>
 <td><code>npm run check:template-script</code></td>
+</tr>
+<tr>
+<td>Published demo</td>
+<td>The committed Oxygen publish holds no plaintext answers and no pages left from an earlier publish</td>
+<td><code>npm run check:answer-leak -- dita-demo</code>, <code>npm run check:stale-pages -- dita-demo</code></td>
 </tr>
 <tr>
 <td>End-to-end tests</td>
@@ -89,8 +95,8 @@ instructor only.</li>
 <li>The XSLT that encodes answers at publish time was tested by hand with an XSLT processor. CI
 checks only that the template is wired to it (<code>tests/unit/scripts/oxygen-template.test.ts</code>).</li>
 <li><code>npm run check:answer-leak -- &lt;output&gt;</code> fails on any plaintext answer in a published folder.
-It is a developer check, run by hand on a publish. It is not in CI, because CI cannot run
-Oxygen. The December 2026 Oxygen publish confirmed the encoding and the missing search box.</li>
+CI runs it on the committed demo, which is a real Oxygen publish. CI cannot run Oxygen itself, so
+nothing checks an author&#39;s own publication unless someone runs this on it. The December 2026 Oxygen publish confirmed the encoding and the missing search box.</li>
 </ul>
 <h3 id="instructor-role-cannot-be-forged">Instructor role cannot be forged</h3>
 <ul>
@@ -146,7 +152,7 @@ sessionStorage) and check it no longer grants instructor mode.</li>
 </tr>
 <tr>
 <td>Accessibility beyond axe-core</td>
-<td>Keyboard, focus, reflow and contrast audited and tested (Dec 2026, <a href="../maintainers/accessibility.html">accessibility</a>); no screen-reader testing yet</td>
+<td>Keyboard, focus, reflow, contrast and one screen reader (Orca, on Linux) audited in December 2026, with a test for each finding (<a href="../maintainers/accessibility.html">accessibility</a>). Not checked with NVDA or JAWS on Windows</td>
 </tr>
 <tr>
 <td>Cross-tab behaviour</td>

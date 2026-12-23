@@ -10,13 +10,14 @@
 <header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
 <div class="layout">
 <nav class="site-nav" aria-label="Documentation">
-<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li></ul>
-<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/technical-design.html">Technical design</a></li><li><a href="../maintainers/architecture-flows.html">Architecture flows</a></li><li><a href="../maintainers/contracts.html">Data contracts</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
-<h2>Quiz authors</h2><ul><li><a href="index.html">Author overview</a></li><li><a href="publishing.html">Publishing from Oxygen</a></li><li><a href="user-guide.html" aria-current="page">Student and instructor guide</a></li></ul>
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="guide.html" aria-current="page">Student and instructor guide</a></li><li><a href="test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
 <h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/design.html">Architecture and design</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
 </nav>
 <main>
-<p class="section-label">Quiz authors</p>
+<p class="section-label">In the classroom</p>
 <h1 id="student-and-instructor-guide">Student and instructor guide</h1>
 <p>What students and instructors see in a published course, and what each control does. The
 screenshots come from the <a href="../../index.html">demo publication</a> and the
@@ -26,8 +27,8 @@ local disk. Nothing is sent over a network. Everyone in the class uses the same 
 same browser, so everyone&#39;s work is in one place.</p>
 <h2 id="for-students">For students</h2>
 <h3 id="logging-in">Logging in</h3>
-<p>The login panel is at the bottom left of every page, under the list of the course. Enter your name, your service ID (2 to 10 letters
-and digits) and a 4-digit PIN.</p>
+<p>The login panel is at the bottom left of every page, under the list of the course. Enter your name,
+your service ID (2 to 10 letters and digits) and a 4-digit PIN.</p>
 <ul>
 <li><strong>First time:</strong> the button reads <strong>Create</strong>. You type the PIN twice, and it becomes your PIN
 for this course. After you press <strong>Create</strong>, the cursor is already in the PIN field, ready for
@@ -128,7 +129,7 @@ needed. The list on the left gives the whole class&#39;s figure for each page.</
 <li><strong>View All Scores</strong> lists each student with questions answered, correct (with the base of every
 percentage stated), right first time, and analysis cells filled. Expand a student to see each
 page.</li>
-<li><strong>Export to CSV</strong> downloads every answer and analysis entry, one row each, for a spreadsheet.
+<li><strong>Export CSV</strong> downloads every answer and analysis entry, one row each, for a spreadsheet.
 Text that could run as a spreadsheet formula is made safe.</li>
 </ul>
 <h3 id="backups">Backups</h3>
@@ -143,7 +144,7 @@ with some effort, work out the PINs.</li>
 <h3 id="actions-that-change-student-data">Actions that change student data</h3>
 <p>These are grouped apart in the toolbar, and each asks for the instructor password again.</p>
 <ul>
-<li><strong>Reset PIN</strong> clears one student&#39;s PIN. Their answers are kept. Whoever next logs in with that
+<li><strong>Reset PINs</strong> clears one student&#39;s PIN. Their answers are kept. Whoever next logs in with that
 service ID sets the new PIN, so tell the student to log in straight away.</li>
 <li><strong>Erase All Data</strong> deletes every student&#39;s records in this course&#39;s data store on this browser,
 and in any other course published with the same <code>qd-db-name</code>. You type
@@ -156,11 +157,11 @@ so save a backup (and export the CSV if you need one) before you erase.</li>
 different browser or machine, starts again from nothing, unless the instructor has saved a
 backup file to restore.</li>
 <li>Two tabs open at once do not update each other until the page is reloaded.</li>
-<li>A determined student with the browser&#39;s developer tools can get round any of these controls. The
-<a href="../security/index.html">reviewer summary</a> says how far each one goes.</li>
+<li>The controls stop casual cheating, not a determined student left alone with the machine.
+Supervise tests, and use the <a href="test-day.html">test-day checklist</a>.</li>
 </ul>
 
-<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/system/authors/user-guide.md"><code>docs/system/authors/user-guide.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/system/classroom/guide.md"><code>docs/system/classroom/guide.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
 </main>
 </div>
 </body>
