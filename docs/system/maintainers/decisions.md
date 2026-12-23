@@ -13,6 +13,7 @@ Sources: owner answers recorded in
 
 | Decision | Why | Where |
 |---|---|---|
+| The course list and the login panels appear only on the assessment's pages. The home page, 7 Questions and Feedback have a bar across the top. | They are not part of the assessment, so its list and login are clutter there. A logged-in student stays logged in on them, with the idle logout still running. | Project owner, 23 Dec 2026. `inCourse` in `dita/template/course-map/layout.js` |
 | The published documentation also serves decision makers (one page) and instructors (their own section). | Stakeholders are sent to the site to judge the trials, and instructors use the system daily but had their guide filed under authors. | Project owner, 22 Dec 2026 |
 | The author zip carries the author and classroom guides as web pages. The security and maintainer pages stay out of it. | The site cannot be reached from the air-gapped network. The security pages explain how far each control goes, so they go to reviewers directly. | Project owner, 22 Dec 2026 |
 | Diagrams are written as Mermaid in the Markdown and drawn as SVG by the docs build. | Loading Mermaid in the page would add 2.6 MB to every PR preview, on a site capped at 1 GB, and would need JavaScript. | `scripts/build-docs.mjs` |

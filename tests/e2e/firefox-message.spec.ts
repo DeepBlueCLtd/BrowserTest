@@ -34,6 +34,23 @@ test.describe('In Firefox', () => {
     });
   }
 
+  // These pages have no login panel for the message to stand in for
+  for (const file of ['index.html', 'Introduction/feedback.html']) {
+    test(`${file} says so too, between the top bar and the page`, async ({ page }) => {
+      await page.goto(`file://${demo}/${file}`);
+      const message = page.locator('.qd-browser-notice');
+      await expect(message).toBeVisible();
+      const box = await message.boundingBox();
+      const bar = await page.locator('header.wh_header').boundingBox();
+      const main = await page
+        .locator('.on-home > .wh_content_area, #wh_topic_container')
+        .first()
+        .boundingBox();
+      expect(box?.y).toBeGreaterThanOrEqual((bar?.y ?? 0) + (bar?.height ?? 0));
+      expect(main?.y).toBeGreaterThanOrEqual((box?.y ?? 0) + (box?.height ?? 0));
+    });
+  }
+
   test('a quiz page shows its questions but not the answers', async ({ page }) => {
     await page.goto(`file://${demo}/Pages/quiz-mcq.html`);
     await expect(page.locator('.qd-browser-notice')).toBeVisible();

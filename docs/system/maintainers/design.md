@@ -65,7 +65,7 @@ The template writes each setting into every page as a hidden `<span>`
 | Span | Meaning |
 |---|---|
 | `#qd-db-name` | IndexedDB name. Required |
-| `#qd-status-container` | Selector for the panel host. Default `.wh_top_menu_and_indexterms_link`. If it matches nothing, no panel appears. The layout script points it at its own panel area |
+| `#qd-status-container` | Selector for the panel host. Default `.wh_top_menu_and_indexterms_link`. If it matches nothing, no panel appears. The layout script points it at its own panel area, which it leaves out of pages outside the assessment. The idle logout still runs there |
 | `#qd-title-selector` | Selector for the publication title. Default `.wh_publication_title .title` |
 | `#qd-instructor-hash` | SHA-256 of the instructor password, 12 or 64 hex characters. Without it there is no instructor access |
 | `#qd-answer-key` | Key for the published answers, 13 different capital letters |
@@ -90,7 +90,7 @@ on answers it cannot encode, which catches most of them earlier.
 ### The layout script
 
 `dita/template/course-map/layout.js` runs before the quiz script. It moves what Oxygen published into
-the course list, the steps and the instructor's class table, and leaves login, marking and saving to
+the course list (on the assessment's own pages only), the steps and the instructor's class table, and leaves login, marking and saving to
 the quiz script. If it does not load, the page is an ordinary Oxygen page and the quiz still works.
 
 It is tied to the quiz script in four places, none of them checked by TypeScript:

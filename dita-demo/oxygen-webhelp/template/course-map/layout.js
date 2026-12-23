@@ -102,6 +102,9 @@
         : quiz || analysis
           ? 'quiz'
           : 'reading';
+  // The course list and the login belong to the assessment: its contents page, the pages that
+  // page lists, and any other page with something to answer
+  var inCourse = !!here || kind === 'index' || kind === 'gram' || kind === 'quiz' || (!!article && pageId + '.html' === CONTENTS.replace(/^.*\//, ''));
 
   /** 'none' | 'student' | 'instructor', from the session the quiz script keeps. */
   function role() {
@@ -703,41 +706,8 @@
    * abreast; a gram takes the full width with its analysis and questions side by side below.
    */
   function courseMap() {
-    var header = $('.wh_header_flex_container');
-    var railItem = null;
-    var list = h('ol.lx-rail-list');
-    header.append(h('nav.lx-rail', { 'aria-label': 'Course' }, h('h2', null, 'Assessment'), list));
-    panelSlot(function (slot) {
-      header.append(slot);
-    });
-    COURSE.forEach(function (p) {
-      var meta = h('span.lx-rail-meta');
-      var mark = h('span.lx-rail-mark', { 'aria-hidden': 'true' });
-      var words = sr('');
-      var item = h(
-        'li',
-        null,
-        h('a', { href: HOME + p.href, title: p.title, 'aria-current': p === here ? 'page' : null }, mark, h('span.lx-rail-title', null, p.title), meta, words),
-      );
-      list.append(item);
-      if (p === here) railItem = item;
-      onSync(function (who) {
-        var state = 'none';
-        meta.textContent = '';
-        words.textContent = '';
-        if (who === 'student' && (p.questions || p.cells)) {
-          var m = mine(p);
-          state = m.done ? 'done' : m.started ? 'part' : 'todo';
-          meta.textContent = m.answered + m.filled + '/' + (p.questions + p.cells);
-          words.textContent = ', ' + stateWord(m);
-        } else if (who === 'instructor' && p.questions) {
-          var f = pageFirst(p);
-          meta.textContent = f.share === null ? '–' : f.share + '%';
-          words.textContent = ' right first time';
-        }
-        mark.setAttribute('data-state', state);
-      });
-    });
+    var railItem = inCourse ? courseList() : null;
+    markMenu();
     if (kind === 'home') return;
 
     article.classList.add('lx-map');
@@ -824,6 +794,53 @@
     var nav = pager();
     if (nav) article.append(nav);
     courseSteps(parts, railItem);
+  }
+  /** Mark the part of the publication this page is in, in Oxygen's top menu. */
+  function markMenu() {
+    var contents = new URL(CONTENTS, window.location.href).pathname;
+    $$('.wh_top_menu a').forEach(function (a) {
+      if (a.pathname === window.location.pathname) a.setAttribute('aria-current', 'page');
+      else if (inCourse && a.pathname === contents) a.setAttribute('aria-current', 'true');
+    });
+  }
+  /** The left-hand side: every page of the course, then the quiz script's panels. Returns this page's entry. */
+  function courseList() {
+    var header = $('.wh_header_flex_container');
+    var railItem = null;
+    var list = h('ol.lx-rail-list');
+    header.append(h('nav.lx-rail', { 'aria-label': 'Course' }, h('h2', null, 'Assessment'), list));
+    panelSlot(function (slot) {
+      header.append(slot);
+    });
+    COURSE.forEach(function (p) {
+      var meta = h('span.lx-rail-meta');
+      var mark = h('span.lx-rail-mark', { 'aria-hidden': 'true' });
+      var words = sr('');
+      var item = h(
+        'li',
+        null,
+        h('a', { href: HOME + p.href, title: p.title, 'aria-current': p === here ? 'page' : null }, mark, h('span.lx-rail-title', null, p.title), meta, words),
+      );
+      list.append(item);
+      if (p === here) railItem = item;
+      onSync(function (who) {
+        var state = 'none';
+        meta.textContent = '';
+        words.textContent = '';
+        if (who === 'student' && (p.questions || p.cells)) {
+          var m = mine(p);
+          state = m.done ? 'done' : m.started ? 'part' : 'todo';
+          meta.textContent = m.answered + m.filled + '/' + (p.questions + p.cells);
+          words.textContent = ', ' + stateWord(m);
+        } else if (who === 'instructor' && p.questions) {
+          var f = pageFirst(p);
+          meta.textContent = f.share === null ? '–' : f.share + '%';
+          words.textContent = ' right first time';
+        }
+        mark.setAttribute('data-state', state);
+      });
+    });
+    return railItem;
   }
 
   // ================================================================ step by step
@@ -1045,7 +1062,9 @@
 
   // ================================================================ go
 
-  document.body.classList.add('lx', 'on-' + kind);
+  document.body.classList.add('lx', 'on-' + kind, inCourse ? 'lx-course' : 'lx-plain');
+  // No panels outside the course. The quiz script still runs there, so an idle login still ends
+  if (!inCourse && $('#qd-status-container')) $('#qd-status-container').textContent = '#lx-panel';
   prepareTables();
   // Someone has logged in, maybe the next student on this computer: forget the last one's
   // place on each page and their "whole page" choice. Before courseMap(), whose own
@@ -1091,7 +1110,7 @@
   if (quiz) new MutationObserver(syncSoon).observe(quiz, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'aria-describedby'] });
   if (analysis) analysis.addEventListener('input', syncSoon);
   if (quiz) quiz.addEventListener('input', syncSoon);
-  new MutationObserver(syncSoon).observe($('#lx-panel'), { childList: true });
+  if (inCourse) new MutationObserver(syncSoon).observe($('#lx-panel'), { childList: true });
   document.addEventListener('DOMContentLoaded', function () {
     sync();
     // The quiz script opens (and on a first visit creates) the database; read it after that

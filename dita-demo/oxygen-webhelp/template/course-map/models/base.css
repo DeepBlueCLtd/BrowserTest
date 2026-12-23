@@ -184,6 +184,20 @@ body.lx {
   width: auto;
   background: none;
 }
+.lx .wh_related_links .related-links {
+  margin: 0 36px 32px;
+  border: 0;
+  color: var(--lx-quiet);
+}
+/* f13ldman.css gives these a pale ground */
+.lx .relinfo,
+.lx .relref {
+  background: none;
+}
+.lx .wh_related_links .related-links a,
+.lx .wh_related_links .related-links a:visited {
+  color: var(--lx-link);
+}
 
 .lx .wh_header_protection,
 .lx .wh_footer_protection {

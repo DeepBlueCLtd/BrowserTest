@@ -74,8 +74,11 @@ question's list; the message names the topic and the question. A message about
 
 ## The course list
 
-Every page has the course down its left side, with a student's progress or the class's results
-beside each page. The template builds the list when you publish: it holds the pages your contents
+Your contents page, and every page in the list, has the course and the login panel down its left
+side, with a student's progress or the class's results beside each page. So does any other page with
+a quiz or an analysis table. The rest of the publication has a plain bar across the top instead.
+
+The template builds the list when you publish: it holds the pages your contents
 page links to with the class `quizPageBtn` or `enterBtn`, in the same order. With no such links, it
 holds every page with a quiz, an analysis table or a gram, in map order. If the list is empty, view
 the page source and send us the text of `data-qd-source`, just after `id="qd-course"`.
