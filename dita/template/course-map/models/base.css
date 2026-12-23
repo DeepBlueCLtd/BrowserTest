@@ -696,6 +696,7 @@ body.lx {
 }
 .lx .wh_tile {
   width: auto !important;
+  min-width: 0; /* Oxygen sets one wider than the grid's columns can be */
   height: auto;
   min-height: 0;
   margin: 0;

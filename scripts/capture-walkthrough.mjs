@@ -333,10 +333,10 @@ async function main() {
   await page.keyboard.press('Escape');
 
   await page.locator('qd-instructor-manage button').first().click();
-  await page.locator('.qd-erase-dialog input[type="text"]').fill('DELETE ALL DATA');
+  await page.locator('qd-instructor-manage qd-modal[open] input[type="text"]').fill('DELETE ALL DATA');
   await shot(page, '19-erase', {
-    phrase: page.locator('.qd-erase-dialog input[type="text"]'),
-    password: page.locator('.qd-erase-dialog input[type="password"]'),
+    phrase: page.locator('qd-instructor-manage qd-modal[open] input[type="text"]'),
+    password: page.locator('qd-instructor-manage qd-modal[open] input[type="password"]'),
   });
   await page.keyboard.press('Escape');
 
