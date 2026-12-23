@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running a test: checklist · BrowserTest system documentation</title>
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
+<div class="layout">
+<nav class="site-nav" aria-label="Documentation">
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="guide.html">Student and instructor guide</a></li><li><a href="test-day.html" aria-current="page">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
+<h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/design.html">Architecture and design</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/keeping-current.html">Keeping the docs current</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
+</nav>
+<main>
+<p class="section-label">In the classroom</p>
+<h1 id="running-a-test-checklist">Running a test: checklist</h1>
+<p>For the instructor. It assumes the course is already published and on the classroom machine. The
+<a href="guide.html">student and instructor guide</a> explains each control named here.</p>
+<h2 id="before-the-day">Before the day</h2>
+<ul>
+<li><span class="tick-box" aria-hidden="true">☐</span> Open the course on the classroom machine, in the browser the class will use. Results stay in
+that browser, so everyone must use the same one, signed in to the same Windows account.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> Open <strong>Assessment</strong> and log in as instructor. Confirm that the password works and that it is
+not the sample password <code>pwd</code>. If it is, ask the author to publish again with a new password and answer key.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> Open <strong>View All Scores</strong>. If an earlier class is listed, <strong>Save backup</strong> and <strong>Export CSV</strong>,
+then <strong>Erase All Data</strong>. This also clears any other course that shares this one&#39;s data store,
+so back those up first.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> Log in as a made-up student. Answer one question and check that the panel says &quot;1 of N
+answered&quot;, with N the number of questions in the course.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> Close the browser, open the course again and log in as the same made-up student. The answer
+should still be there. If it is not, the browser clears its data on closing, or the window was
+a private or guest one. Fix that before the test, or results will be lost.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> Log in as instructor and <strong>Erase All Data</strong> again, to remove the made-up student.</li>
+</ul>
+<h2 id="at-the-start">At the start</h2>
+<ul>
+<li><span class="tick-box" aria-hidden="true">☐</span> Log out of instructor mode. Until you do, the answers are on screen.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> Tell students to log in with their own service ID, to choose a PIN they will remember, and to
+log out when they finish.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> Tell them that every try is recorded, and that the test score is what they got right
+<strong>first time</strong>.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> Tell them the session ends after 10 minutes without activity. Their answers are kept.</li>
+</ul>
+<h2 id="during-the-test">During the test</h2>
+<ul>
+<li><span class="tick-box" aria-hidden="true">☐</span> Supervise as you would a paper test. Students should not open the browser&#39;s developer tools
+or other files.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> Forgotten PIN: log in as instructor, <strong>Reset PINs</strong>, choose the student, and have them log in
+straight away to set a new one. Their answers are kept.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> &quot;Too many attempts&quot;: three wrong PINs lock that service ID for 30 seconds. Wait, then try
+again.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> Log out each time you leave the machine.</li>
+</ul>
+<h2 id="afterwards">Afterwards</h2>
+<ul>
+<li><span class="tick-box" aria-hidden="true">☐</span> Log in as instructor and check that <strong>View All Scores</strong> lists every student. Use the
+<strong>Right first time</strong> column as the test result.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> Read the analysis tables yourself: they are not marked. Tick <strong>Show current answers</strong> on each
+analysis page.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> <strong>Save backup</strong>, then <strong>Export CSV</strong>. Both go to the browser&#39;s downloads folder.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> Move both files to where you keep class records, and delete the copies in the downloads
+folder. They hold names, service IDs and answers.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> Before the next class, <strong>Erase All Data</strong>.</li>
+<li><span class="tick-box" aria-hidden="true">☐</span> Log out.</li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A student&#39;s earlier answers are missing</td>
+<td>Check the service ID they typed, and that it is the same browser, Windows account and course as before</td>
+</tr>
+<tr>
+<td>Everyone&#39;s work is missing</td>
+<td>The browser&#39;s data was cleared, or the course was published again under another title. Use <strong>Restore backup</strong> with the file from the last session. It must come from a course with the same title</td>
+</tr>
+<tr>
+<td>Someone else has used a student&#39;s service ID</td>
+<td><strong>Reset PINs</strong> for that ID. The answers already recorded under it stay, so note which are whose</td>
+</tr>
+<tr>
+<td>A page shows plain tables with no login panel</td>
+<td>The script did not load. Tell the author which page and which browser</td>
+</tr>
+<tr>
+<td>Anything else</td>
+<td>Hover the <strong>i</strong> beside the panel and note the version and build id for the author</td>
+</tr>
+</tbody></table>
+
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/system/classroom/test-day.md"><code>docs/system/classroom/test-day.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+</main>
+</div>
+</body>
+</html>
