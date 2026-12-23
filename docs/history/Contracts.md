@@ -1,5 +1,9 @@
 # CONTRACTS.md
 
+> **Archived December 2026.** Superseded by
+> [Architecture and design](../system/maintainers/design.md). Several statements below were already
+> wrong by then; do not rely on them.
+
 ## 1. Core Types
 
 ```ts

@@ -1,7 +1,7 @@
 # Assurance evidence
 
 The tests and checks behind the [reviewer summary](index.md)'s claims, how to repeat them, and
-what nothing tests. Checked against `.github/workflows/` and `tests/` on 18 December 2026.
+what nothing tests. Checked against `.github/workflows/` and `tests/` on 23 December 2026.
 
 ## What runs on every pull request
 
@@ -13,6 +13,7 @@ what nothing tests. Checked against `.github/workflows/` and `tests/` on 18 Dece
 | Unit and integration tests, with coverage thresholds | Behaviour of each module, including every security control below. Coverage may not fall below the recorded level | `npm run test:coverage:unit`, `npm run test:coverage:integration` |
 | Bundle size | The script stays under 100 KB gzip, which catches a dependency bundled by accident | `npm run size-check` |
 | Committed template script | The script authors publish with is byte-for-byte what the reviewed source builds | `npm run check:template-script` |
+| Published demo | The committed Oxygen publish holds no plaintext answers and no pages left from an earlier publish | `npm run check:answer-leak -- dita-demo`, `npm run check:stale-pages -- dita-demo` |
 | End-to-end tests | Student and instructor journeys in a real browser against the demo publication, opened from `file://` | `npm run test:e2e` |
 | Accessibility | No critical or serious WCAG 2.1 A/AA findings from axe-core on the quiz, numeric, analysis and index pages | Part of the end-to-end run |
 | Documentation | Every link in this package resolves, and every page is reachable | `npm run docs:check` |
@@ -41,8 +42,8 @@ what nothing tests. Checked against `.github/workflows/` and `tests/` on 18 Dece
 - The XSLT that encodes answers at publish time was tested by hand with an XSLT processor. CI
   checks only that the template is wired to it (`tests/unit/scripts/oxygen-template.test.ts`).
 - `npm run check:answer-leak -- <output>` fails on any plaintext answer in a published folder.
-  It is a developer check, run by hand on a publish. It is not in CI, because CI cannot run
-  Oxygen. The December 2026 Oxygen publish confirmed the encoding and the missing search box.
+  CI runs it on the committed demo, which is a real Oxygen publish. CI cannot run Oxygen itself, so
+  nothing checks an author's own publication unless someone runs this on it. The December 2026 Oxygen publish confirmed the encoding and the missing search box.
 
 ### Instructor role cannot be forged
 
@@ -83,7 +84,7 @@ what nothing tests. Checked against `.github/workflows/` and `tests/` on 18 Dece
 | A real Oxygen publish | CI cannot run Oxygen (it needs a licence). CI checks the template's wiring, and a person checks the output by publishing by hand. The first December 2026 publish found the question total missing (fixed in PR #110), which no automated test caught |
 | Network silence | Checked by inspection only (above) |
 | Rendering | No visual regression tests since September 2026 |
-| Accessibility beyond axe-core | Keyboard, focus, reflow and contrast audited and tested (Dec 2026, [accessibility](../maintainers/accessibility.md)); no screen-reader testing yet |
+| Accessibility beyond axe-core | Keyboard, focus, reflow, contrast and one screen reader (Orca, on Linux) audited in December 2026, with a test for each finding ([accessibility](../maintainers/accessibility.md)). Not checked with NVDA or JAWS on Windows |
 | Cross-tab behaviour | Two open tabs do not see each other's changes until reload; not tested |
 | Penetration testing | None. The [controls page](../../SECURITY.md) is a code review, not a test of an attacker |
 

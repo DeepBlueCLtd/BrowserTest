@@ -42,8 +42,6 @@ open dialogs, the idle warning, High Contrast.
 
 - GramFrame and Oxygen's own chrome (the protection banner landmark, tile reflow) carry the issues
   listed above and in the report; they are fixed upstream or in the template, not here.
-- Several dark trial looks in the style options (PR 120) fail contrast on the started-page tiles
-  and the danger-button hover. Choose a look before fixing them.
 - The sample's welcome page image has no useful alt text (DITA source).
 - The new layout (22 December 2026) has passed axe and the keyboard tests, in Chromium only. The
   screen-reader run above was on the old layout and needs repeating on this one.
@@ -55,8 +53,8 @@ through the student and instructor journeys. That covered keyboard-only use, foc
 step, Escape on dialogs, reflow at 320 and 640 CSS px (400% and 200% zoom on a 1280 px screen),
 and axe-core on states that the existing run did not reach.
 
-**Not done yet: a screen reader.** No NVDA or JAWS testing was possible in the build
-environment. See [Still to check by hand](#still-to-check-by-hand).
+No screen reader was used in this audit. The 20 December audit above used Orca; NVDA is
+[still to check by hand](#still-to-check-by-hand).
 
 ### Found and fixed
 

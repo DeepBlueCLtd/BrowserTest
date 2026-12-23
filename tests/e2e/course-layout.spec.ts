@@ -311,6 +311,25 @@ test.describe('Course layout', () => {
     );
   });
 
+  test('keeps the home page tiles apart and inside the window', async ({ page }) => {
+    for (const width of [360, 800, 1200, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page, 'index.html');
+      const tiles = await page.locator('.wh_tile').evaluateAll((els) =>
+        els.map((el) => {
+          const { left, right, top } = el.getBoundingClientRect();
+          return { left, right, top };
+        }),
+      );
+      expect(tiles.length).toBeGreaterThan(1);
+      tiles.forEach((tile, i) => {
+        const next = tiles[i + 1];
+        expect(tile.right, `tile ${i + 1} at ${width} px`).toBeLessThanOrEqual(width);
+        if (next?.top === tile.top) expect(next.left - tile.right).toBeGreaterThan(8);
+      });
+    }
+  });
+
   // AUTHORS.md: uncomment a line in browsertest-theme.css and publish again
   test("lets an author's own colour win over the template's", async ({ page }) => {
     const accent = (): Promise<string> =>

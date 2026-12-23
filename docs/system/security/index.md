@@ -3,7 +3,7 @@
 For security and accreditation reviewers. This page states what BrowserTest claims, what it
 does not claim, and where the evidence is. The detail is in the three pages after it.
 
-Checked against the code on `main` on 18 December 2026. The system is not yet in use on the
+Checked against the code on `main` on 23 December 2026. The system is not yet in use on the
 target network.
 
 ## The system in brief
@@ -98,7 +98,7 @@ In particular:
 5. Whoever first logs in with a service ID owns it, including after a PIN reset.
 6. The CSV export and the backup file are plain files in the instructor's downloads folder. The
    backup also holds every PIN verifier, which can be brute-forced offline. Both hold names, service
-   IDs and answers, and is outside the system's control once written.
+   IDs and answers, and are outside the system's control once written.
 7. There is no integrity protection. A student can edit their own stored results.
 8. The template ships with a public default answer key and password. A publication that keeps
    them has no answer protection at all. This depends on the author, not the code.

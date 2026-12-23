@@ -13,6 +13,10 @@ Sources: owner answers recorded in
 
 | Decision | Why | Where |
 |---|---|---|
+| The published documentation also serves decision makers (one page) and instructors (their own section). | Stakeholders are sent to the site to judge the trials, and instructors use the system daily but had their guide filed under authors. | Project owner, 22 Dec 2026 |
+| The author zip carries the author and classroom guides as web pages. The security and maintainer pages stay out of it. | The site cannot be reached from the air-gapped network. The security pages explain how far each control goes, so they go to reviewers directly. | Project owner, 22 Dec 2026 |
+| Diagrams are written as Mermaid in the Markdown and drawn as SVG by the docs build. | Loading Mermaid in the page would add 2.6 MB to every PR preview, on a site capped at 1 GB, and would need JavaScript. | `scripts/build-docs.mjs` |
+| Technical design, Architecture flows and Data contracts are replaced by one page. | They overlapped, and had drifted from the code separately. | [Architecture and design](design.md) |
 | A multiple-choice answer is committed when the student leaves the drop-down (Tab, click away) or presses Enter, not on every `change`. A mouse pick still commits at once. | In Chrome, arrow keys on a closed `<select>` fire `change` at each step, so keyboard and screen-reader users recorded a wrong attempt for every option they passed, and lost "right first time". | Project owner chose to fix all audit findings, 20 Dec 2026. [Accessibility](accessibility.md) |
 | A numeric answer's verdict (and its announcement) waits until the answer is committed; typing only saves. | Announcing "incorrect" on each keystroke was noise for screen-reader users and showed a verdict for a half-typed number. | As above |
 | A one-minute warning with **Stay logged in** comes before the 10-minute idle logout. Focus moving counts as activity. | WCAG 2.2.1: users must be warned and able to extend. Screen-reader reading keys don't touch the page, so the old timer logged out students who were reading. | As above |
@@ -67,7 +71,7 @@ Sources: owner answers recorded in
 |---|---|---|
 | Offline-first: everything runs from `file://` with no network. | The target network is air-gapped. | Constitution I in [`.specify/memory/constitution.md`](../../../.specify/memory/constitution.md) |
 | Progressive enhancement of unmodified DITA output. | Authors keep their normal workflow, and pages still read without JavaScript. | Constitution II |
-| Lit 3 web components in Shadow DOM. | Small runtime, and no style leaks into or out of the WebHelp page. | [Architecture flows](../../../ARCHITECTURE_FLOWS.md#why-shadow-dom-for-components) |
-| IndexedDB for records, sessionStorage for the session and cache. | Both work from `file://` with no setup. sessionStorage ends with the tab. | [Technical design §7](../../../Technical_Design.md#7-data-and-session-model) |
+| Lit 3 web components in Shadow DOM. | Small runtime, and no style leaks into or out of the WebHelp page. | [Architecture and design](design.md#why-it-is-built-this-way) |
+| IndexedDB for records, sessionStorage for the session and cache. | Both work from `file://` with no setup. sessionStorage ends with the tab. | [Architecture and design](design.md#stored-data) |
 | Configuration through hidden `<span>` elements written by the template. | One plain `<script>` tag with no attributes, and settings an author can change per publication. | Constitution VII |
 | Identity is claimed, not verified: a service ID plus a 4-digit PIN. | There is no directory to check against offline. The PIN stops casual impersonation. | [Spec 004](../../../specs/004-student-pin-auth/spec.md) |

@@ -21,10 +21,14 @@ releases.
 
 1. [Publishing from Oxygen](../../../dita/AUTHORS.md): open the project, set the parameters,
    publish, check the result, and the rules for quiz and analysis tables.
-2. [Student and instructor guide](user-guide.md): what your students and instructors will see,
+2. [Student and instructor guide](../classroom/guide.md): what your students and instructors will see,
    so you can check a publication and answer their questions.
+3. [Running a test: checklist](../classroom/test-day.md): give this to instructors with the course.
 
-## Four things that go wrong
+The zip holds these pages in its `docs` folder, so you and your instructors can read them with no
+network. Open `docs/index.html`.
+
+## Five things that go wrong
 
 - **Keeping the public defaults.** The zip ships answer key `KXMQBRTLHZWDP` and instructor
   password `pwd`. Both are public. Set a new key and a new password hash for every publication.
@@ -36,11 +40,12 @@ releases.
   must be from 1 to the number of options in the list. The message names the topic and question.
 - **A table is not interactive.** Check the output class (`qd-quiz` or `qd-analysis`), that a
   quiz table has exactly three columns, and that the page has at most one of each kind of table.
+- **Two pages share answers.** The quiz knows a page by its file name alone. Give every quiz and
+  analysis page in a course its own file name, even in different folders.
 
 ## What students' data means for you
 
 Everything students type stays in the browser on the classroom machine. Nothing is sent
 anywhere. If the browser profile is cleared, the work is gone unless the instructor has saved a backup
 file. If you
-change a publication's title, the quiz treats it as a new release, and students start again. The
-[reviewer summary](../security/index.md) explains what is stored and how well it is protected.
+change a publication's title, the quiz treats it as a new release, and students start again.
