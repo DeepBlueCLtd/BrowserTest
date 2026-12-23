@@ -96,8 +96,13 @@ that a later maintainer could otherwise undo by accident.</p>
 <td><code>course-map/layout.js</code>, <code>tests/e2e/course-layout.spec.ts</code></td>
 </tr>
 <tr>
-<td>E2E tests run in Chromium and Firefox. No screenshot tests, and no test with a large course.</td>
-<td>Firefox is a supported browser and had never been tried. Courses are expected to stay at about six pages.</td>
+<td>Chrome and Edge only. In Firefox, a course opened from a folder shows a message and takes no login.</td>
+<td>Firefox treats each <code>file://</code> page as its own site: a login or answer on one page does not exist on the next. Measured on Firefox 162; Mozilla says it is <a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1730419">deliberate</a>. Earlier documents listed Firefox 102 as supported, but it had never been tried.</td>
+<td>Project owner, 23 Dec 2026. <code>src/utils/browser-support.ts</code></td>
+</tr>
+<tr>
+<td>No screenshot tests, and no test with a large course.</td>
+<td>Courses are expected to stay at about six pages.</td>
 <td>Project owner, 23 Dec 2026</td>
 </tr>
 <tr>
