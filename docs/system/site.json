@@ -4,65 +4,40 @@
   "branch": "main",
   "mounts": {
     "dita-demo/": "",
-    "docs/walkthrough/": "walkthrough/"
+    "docs/walkthrough/": "walkthrough/",
+    "docs/style-options/about.html": "style-options/options/about.html",
+    "docs/layout-options/about.html": "layout-options/layouts/about.html"
   },
   "sections": [
     {
       "title": "Overview",
-      "pages": [{ "src": "docs/system/index.md", "out": "docs/index.html", "title": "Start here" }]
-    },
-    {
-      "title": "Maintainers and developers",
       "pages": [
         {
-          "src": "docs/system/maintainers/index.md",
-          "out": "docs/maintainers/index.html",
-          "title": "Maintainer overview"
+          "src": "docs/system/index.md",
+          "out": "docs/index.html",
+          "title": "Start here"
         },
         {
-          "src": "docs/MAINTAINERS.md",
-          "out": "docs/maintainers/guide.html",
-          "title": "Maintainer guide"
+          "src": "docs/system/overview.md",
+          "out": "docs/overview.html",
+          "title": "BrowserTest at a glance"
+        }
+      ]
+    },
+    {
+      "title": "In the classroom",
+      "pages": [
+        {
+          "src": "docs/system/classroom/guide.md",
+          "out": "docs/classroom/guide.html",
+          "title": "Student and instructor guide",
+          "offline": true
         },
         {
-          "src": "Technical_Design.md",
-          "out": "docs/maintainers/technical-design.html",
-          "title": "Technical design"
-        },
-        {
-          "src": "ARCHITECTURE_FLOWS.md",
-          "out": "docs/maintainers/architecture-flows.html",
-          "title": "Architecture flows"
-        },
-        {
-          "src": "Contracts.md",
-          "out": "docs/maintainers/contracts.html",
-          "title": "Data contracts"
-        },
-        {
-          "src": "dita/README.md",
-          "out": "docs/maintainers/publishing-template.html",
-          "title": "Publishing template"
-        },
-        {
-          "src": "docs/RELEASE.md",
-          "out": "docs/maintainers/release.html",
-          "title": "Release process"
-        },
-        {
-          "src": "docs/system/maintainers/accessibility.md",
-          "out": "docs/maintainers/accessibility.html",
-          "title": "Accessibility"
-        },
-        {
-          "src": "docs/system/maintainers/decisions.md",
-          "out": "docs/maintainers/decisions.html",
-          "title": "Decision log"
-        },
-        {
-          "src": "docs/system/maintainers/traceability.md",
-          "out": "docs/maintainers/traceability.html",
-          "title": "Requirements traceability"
+          "src": "docs/system/classroom/test-day.md",
+          "out": "docs/classroom/test-day.html",
+          "title": "Running a test: checklist",
+          "offline": true
         }
       ]
     },
@@ -72,17 +47,14 @@
         {
           "src": "docs/system/authors/index.md",
           "out": "docs/authors/index.html",
-          "title": "Author overview"
+          "title": "Author overview",
+          "offline": true
         },
         {
           "src": "dita/AUTHORS.md",
           "out": "docs/authors/publishing.html",
-          "title": "Publishing from Oxygen"
-        },
-        {
-          "src": "docs/system/authors/user-guide.md",
-          "out": "docs/authors/user-guide.html",
-          "title": "Student and instructor guide"
+          "title": "Publishing from Oxygen",
+          "offline": true
         }
       ]
     },
@@ -110,6 +82,56 @@
           "title": "Assurance evidence"
         }
       ]
+    },
+    {
+      "title": "Maintainers and developers",
+      "pages": [
+        {
+          "src": "docs/system/maintainers/index.md",
+          "out": "docs/maintainers/index.html",
+          "title": "Maintainer overview"
+        },
+        {
+          "src": "docs/MAINTAINERS.md",
+          "out": "docs/maintainers/guide.html",
+          "title": "Maintainer guide"
+        },
+        {
+          "src": "docs/system/maintainers/design.md",
+          "out": "docs/maintainers/design.html",
+          "title": "Architecture and design"
+        },
+        {
+          "src": "dita/README.md",
+          "out": "docs/maintainers/publishing-template.html",
+          "title": "Publishing template"
+        },
+        {
+          "src": "docs/RELEASE.md",
+          "out": "docs/maintainers/release.html",
+          "title": "Release process"
+        },
+        {
+          "src": "docs/system/maintainers/accessibility.md",
+          "out": "docs/maintainers/accessibility.html",
+          "title": "Accessibility"
+        },
+        {
+          "src": "docs/system/maintainers/decisions.md",
+          "out": "docs/maintainers/decisions.html",
+          "title": "Decision log"
+        },
+        {
+          "src": "docs/system/maintainers/traceability.md",
+          "out": "docs/maintainers/traceability.html",
+          "title": "Requirements traceability"
+        }
+      ]
     }
-  ]
+  ],
+  "offlineIndex": {
+    "src": "docs/system/offline-index.md",
+    "out": "docs/index.html",
+    "title": "Start here"
+  }
 }

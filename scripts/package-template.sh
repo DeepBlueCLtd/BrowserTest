@@ -9,6 +9,8 @@
 #   dita/index.ditamap, ...        the sample publication the scenario is set up for
 #   template/                      the publishing template, quiz script included
 #   generate-password-hash.html    makes the qd-instructor-hash value
+#   docs/                          the author and classroom guides, as web pages
+#                                  (pages marked "offline" in docs/system/site.json)
 #
 # The layout mirrors the repository's dita/ folder, because the project file
 # finds the template at ${pd}/../template/. In the repository the scenario
@@ -37,6 +39,8 @@ trap 'rm -rf "$STAGE"' EXIT
   | grep -v '\(^\|/\)\.[^/]*$' \
   | tar -cf - -T - | tar -xf - -C "$STAGE")
 cp dita/AUTHORS.md "$STAGE/README.md"
+node scripts/build-docs.mjs "$STAGE" --offline
+node scripts/check-docs.mjs "$STAGE"
 
 XPR="$STAGE/dita/browsertest-quiz.xpr"
 # to_author <folder in the repository> <folder in the zip>
@@ -60,7 +64,8 @@ rm -f "$OUT"
 # under pipefail that fails the check although the file is there.
 for f in template/resources/sonar-quiz.iife.js template/browsertest-quiz.opt \
   template/browsertest-course-map.opt template/course-map/layout.js \
-  dita/browsertest-quiz.xpr dita/index.ditamap README.md; do
+  dita/browsertest-quiz.xpr dita/index.ditamap README.md \
+  docs/index.html docs/classroom/test-day.html; do
   unzip -l "$OUT" | grep " ${f}\$" >/dev/null || {
     echo "❌ ${OUT} is missing ${f}" >&2
     exit 1

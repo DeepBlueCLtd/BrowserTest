@@ -43,25 +43,8 @@ jobs:
       - name: Prepare PR preview directory
         run: |
           PR_NUMBER=${{ github.event.pull_request.number }}
-          mkdir -p _site/pr-${PR_NUMBER}
-
-          # Copy DITA demo to PR directory
-          if [ -d "dita-demo" ]; then
-            cp -r dita-demo/* _site/pr-${PR_NUMBER}/
-            echo "✅ DITA demo copied to _site/pr-${PR_NUMBER}/"
-          else
-            echo "⚠️ Warning: dita-demo not found, skipping DITA deployment"
-          fi
-
-          # Slide walkthrough and system documentation
-          mkdir -p _site/pr-${PR_NUMBER}/walkthrough
-          cp -r docs/walkthrough/* _site/pr-${PR_NUMBER}/walkthrough/
-          echo "✅ Walkthrough copied to _site/pr-${PR_NUMBER}/walkthrough/"
-          node scripts/build-docs.mjs _site/pr-${PR_NUMBER}
-          node scripts/check-docs.mjs _site/pr-${PR_NUMBER}
-          echo "✅ Documentation built at _site/pr-${PR_NUMBER}/docs/"
-          node scripts/build-style-options.mjs _site/pr-${PR_NUMBER}
-          node scripts/build-layout-options.mjs _site/pr-${PR_NUMBER}
+          # The same script as the main deploy, so a preview shows what will be published
+          bash scripts/assemble-site.sh "_site/pr-${PR_NUMBER}"
 
       - name: Checkout gh-pages branch (or create if missing)
         uses: actions/checkout@v4

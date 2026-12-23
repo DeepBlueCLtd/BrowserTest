@@ -97,7 +97,7 @@ your powers, and could read your password from the browser's developer tools.
 - **View All Scores** lists each student with questions answered, correct (with the base of every
   percentage stated), right first time, and analysis cells filled. Expand a student to see each
   page.
-- **Export to CSV** downloads every answer and analysis entry, one row each, for a spreadsheet.
+- **Export CSV** downloads every answer and analysis entry, one row each, for a spreadsheet.
   Text that could run as a spreadsheet formula is made safe.
 
 ### Backups
@@ -113,7 +113,7 @@ your powers, and could read your password from the browser's developer tools.
 
 These are grouped apart in the toolbar, and each asks for the instructor password again.
 
-- **Reset PIN** clears one student's PIN. Their answers are kept. Whoever next logs in with that
+- **Reset PINs** clears one student's PIN. Their answers are kept. Whoever next logs in with that
   service ID sets the new PIN, so tell the student to log in straight away.
 - **Erase All Data** deletes every student's records in this course's data store on this browser,
   and in any other course published with the same `qd-db-name`. You type
@@ -126,5 +126,5 @@ These are grouped apart in the toolbar, and each asks for the instructor passwor
   different browser or machine, starts again from nothing, unless the instructor has saved a
   backup file to restore.
 - Two tabs open at once do not update each other until the page is reloaded.
-- A determined student with the browser's developer tools can get round any of these controls. The
-  [reviewer summary](../security/index.md) says how far each one goes.
+- The controls stop casual cheating, not a determined student left alone with the machine.
+  Supervise tests, and use the [test-day checklist](test-day.md).

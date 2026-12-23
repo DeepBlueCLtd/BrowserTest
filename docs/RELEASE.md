@@ -1,133 +1,70 @@
-# Release Process
+# Release process
 
-This document describes how to create releases for the BrowserTest (Sonar Quiz System) project.
+Pushing a tag `vX.Y.Z` runs `release.yml`, which checks, builds and publishes a GitHub Release. Its
+main product is the author zip. Do not tag without the project owner's say-so.
 
-## Overview
+## Versions
 
-Releases are automated via GitHub Actions. When you push a version tag to the main branch, a workflow automatically:
+[Semantic Versioning](https://semver.org/). For this project:
 
-1. Runs all CI checks (lint, tests, build)
-2. Builds the production bundle
-3. Creates a GitHub Release with release notes
-4. Attaches the bundle artifacts
+- **Major:** authors or instructors must do something differently, or stored records cannot be read.
+- **Minor:** something new that works alongside what was there.
+- **Patch:** a fix.
 
-## Versioning
+Tags must be exactly `vX.Y.Z`. Pre-release tags such as `v2.0.0-beta.1` do not start the workflow.
 
-This project uses [Semantic Versioning](https://semver.org/):
+## Steps
 
-- **MAJOR** (`X.0.0`): Breaking changes
-- **MINOR** (`0.X.0`): New features (backward-compatible)
-- **PATCH** (`0.0.X`): Bug fixes (backward-compatible)
+The version is built into the quiz script, and the script is committed in the template. So the version
+must change **before** the tag, in a pull request:
 
-## How to Create a Release
-
-### Prerequisites
-
-- You must have push access to the repository
-- The main branch must be in a passing CI state
-
-### Steps
-
-1. **Ensure you're on the latest main branch:**
+1. Set the version, rebuild the committed script, and open a pull request:
 
    ```bash
-   git checkout main
-   git pull origin main
+   npm version X.Y.Z --no-git-tag-version
+   npm run build:dita
+   git add package.json package-lock.json dita/template/resources/sonar-quiz.iife.js
+   git commit -m "chore(release): vX.Y.Z"
    ```
 
-2. **Create and push a version tag:**
+2. Merge it once CI passes.
+3. Tag the merge commit on `main`:
 
    ```bash
-   git tag v0.2.0
-   git push origin v0.2.0
+   git checkout main && git pull origin main
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
    ```
 
-3. **Monitor the release workflow:**
-   - Go to the [Actions tab](https://github.com/DeepBlueCLtd/BrowserTest/actions)
-   - Watch the "Release" workflow complete (~3-5 minutes)
+4. Watch the **Release** workflow in the
+   [Actions tab](https://github.com/DeepBlueCLtd/BrowserTest/actions), then check the
+   [Releases page](https://github.com/DeepBlueCLtd/BrowserTest/releases).
+5. Try the zip in Oxygen before giving it to authors: CI cannot run Oxygen.
 
-4. **Verify the release:**
-   - Go to the [Releases page](https://github.com/DeepBlueCLtd/BrowserTest/releases)
-   - Confirm the new release exists with:
-     - Correct version number
-     - Auto-generated release notes
-     - Attached `sonar-quiz.iife.js` bundle
-     - Attached `sonar-quiz.iife.js.map` source map
+> **Do not skip step 1.** The workflow does set `package.json` to the tag's version if they differ, but
+> only after building. The release would then report the old version in the **i** tooltip, and CI's
+> `check:template-script` would fail on `main`.
 
-### Using GitHub CLI
+## What a release holds
 
-```bash
-# Create tag and release in one command
-gh release create v0.2.0 --generate-notes
-```
+| File | For |
+|---|---|
+| `oxygen-template-X.Y.Z.zip` | Authors: the Oxygen project, sample, template with the quiz script inside, password page, and the author and classroom guides |
+| `sonar-quiz.iife.js` | The quiz script alone |
+| `sonar-quiz.iife.js.map` | Its source map, for debugging |
 
-## Version Tag Format
+## If it goes wrong
 
-Tags **must** follow semantic versioning format: `vX.Y.Z`
+- **No release appeared.** Check the tag's form (`vX.Y.Z`) and that it was pushed
+  (`git ls-remote --tags origin`), then look for a failed run in the Actions tab. Lint, tests and the
+  build must all pass first. The workflow does not run the end-to-end tests, so check they passed on
+  `main`.
+- **The run failed.** Fix the cause on `main`, delete the tag, and tag again:
 
-| Valid Tags | Invalid Tags |
-|------------|--------------|
-| `v0.1.0` | `0.1.0` (missing 'v' prefix) |
-| `v1.0.0` | `v1.0` (missing patch number) |
-| `v10.20.30` | `release-1.0.0` (wrong prefix) |
-| `v2.0.0-beta.1` | N/A (pre-release not currently supported) |
+  ```bash
+  git push --delete origin vX.Y.Z
+  git tag -d vX.Y.Z
+  ```
 
-## What's Included in a Release
-
-Each release includes:
-
-- **sonar-quiz.iife.js** - The production bundle (IIFE format)
-- **sonar-quiz.iife.js.map** - Source map for debugging
-- **Source code** - Automatically generated zip and tar.gz archives
-
-## Troubleshooting
-
-### Tag pushed but no release created
-
-1. **Check tag format** - Must match `vX.Y.Z` pattern exactly
-2. **Verify tag was pushed:**
-   ```bash
-   git ls-remote --tags origin | grep v0.2.0
-   ```
-3. **Check Actions tab** - Look for workflow failures
-4. **Review CI status** - Release won't be created if lint/tests/build fail
-
-### CI checks failing after tag push
-
-The release workflow runs the full CI suite. If it fails:
-
-1. Fix the issues on main branch
-2. Delete the failed tag:
-   ```bash
-   git push --delete origin v0.2.0
-   git tag -d v0.2.0
-   ```
-3. Create the tag again after fixes are merged
-
-### Re-releasing the same version
-
-If you need to re-release (e.g., release was incomplete):
-
-```bash
-# Delete the existing release
-gh release delete v0.2.0 --yes
-
-# Delete the remote tag
-git push --delete origin v0.2.0
-
-# Delete local tag
-git tag -d v0.2.0
-
-# Create new tag and push
-git tag v0.2.0
-git push origin v0.2.0
-```
-
-### Package.json version mismatch
-
-The release workflow automatically updates `package.json` to match the tag version. If there's a mismatch, the tag version is the source of truth.
-
-## Related Documentation
-
-- [CLAUDE.md](../CLAUDE.md) - Development guidelines and project architecture
-- [README.md](../README.md) - Project overview and quick start
+- **A release that authors already have is wrong.** Publish a new patch version. Do not replace a zip
+  that people may be using.

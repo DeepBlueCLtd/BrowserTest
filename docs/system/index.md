@@ -5,14 +5,16 @@ self-marking quizzes and analysis worksheets. It runs from local disk with no ne
 classroom machine that students and the instructor share. All data stays in that machine's
 browser.
 
-This package has one section per reader. Each section starts with an overview page that says
-what to read and in what order.
+This package has one section per reader. The author and classroom pages also come in the zip that
+authors receive, for reading with no network.
 
 | If you are… | Start with | You will find |
 |---|---|---|
-| A maintainer or developer | [Maintainer overview](maintainers/index.md) | Architecture, data contracts, build, test and release, the decision log and requirements traceability |
-| A quiz author | [Author overview](authors/index.md) | Publishing from Oxygen with no command line, the table rules, and a guide for students and instructors |
+| Deciding whether to use it | [BrowserTest at a glance](overview.md) | One page: what it does, where it fits, its limits and where it stands |
+| An instructor | [Student and instructor guide](classroom/guide.md) | What everyone sees and what each control does, and a [checklist for running a test](classroom/test-day.md) |
+| A quiz author | [Author overview](authors/index.md) | Publishing from Oxygen with no command line, and the table rules |
 | A security or accreditation reviewer | [Reviewer summary](security/index.md) | What the system protects and what it does not, every item of stored data, and the evidence behind each claim |
+| A maintainer or developer | [Maintainer overview](maintainers/index.md) | Architecture, build, test and release, the decision log and requirements traceability |
 
 ## See it working
 
@@ -33,7 +35,8 @@ what to read and in what order.
 
 The pages are Markdown files in the repository. Some were written for this package, under
 `docs/system/`. Others are the existing project documents, published as they are, so there is
-one copy of each fact. Each page's footer names its source file.
+one copy of each fact. Each page's footer names its source file. Specifications, audits and
+feature ideas are working records, so they stay in the repository and are not published here.
 
 CI renders the package on every pull request, and the Pages deploy publishes it from `main`. The
 build fails if a page links to a file that does not exist, or if a page cannot be reached from

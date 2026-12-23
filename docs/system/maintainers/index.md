@@ -16,17 +16,14 @@ network, and the pages are opened from `file://`.
 
 1. [Maintainer guide](../../MAINTAINERS.md): setup, the repository map, where the truth lives,
    and what will surprise you.
-2. [Technical design](../../../Technical_Design.md): the architecture as built, re-baselined in
-   September 2026.
-3. [Architecture flows](../../../ARCHITECTURE_FLOWS.md): login, quiz save and instructor flows,
-   step by step.
-4. [Data contracts](../../../Contracts.md): the frozen types, events and storage keys.
-5. [Publishing template](../../../dita/README.md): how the Oxygen template and the committed quiz
+2. [Architecture and design](design.md): the parts, start-up, login and saving step by step, stored
+   data and events.
+3. [Publishing template](../../../dita/README.md): how the Oxygen template and the committed quiz
    script are produced, and why authors need no npm.
-6. [Release process](../../RELEASE.md): tag-driven releases.
-7. [Decision log](decisions.md): the choices that shaped the system, and why. Read it before
+4. [Release process](../../RELEASE.md): tag-driven releases.
+5. [Decision log](decisions.md): the choices that shaped the system, and why. Read it before
    reversing one.
-8. [Requirements traceability](traceability.md): each requirements document, what it delivered,
+6. [Requirements traceability](traceability.md): each requirements document, what it delivered,
    and where it stands.
 
 [`CLAUDE.md`](../../../CLAUDE.md) is a one-screen map of the system, the commands and the
@@ -39,8 +36,9 @@ answer security (Constitution VIII) is stated in `CLAUDE.md` and `docs/SECURITY.
 - **Commit the template script with any `src/` change.** `dita/template/resources/sonar-quiz.iife.js`
   is committed so authors can publish without npm. CI fails if it differs from a fresh
   `npm run build:dita`.
-- **Do not change `src/types/contracts.ts` without a schema bump and a migration plan.** Stored
-  records outlive the code that wrote them.
+- **Do not change `src/types/contracts.ts` without a version bump and a changelog line** in its
+  header. Nothing stored needs migrating yet, because the system is not in use. Once it is, stored
+  records will outlive the code that wrote them, and a change will need a migration plan.
 - **Say "obfuscation", never "encryption".** Nothing in this system is encrypted. See the
   [security controls](../../SECURITY.md).
 - **Keep it offline.** No network calls, CDNs or dynamic imports. The IIFE must load from
