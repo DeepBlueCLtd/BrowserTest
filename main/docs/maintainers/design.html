@@ -88,7 +88,7 @@ put the answers back.</li>
 </tr>
 <tr>
 <td><code>#qd-status-container</code></td>
-<td>Selector for the panel host. Default <code>.wh_top_menu_and_indexterms_link</code>. If it matches nothing, no panel appears. The layout script points it at its own panel area</td>
+<td>Selector for the panel host. Default <code>.wh_top_menu_and_indexterms_link</code>. If it matches nothing, no panel appears. The layout script points it at its own panel area, which it leaves out of pages outside the assessment. The idle logout still runs there</td>
 </tr>
 <tr>
 <td><code>#qd-title-selector</code></td>
@@ -139,7 +139,7 @@ enforces. Authoring errors go to the console; there is no message on the page. T
 on answers it cannot encode, which catches most of them earlier.</p>
 <h3 id="the-layout-script">The layout script</h3>
 <p><code>dita/template/course-map/layout.js</code> runs before the quiz script. It moves what Oxygen published into
-the course list, the steps and the instructor&#39;s class table, and leaves login, marking and saving to
+the course list (on the assessment&#39;s own pages only), the steps and the instructor&#39;s class table, and leaves login, marking and saving to
 the quiz script. If it does not load, the page is an ordinary Oxygen page and the quiz still works.</p>
 <p>It is tied to the quiz script in four places, none of them checked by TypeScript:</p>
 <ul>
