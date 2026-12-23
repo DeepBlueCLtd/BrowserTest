@@ -10,10 +10,11 @@
 <header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
 <div class="layout">
 <nav class="site-nav" aria-label="Documentation">
-<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li></ul>
-<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="technical-design.html">Technical design</a></li><li><a href="architecture-flows.html">Architecture flows</a></li><li><a href="contracts.html">Data contracts</a></li><li><a href="publishing-template.html" aria-current="page">Publishing template</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
-<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li><li><a href="../authors/user-guide.html">Student and instructor guide</a></li></ul>
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
 <h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="design.html">Architecture and design</a></li><li><a href="publishing-template.html" aria-current="page">Publishing template</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
 </nav>
 <main>
 <p class="section-label">Maintainers and developers</p>
@@ -41,8 +42,8 @@ publication that keeps them.</p>
 <h3 id="producing-the-template-authors-use">Producing the template authors use</h3>
 <ul>
 <li><code>npm run package:template</code> writes <code>dist/oxygen-template-&lt;version&gt;.zip</code>: <code>dita/dita/</code> (the
-project file and sample publication), <code>template/</code>, <code>generate-password-hash.html</code>, and
-<code>AUTHORS.md</code> as its <code>README.md</code>. The layout mirrors this folder, because the project file finds
+project file and sample publication), <code>template/</code>, <code>generate-password-hash.html</code>,
+<code>AUTHORS.md</code> as its <code>README.md</code>, and <code>docs/</code>, the author and classroom guides as web pages. The layout mirrors this folder, because the project file finds
 the template at <code>${pd}/../template/</code>. Only tracked files go in.</li>
 <li>Every pull request&#39;s CI run uploads it as the <code>oxygen-template</code> artifact, so a change can be
 tried in Oxygen before release, and a release (<code>vX.Y.Z</code> on <code>main</code>, see <code>docs/RELEASE.md</code>)
@@ -79,8 +80,9 @@ stays empty and the runtime shows no total; <code>qd-question-total</code> overr
 <li><code>template/xslt/inc/customHeader.xsl</code> imports both and writes <code>#qd-answer-key</code> and
 <code>#qd-question-total</code> into every page. Every page stylesheet imports this header.</li>
 <li><code>page-templates/header.xml</code> and <code>wt_search.html</code> no longer render search.</li>
-<li>These were tested with the xslt3 processor against DITA quiz topics and a map, not inside
-Oxygen. The first Oxygen publish is the real check.</li>
+<li>Unit tests run the encoding stylesheet with the xslt3 processor. The Oxygen publishes of
+December 2026 confirmed the whole template; CI cannot run Oxygen, so publish by hand after
+changing it.</li>
 </ul>
 <h3 id="publishing-from-a-clone-of-this-repository">Publishing from a clone of this repository</h3>
 <p>No npm step: the quiz script is committed (above).</p>

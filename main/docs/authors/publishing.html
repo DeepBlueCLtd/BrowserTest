@@ -10,10 +10,11 @@
 <header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
 <div class="layout">
 <nav class="site-nav" aria-label="Documentation">
-<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li></ul>
-<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/technical-design.html">Technical design</a></li><li><a href="../maintainers/architecture-flows.html">Architecture flows</a></li><li><a href="../maintainers/contracts.html">Data contracts</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
-<h2>Quiz authors</h2><ul><li><a href="index.html">Author overview</a></li><li><a href="publishing.html" aria-current="page">Publishing from Oxygen</a></li><li><a href="user-guide.html">Student and instructor guide</a></li></ul>
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="index.html">Author overview</a></li><li><a href="publishing.html" aria-current="page">Publishing from Oxygen</a></li></ul>
 <h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/design.html">Architecture and design</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
 </nav>
 <main>
 <p class="section-label">Quiz authors</p>
@@ -49,6 +50,10 @@ publication that keeps them. Set a new key and a new hash for each publication (
 <tr>
 <td><code>generate-password-hash.html</code></td>
 <td>Makes the instructor password hash</td>
+</tr>
+<tr>
+<td><code>docs/index.html</code></td>
+<td>These guides as web pages, with the student and instructor guide and a checklist for running a test</td>
 </tr>
 </tbody></table>
 <p>Keep these together. The project finds the template at <code>../template/</code> and publishes to
@@ -139,6 +144,8 @@ number (the first is 1).</li>
 <li><strong>Analysis table</strong>: output class <code>qd-analysis</code>. Cells with class <code>interactive</code> are the ones
 students type into; put a label in the cell to their left.</li>
 <li>At most one quiz table and one analysis table per page.</li>
+<li>Give every quiz and analysis page its own file name, even in different folders: the quiz knows a
+page by its file name, so two pages with the same name would share answers.</li>
 <li>Links on the contents page that should show a red, amber or green progress badge need the
 class <code>quizPageBtn</code>.</li>
 </ul>

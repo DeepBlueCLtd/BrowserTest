@@ -10,10 +10,11 @@
 <header class="site"><a href="./index.html">BrowserTest system documentation</a></header>
 <div class="layout">
 <nav class="site-nav" aria-label="Documentation">
-<h2>Overview</h2><ul><li><a href="index.html" aria-current="page">Start here</a></li></ul>
-<h2>Maintainers and developers</h2><ul><li><a href="maintainers/index.html">Maintainer overview</a></li><li><a href="maintainers/guide.html">Maintainer guide</a></li><li><a href="maintainers/technical-design.html">Technical design</a></li><li><a href="maintainers/architecture-flows.html">Architecture flows</a></li><li><a href="maintainers/contracts.html">Data contracts</a></li><li><a href="maintainers/publishing-template.html">Publishing template</a></li><li><a href="maintainers/release.html">Release process</a></li><li><a href="maintainers/accessibility.html">Accessibility</a></li><li><a href="maintainers/decisions.html">Decision log</a></li><li><a href="maintainers/traceability.html">Requirements traceability</a></li></ul>
-<h2>Quiz authors</h2><ul><li><a href="authors/index.html">Author overview</a></li><li><a href="authors/publishing.html">Publishing from Oxygen</a></li><li><a href="authors/user-guide.html">Student and instructor guide</a></li></ul>
+<h2>Overview</h2><ul><li><a href="index.html" aria-current="page">Start here</a></li><li><a href="overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="classroom/guide.html">Student and instructor guide</a></li><li><a href="classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="authors/index.html">Author overview</a></li><li><a href="authors/publishing.html">Publishing from Oxygen</a></li></ul>
 <h2>Security reviewers</h2><ul><li><a href="security/index.html">Reviewer summary</a></li><li><a href="security/data-inventory.html">Data inventory</a></li><li><a href="security/controls.html">Security controls in detail</a></li><li><a href="security/assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="maintainers/index.html">Maintainer overview</a></li><li><a href="maintainers/guide.html">Maintainer guide</a></li><li><a href="maintainers/design.html">Architecture and design</a></li><li><a href="maintainers/publishing-template.html">Publishing template</a></li><li><a href="maintainers/release.html">Release process</a></li><li><a href="maintainers/accessibility.html">Accessibility</a></li><li><a href="maintainers/decisions.html">Decision log</a></li><li><a href="maintainers/traceability.html">Requirements traceability</a></li></ul>
 </nav>
 <main>
 <p class="section-label">Overview</p>
@@ -22,8 +23,8 @@
 self-marking quizzes and analysis worksheets. It runs from local disk with no network, on a
 classroom machine that students and the instructor share. All data stays in that machine&#39;s
 browser.</p>
-<p>This package has one section per reader. Each section starts with an overview page that says
-what to read and in what order.</p>
+<p>This package has one section per reader. The author and classroom pages also come in the zip that
+authors receive, for reading with no network.</p>
 <table>
 <thead>
 <tr>
@@ -33,19 +34,29 @@ what to read and in what order.</p>
 </tr>
 </thead>
 <tbody><tr>
-<td>A maintainer or developer</td>
-<td><a href="maintainers/index.html">Maintainer overview</a></td>
-<td>Architecture, data contracts, build, test and release, the decision log and requirements traceability</td>
+<td>Deciding whether to use it</td>
+<td><a href="overview.html">BrowserTest at a glance</a></td>
+<td>One page: what it does, where it fits, its limits and where it stands</td>
+</tr>
+<tr>
+<td>An instructor</td>
+<td><a href="classroom/guide.html">Student and instructor guide</a></td>
+<td>What everyone sees and what each control does, and a <a href="classroom/test-day.html">checklist for running a test</a></td>
 </tr>
 <tr>
 <td>A quiz author</td>
 <td><a href="authors/index.html">Author overview</a></td>
-<td>Publishing from Oxygen with no command line, the table rules, and a guide for students and instructors</td>
+<td>Publishing from Oxygen with no command line, and the table rules</td>
 </tr>
 <tr>
 <td>A security or accreditation reviewer</td>
 <td><a href="security/index.html">Reviewer summary</a></td>
 <td>What the system protects and what it does not, every item of stored data, and the evidence behind each claim</td>
+</tr>
+<tr>
+<td>A maintainer or developer</td>
+<td><a href="maintainers/index.html">Maintainer overview</a></td>
+<td>Architecture, build, test and release, the decision log and requirements traceability</td>
 </tr>
 </tbody></table>
 <h2 id="see-it-working">See it working</h2>
@@ -67,7 +78,8 @@ the template&#39;s banner option. It is not a classification.</p>
 <h2 id="how-this-package-is-kept-true">How this package is kept true</h2>
 <p>The pages are Markdown files in the repository. Some were written for this package, under
 <code>docs/system/</code>. Others are the existing project documents, published as they are, so there is
-one copy of each fact. Each page&#39;s footer names its source file.</p>
+one copy of each fact. Each page&#39;s footer names its source file. Specifications, audits and
+feature ideas are working records, so they stay in the repository and are not published here.</p>
 <p>CI renders the package on every pull request, and the Pages deploy publishes it from <code>main</code>. The
 build fails if a page links to a file that does not exist, or if a page cannot be reached from
 this one (<code>scripts/check-docs.mjs</code>). That catches broken structure. It cannot catch a sentence

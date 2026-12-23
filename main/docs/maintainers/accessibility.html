@@ -10,10 +10,11 @@
 <header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
 <div class="layout">
 <nav class="site-nav" aria-label="Documentation">
-<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li></ul>
-<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="technical-design.html">Technical design</a></li><li><a href="architecture-flows.html">Architecture flows</a></li><li><a href="contracts.html">Data contracts</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html" aria-current="page">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
-<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li><li><a href="../authors/user-guide.html">Student and instructor guide</a></li></ul>
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
 <h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="design.html">Architecture and design</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html" aria-current="page">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
 </nav>
 <main>
 <p class="section-label">Maintainers and developers</p>
@@ -150,15 +151,14 @@ listed above and in the report; they are fixed upstream or in the template, not 
 <li>Several dark trial looks in the style options (PR 120) fail contrast on the started-page tiles
 and the danger-button hover. Choose a look before fixing them.</li>
 <li>The sample&#39;s welcome page image has no useful alt text (DITA source).</li>
-<li>The walkthrough screenshot of the login panel still shows the old disabled button.</li>
 </ul>
 <h2 id="audit-of-18-december-2026-issue-124">Audit of 18 December 2026 (issue #124)</h2>
 <p>How it was done: the published demo (<code>dita-demo/</code>) was driven in headless Chrome by Playwright
 through the student and instructor journeys. That covered keyboard-only use, focus after each
 step, Escape on dialogs, reflow at 320 and 640 CSS px (400% and 200% zoom on a 1280 px screen),
 and axe-core on states that the existing run did not reach.</p>
-<p><strong>Not done yet: a screen reader.</strong> No NVDA or JAWS testing was possible in the build
-environment. See <a href="#still-to-check-by-hand">Still to check by hand</a>.</p>
+<p>No screen reader was used in this audit. The 20 December audit above used Orca; NVDA is
+<a href="#still-to-check-by-hand">still to check by hand</a>.</p>
 <h3 id="found-and-fixed-1">Found and fixed</h3>
 <table>
 <thead>

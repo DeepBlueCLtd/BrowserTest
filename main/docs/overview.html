@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrowserTest at a glance · BrowserTest system documentation</title>
+<link rel="stylesheet" href="./docs.css">
+</head>
+<body>
+<header class="site"><a href="./index.html">BrowserTest system documentation</a></header>
+<div class="layout">
+<nav class="site-nav" aria-label="Documentation">
+<h2>Overview</h2><ul><li><a href="index.html">Start here</a></li><li><a href="overview.html" aria-current="page">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="classroom/guide.html">Student and instructor guide</a></li><li><a href="classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="authors/index.html">Author overview</a></li><li><a href="authors/publishing.html">Publishing from Oxygen</a></li></ul>
+<h2>Security reviewers</h2><ul><li><a href="security/index.html">Reviewer summary</a></li><li><a href="security/data-inventory.html">Data inventory</a></li><li><a href="security/controls.html">Security controls in detail</a></li><li><a href="security/assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="maintainers/index.html">Maintainer overview</a></li><li><a href="maintainers/guide.html">Maintainer guide</a></li><li><a href="maintainers/design.html">Architecture and design</a></li><li><a href="maintainers/publishing-template.html">Publishing template</a></li><li><a href="maintainers/release.html">Release process</a></li><li><a href="maintainers/accessibility.html">Accessibility</a></li><li><a href="maintainers/decisions.html">Decision log</a></li><li><a href="maintainers/traceability.html">Requirements traceability</a></li></ul>
+</nav>
+<main>
+<p class="section-label">Overview</p>
+<h1 id="browsertest-at-a-glance">BrowserTest at a glance</h1>
+<p>One page for anyone deciding whether to use, fund or approve BrowserTest.</p>
+<h2 id="what-it-is">What it is</h2>
+<p>BrowserTest adds quizzes and worksheets to training pages that are already published from Oxygen
+XML. Authors keep writing ordinary DITA tables. When the course is published, those tables become
+self-marking questions and analysis sheets, with a login for each student and a set of tools for
+the instructor.</p>
+<p>It is a single script inside the published pages. There is no server, no installation and no
+network connection: the course is a folder of files, opened in Chrome, Edge or Firefox.</p>
+<h2 id="what-each-person-gets">What each person gets</h2>
+<table>
+<thead>
+<tr>
+<th>Person</th>
+<th>What it does for them</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Student</td>
+<td>Logs in with a name, service ID and PIN, answers questions, sees at once what was right, and picks up later where they stopped</td>
+</tr>
+<tr>
+<td>Instructor</td>
+<td>Sees every student&#39;s answers on the page, scores for the course, and who was right first time. Exports to a spreadsheet and saves backups</td>
+</tr>
+<tr>
+<td>Author</td>
+<td>Writes and publishes in Oxygen as before. No programming and no extra software</td>
+</tr>
+</tbody></table>
+<h2 id="where-it-fits-and-where-it-does-not">Where it fits, and where it does not</h2>
+<table>
+<thead>
+<tr>
+<th>Good fit</th>
+<th>Not a fit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Classrooms with no network, sharing one machine</td>
+<td>Students working on separate machines who need one set of results</td>
+</tr>
+<tr>
+<td>Practice, and tests run under supervision</td>
+<td>Unsupervised or remote examinations</td>
+</tr>
+<tr>
+<td>Multiple-choice and numeric questions, and typed analysis sheets</td>
+<td>Automatic marking of written answers. The instructor reads those</td>
+</tr>
+</tbody></table>
+<h2 id="limits-to-accept-before-using-it">Limits to accept before using it</h2>
+<ul>
+<li><strong>Answers are hidden, not locked.</strong> They travel with the pages, so a student with the right
+skills and enough time at the machine could decode them. Supervision covers that risk; the
+software cannot. The project owner accepted this in December 2026.</li>
+<li><strong>Results live in one browser on one machine.</strong> If its data is cleared, the results are lost unless
+the instructor has saved a backup file.</li>
+<li><strong>Identity is what the student types.</strong> There is no staff list to check a service ID against.</li>
+<li><strong>Students may retry.</strong> The score to use for a test is &quot;right first time&quot;, which is recorded
+separately.</li>
+</ul>
+<p>The <a href="security/index.html">reviewer summary</a> sets out these limits, the evidence and the remaining
+risks in full.</p>
+<h2 id="where-it-stands-december-2026">Where it stands (December 2026)</h2>
+<ul>
+<li><strong>Built and tested, not yet in use.</strong> The planned features are complete, and automated checks run
+on every change.</li>
+<li><strong>Accessible, with one check left.</strong> It is built to WCAG 2.1 AA and has been checked with a Linux
+screen reader. A check with NVDA on a classroom Windows machine is still to do before version 1.</li>
+<li><strong>Its look is being decided.</strong> Two trials are open for comment:
+<a href="../style-options/options/about.html">style options</a> (colours and type) and the
+<a href="../layout-options/layouts/about.html">layout trial</a> (how a page is arranged).</li>
+</ul>
+<h2 id="see-for-yourself">See for yourself</h2>
+<ul>
+<li><a href="../index.html">The demo course</a>. Log in with any name, a service ID such as <code>AB1234</code>
+and any 4-digit PIN. The instructor password is <code>pwd</code>.</li>
+<li><a href="../walkthrough/index.html">The slide walkthrough</a>: every screen in order, with notes.</li>
+</ul>
+
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/system/overview.md"><code>docs/system/overview.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+</main>
+</div>
+</body>
+</html>

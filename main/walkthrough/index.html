@@ -190,9 +190,9 @@ const SLIDES = [
 
   { section: 'Student', shot: '02-validation', title: 'The form explains itself',
     notes: [
-      ['hint', 'Every problem is listed at once, so the disabled Login button is always explained.', 'UX-10'],
+      ['hint', 'Every problem is listed at once, and read out by a screen reader when Login is pressed.', 'UX-10'],
       ['field', 'Fields the student has touched turn red and are marked invalid for screen readers.'],
-      ['button', 'Login stays disabled until the form is valid.'],
+      ['button', 'Login is never disabled. Pressing it with a problem left moves the cursor to the first field to fix.'],
     ] },
 
   { section: 'Student', shot: '03-create', title: 'A new service ID creates an account',
