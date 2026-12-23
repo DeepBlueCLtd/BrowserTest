@@ -679,14 +679,14 @@
   },
   "133": {
     "number": 133,
-    "published": "2026-12-23T10:06:21.696Z",
+    "published": "2026-12-23T10:12:51.583Z",
     "title": "Test the Course map layout's behaviour, and run E2E in Firefox",
     "author": "IanMayo",
     "branch": "claude/project-thread-u1a7a0",
-    "sha": "75c2fa5e9287d194571871e42af29148c6f82a48",
+    "sha": "41365eef653989496fb0af03090bee0846711c7a",
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/133",
     "state": "open",
-    "updated": "2026-12-23T10:06:21.696Z"
+    "updated": "2026-12-23T10:12:51.583Z"
   },
   "134": {
     "number": 134,
