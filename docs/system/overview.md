@@ -55,7 +55,7 @@ risks in full.
 
 ## See for yourself
 
-- [The demo course](../../dita-demo/index.html). Log in with any name, a service ID such as `AB1234`
+- [The demo course](../../dita-demo/index.html). Open **Assessment** and log in with any name, a service ID such as `AB1234`
   and any 4-digit PIN. The instructor password is `pwd`.
 - [The demo with an invented class](https://deepbluecltd.github.io/BrowserTest/main/sample-class/page-index.html),
   to see the instructor's views with results in them.

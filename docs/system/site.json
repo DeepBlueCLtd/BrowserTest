@@ -105,6 +105,11 @@
           "title": "Publishing template"
         },
         {
+          "src": "docs/system/maintainers/keeping-current.md",
+          "out": "docs/maintainers/keeping-current.html",
+          "title": "Keeping the docs current"
+        },
+        {
           "src": "docs/RELEASE.md",
           "out": "docs/maintainers/release.html",
           "title": "Release process"

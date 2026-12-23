@@ -44,7 +44,8 @@ answer security (Constitution VIII) is stated in `CLAUDE.md` and `docs/SECURITY.
 - **Keep it offline.** No network calls, CDNs or dynamic imports. The IIFE must load from
   `file://`.
 - **Keep these pages true.** If you change behaviour that a page here describes, change the page
-  in the same pull request. The docs build checks links, not facts.
+  in the same pull request. [Keeping the docs current](keeping-current.md) says which page goes with
+  which change.
 
 ## What this section does not cover
 

@@ -71,6 +71,7 @@ Sources: owner answers recorded in
 
 | Decision | Why | Where |
 |---|---|---|
+| Docs change in the same pull request as the behaviour they describe, with a read-through before each release. A test compares the facts that can be compared. There is no CI rule that code changes must touch docs. | Pages drifted before because updating them was nobody's step. A hard rule would block changes that need no docs, and teach people to work round it. | Asked for by the project owner, 23 Dec 2026. [Keeping the docs current](keeping-current.md) |
 | Offline-first: everything runs from `file://` with no network. | The target network is air-gapped. | Constitution I in [`.specify/memory/constitution.md`](../../../.specify/memory/constitution.md) |
 | Progressive enhancement of unmodified DITA output. | Authors keep their normal workflow, and pages still read without JavaScript. | Constitution II |
 | Lit 3 web components in Shadow DOM. | Small runtime, and no style leaks into or out of the WebHelp page. | [Architecture and design](design.md#why-it-is-built-this-way) |

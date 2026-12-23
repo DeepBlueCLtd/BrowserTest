@@ -18,7 +18,9 @@ Tags must be exactly `vX.Y.Z`. Pre-release tags such as `v2.0.0-beta.1` do not s
 The version is built into the quiz script, and the script is committed in the template. So the version
 must change **before** the tag, in a pull request:
 
-1. Set the version, rebuild the committed script, and open a pull request:
+1. Do the [documentation read-through](system/maintainers/keeping-current.md#release-read-through). The
+   zip carries the guides, so authors keep any mistake until the next release.
+2. Set the version, rebuild the committed script, and open a pull request:
 
    ```bash
    npm version X.Y.Z --no-git-tag-version
@@ -27,8 +29,8 @@ must change **before** the tag, in a pull request:
    git commit -m "chore(release): vX.Y.Z"
    ```
 
-2. Merge it once CI passes.
-3. Tag the merge commit on `main`:
+3. Merge it once CI passes.
+4. Tag the merge commit on `main`:
 
    ```bash
    git checkout main && git pull origin main
@@ -36,12 +38,12 @@ must change **before** the tag, in a pull request:
    git push origin vX.Y.Z
    ```
 
-4. Watch the **Release** workflow in the
+5. Watch the **Release** workflow in the
    [Actions tab](https://github.com/DeepBlueCLtd/BrowserTest/actions), then check the
    [Releases page](https://github.com/DeepBlueCLtd/BrowserTest/releases).
-5. Try the zip in Oxygen before giving it to authors: CI cannot run Oxygen.
+6. Try the zip in Oxygen before giving it to authors: CI cannot run Oxygen.
 
-> **Do not skip step 1.** The workflow does set `package.json` to the tag's version if they differ, but
+> **Do not skip step 2.** The workflow does set `package.json` to the tag's version if they differ, but
 > only after building. The release would then report the old version in the **i** tooltip, and CI's
 > `check:template-script` would fail on `main`.
 

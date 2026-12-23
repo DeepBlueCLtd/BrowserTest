@@ -41,5 +41,6 @@ feature ideas are working records, so they stay in the repository and are not pu
 CI renders the package on every pull request, and the Pages deploy publishes it from `main`. The
 build fails if a page links to a file that does not exist, or if a page cannot be reached from
 this one (`scripts/check-docs.mjs`). That catches broken structure. It cannot catch a sentence
-that has stopped being true. Each page states what it was checked against, and where the code and
+that has stopped being true, so [Keeping the docs current](maintainers/keeping-current.md) says when
+each page must change and who changes it. Each page states what it was checked against, and where the code and
 a page disagree, the code is right and the page needs a fix.

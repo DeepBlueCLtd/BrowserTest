@@ -116,7 +116,8 @@ All must pass with zero errors before a commit: `typecheck`, `lint`, `test:unit`
 - Any change under `src/` (or anything else that changes the bundle bytes): run
   `npm run build:dita` and commit `dita/template/resources/sonar-quiz.iife.js`. CI's
   `check:template-script` fails otherwise. The build id is a hash of the bundle itself.
-- Update the `docs/system/` page that describes any behaviour you change, and add a row to
+- Update the docs page that describes any behaviour you change, in the same pull request
+  (`docs/system/maintainers/keeping-current.md` maps changes to pages), and add a row to
   `docs/system/maintainers/decisions.md` for a decision.
 - All event handlers are arrow functions or bound; no `any` without an eslint-disable comment.
 
