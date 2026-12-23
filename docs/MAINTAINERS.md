@@ -39,7 +39,7 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 
 ## 3. Where the truth lives
 
-- **Config contract:** `src/config/dom-config-reader.ts` and `dita/template/xslt/inc/customHeader.xsl`. Six spans, listed in [Architecture and design](system/maintainers/design.md#settings).
+- **Config contract:** `src/config/dom-config-reader.ts` and `dita/template/xslt/inc/customHeader.xsl`. Six spans, plus `#qd-course` for the layout script, listed in [Architecture and design](system/maintainers/design.md#settings).
 - **Events:** [Architecture and design](system/maintainers/design.md#events) lists every `qd:*` event, who sends it and who listens.
 - **Data model:** `src/types/contracts.ts`; stores and versions in `src/services/storage/idb-connection.ts`.
 - **Security behaviour:** `docs/SECURITY.md`.
@@ -88,6 +88,7 @@ differs from a fresh build, so commit it with any `src/` change.
 - **Two instructor unlock paths** (login-modal and toolbar) share one verifier. Both read `#qd-instructor-hash`, which may be the 12-hex short form or the full 64-hex digest.
 - **Sessions expire after 10 minutes idle** (shared machine). Expiry sets `qd:session-expired`, fires a `qd:session-expired` event, and the login form explains what happened.
 - **`needsMigration()` compares with `PIN_SCHEMA_VERSION` (2), not `SCHEMA_VERSION`.** Comparing with the current schema would send every PIN-bearing record back through PIN setup after a bump, letting the next person choose someone else's PIN.
+- **The layout script is a second reader of the data.** `dita/template/course-map/layout.js` reads student records, the progress cache and `qd:` events, and holds a copy of the stored-answer key. See [The layout script](system/maintainers/design.md#the-layout-script) before changing any of them, or a panel's markup.
 - **Coverage is per suite.** Unit and integration produce separate reports; there is no merged figure.
 - **Instructor password lockout.** Two wrong passwords are free; the third starts a 2/4/8/16/30 s backoff, reset by a correct password. Tests that retry immediately after a deliberate failure must account for this.
 - **`qd-confirm-dialog` renders its message with `unsafeHTML`.** Escape anything user-supplied with `escapeHtml()` before passing it in.

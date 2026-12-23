@@ -186,6 +186,8 @@ answers in DevTools. So:
   (`decodeStoredValue`, `getStudentsByRelease`) decodes, so the
   instructor views and the CSV export see the answers as given. Values outside the answer
   alphabet (`0-9 - + .`) cannot be correct answers and are stored as typed.
+- The template's layout script (`dita/template/course-map/layout.js`) has its own copy of the key, to
+  read answers for the instructor's class table. It only reads.
 - The key is fixed in the bundle, not `#qd-answer-key`: the page key can change on a republish,
   and a substitution decoded with the wrong key yields other digits rather than an error, so
   stored answers would turn silently wrong in the instructor views.

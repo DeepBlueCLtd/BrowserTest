@@ -1,6 +1,6 @@
 # Architecture and design
 
-How BrowserTest is built, and why. Checked against `src/` on 23 December 2026. It replaces three
+How BrowserTest is built, and why. Checked against `src/` and the template on 23 December 2026. It replaces three
 older documents (Technical design, Architecture flows and Data contracts), now in
 [`docs/history/`](../../history/). Where this page and the code disagree, the code is right.
 
@@ -33,11 +33,13 @@ flowchart TD
 | Layer | Holds |
 |---|---|
 | `src/init/` | `bootstrap.ts` (start-up order), `component-injector.ts`, `event-coordinator.ts`, `session-coordinator.ts` (idle timeout), `global-styles.ts` |
-| `dita/template/course-map/` | The layout: moves the published page into place before the quiz script starts. [Template notes](../../../dita/template/README.md#the-layout) |
 | `src/enhancers/` | Upgrades of `table.qd-quiz` and `table.qd-analysis`, saving, instructor overlays, page badges |
 | `src/components/` | 22 Lit elements, all named `qd-*`. Every dialog is built on `qd-modal`, a native `<dialog>` |
 | `src/services/` | Parsing, answer encoding, page state, scores, session, sign-in (`auth/`) and storage (`storage/`) |
 | `src/config/` | Reading the hidden settings, and the help text |
+
+A second script, `course-map/layout.js` in the template, arranges the page. See
+[The layout script](#the-layout-script).
 
 ## Start-up
 
@@ -63,11 +65,12 @@ The template writes each setting into every page as a hidden `<span>`
 | Span | Meaning |
 |---|---|
 | `#qd-db-name` | IndexedDB name. Required |
-| `#qd-status-container` | Selector for the panel host. Default `.wh_top_menu_and_indexterms_link`. If it matches nothing, no panel appears |
+| `#qd-status-container` | Selector for the panel host. Default `.wh_top_menu_and_indexterms_link`. If it matches nothing, no panel appears. The layout script points it at its own panel area |
 | `#qd-title-selector` | Selector for the publication title. Default `.wh_publication_title .title` |
 | `#qd-instructor-hash` | SHA-256 of the instructor password, 12 or 64 hex characters. Without it there is no instructor access |
 | `#qd-answer-key` | Key for the published answers, 13 different capital letters |
 | `#qd-question-total` | Quiz questions in the publication, counted at publish time. May be empty |
+| `#qd-course` | The course's pages, with their question, analysis field and gram counts. Written by `courseList.xsl` and read by the layout script only |
 
 The **publication title is the release**: it is part of every storage key. It always comes from the
 page, never from a form.
@@ -78,11 +81,28 @@ page, never from a form.
 |---|---|
 | `table.qd-quiz` | A quiz: three columns, Question, Answer, Detail. Options are an `<ol>` in Detail, and the answer is the option's number, from 1. For a numeric question Detail holds the tolerance |
 | `table.qd-analysis` | A worksheet. Cells with class `interactive` can be edited |
-| `a.quizPageBtn` | A page link that gets a Not started, In progress or Complete badge |
+| `a.quizPageBtn` | A page link that shows its progress: Not started, In progress or Complete |
 
 "One quiz table and one analysis table per page" is an authoring rule, not something the script
 enforces. Authoring errors go to the console; there is no message on the page. The publish stops
 on answers it cannot encode, which catches most of them earlier.
+
+### The layout script
+
+`dita/template/course-map/layout.js` runs before the quiz script. It moves what Oxygen published into
+the course list, the steps and the instructor's class table, and leaves login, marking and saving to
+the quiz script. If it does not load, the page is an ordinary Oxygen page and the quiz still works.
+
+It is tied to the quiz script in four places, none of them checked by TypeScript:
+
+- It listens for `qd:` events and reads the progress cache in sessionStorage.
+- It reads student records from IndexedDB itself, for the class table. It never writes them.
+- It decodes stored answers (`qs1:`) with its own copy of the key in
+  `src/services/storage/`. Change one and you must change the other.
+- It adds styles to the panels from outside their Shadow DOM, so a renamed class or element in
+  `src/components/` can break the look without failing a unit test.
+
+The [template notes](../../../dita/template/README.md) list its files.
 
 ## Logging in
 
@@ -224,7 +244,7 @@ but never sent: a failed save is only logged.
 
 ## Look
 
-Panels draw in Shadow DOM, so page styles cannot reach them. Every colour and the font come from a
+Pages are always dark, to match GramFrame. Panels draw in Shadow DOM, so page styles cannot reach them. Every colour and the font come from a
 `--qd-*` custom property, which can. `dita/template/browsertest-theme.css` lists them all; a unit
 test fails on a colour written directly in `src/`.
 

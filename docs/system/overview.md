@@ -46,14 +46,17 @@ risks in full.
 
 - **Built and tested, not yet in use.** The planned features are complete, and automated checks run
   on every change.
-- **Accessible, with one check left.** It is built to WCAG 2.1 AA and has been checked with a Linux
-  screen reader. A check with NVDA on a classroom Windows machine is still to do before version 1.
-- **Its look is settled.** Every page is dark, with the course listed on the left. Students take a page
-  one question at a time, and the instructor sees where the class is getting stuck. A screen-reader
-  check on this layout is still to do.
+- **Accessible, with two checks left.** It is built to WCAG 2.1 AA and has been checked with a Linux
+  screen reader, but on the layout before this one. Repeating that check, and one with NVDA on a
+  classroom Windows machine, are still to do before version 1.
+- **Its layout is settled.** The course is listed on the left, students take one question at a time,
+  and instructors get a table of where the class is getting stuck. Pages are always dark, to match
+  the gram viewer.
 
 ## See for yourself
 
 - [The demo course](../../dita-demo/index.html). Log in with any name, a service ID such as `AB1234`
   and any 4-digit PIN. The instructor password is `pwd`.
+- [The demo with an invented class](https://deepbluecltd.github.io/BrowserTest/main/sample-class/page-index.html),
+  to see the instructor's views with results in them.
 - [The slide walkthrough](../walkthrough/index.html): every screen in order, with notes.
