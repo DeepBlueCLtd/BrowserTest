@@ -123,9 +123,8 @@ See [docs/RELEASE.md](./docs/RELEASE.md) for complete release instructions.
 |----------|-------------|
 | [docs/RELEASE.md](./docs/RELEASE.md) | Release process and versioning guide |
 | [docs/history/System_Requirements.md](./docs/history/System_Requirements.md) | The November 2025 requirements baseline (archived; later changes are in `specs/` and `docs/system/`) |
-| [Technical_Design.md](./Technical_Design.md) | Architecture, technology decisions, packaging, integration, and acceptance criteria |
-| [ARCHITECTURE_FLOWS.md](./ARCHITECTURE_FLOWS.md) | Event flows, login processes, DOM patterns, and service interactions |
-| [Contracts.md](./Contracts.md) | Core types, interfaces, events, constants, and validation rules (frozen API) |
+| [Published documentation](https://deepbluecltd.github.io/BrowserTest/main/docs/) | For decision makers, instructors, authors, security reviewers and maintainers. Source: `docs/system/` |
+| [docs/system/maintainers/design.md](./docs/system/maintainers/design.md) | Architecture as built: start-up, login, saving, stored data and events |
 | [docs/MAINTAINERS.md](./docs/MAINTAINERS.md) | Maintainer guide: setup, repo map, where the truth lives, known issues |
 | [docs/PROJECT_STATE.md](./docs/PROJECT_STATE.md) | September 2026 consolidation audit and restart backlog |
 | [docs/SECURITY.md](./docs/SECURITY.md) | What the project does for security, and its limits |

@@ -54,7 +54,7 @@ encoding) was done as pull requests without a spec. Its decisions are in the
 | Requirement | Gap |
 |---|---|
 | Constitution III: visual regression in exit gates | None since Chromatic was dropped (September 2026). |
-| Accessibility: WCAG 2.1 AA | axe-core and keyboard, focus and reflow checks run in E2E. Audit of Dec 2026, with the screen-reader checks still to do: [accessibility](accessibility.md). |
+| Accessibility: WCAG 2.1 AA | axe-core and keyboard, focus and reflow checks run in E2E. Audited with a real screen reader (Orca) in December 2026; the NVDA check on a classroom machine is still to do: [accessibility](accessibility.md). |
 
 The full list of known issues is in the [maintainer guide](../../MAINTAINERS.md#6-known-issues-and-deferred-work).
 

@@ -30,8 +30,8 @@ publication that keeps them.
 ### Producing the template authors use
 
 - `npm run package:template` writes `dist/oxygen-template-<version>.zip`: `dita/dita/` (the
-  project file and sample publication), `template/`, `generate-password-hash.html`, and
-  `AUTHORS.md` as its `README.md`. The layout mirrors this folder, because the project file finds
+  project file and sample publication), `template/`, `generate-password-hash.html`,
+  `AUTHORS.md` as its `README.md`, and `docs/`, the author and classroom guides as web pages. The layout mirrors this folder, because the project file finds
   the template at `${pd}/../template/`. Only tracked files go in.
 - Every pull request's CI run uploads it as the `oxygen-template` artifact, so a change can be
   tried in Oxygen before release, and a release (`vX.Y.Z` on `main`, see `docs/RELEASE.md`)
@@ -77,8 +77,9 @@ fails on a bare colour in `src/` and on a property the theme file does not list.
 - `template/xslt/inc/customHeader.xsl` imports both and writes `#qd-answer-key` and
   `#qd-question-total` into every page. Every page stylesheet imports this header.
 - `page-templates/header.xml` and `wt_search.html` no longer render search.
-- These were tested with the xslt3 processor against DITA quiz topics and a map, not inside
-  Oxygen. The first Oxygen publish is the real check.
+- Unit tests run the encoding stylesheet with the xslt3 processor. The Oxygen publishes of
+  December 2026 confirmed the whole template; CI cannot run Oxygen, so publish by hand after
+  changing it.
 
 ### Publishing from a clone of this repository
 

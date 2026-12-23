@@ -1,5 +1,9 @@
 # Architecture Flows and Patterns
 
+> **Archived December 2026.** Superseded by
+> [Architecture and design](../system/maintainers/design.md). Several statements below were already
+> wrong by then; do not rely on them.
+
 This document captures the deep architectural patterns, event flows, and DOM manipulation strategies used in the Sonar Quiz System.
 
 ## Table of Contents

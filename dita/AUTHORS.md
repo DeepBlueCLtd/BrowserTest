@@ -16,6 +16,7 @@ command line, no npm, no network.
 | `dita/index.ditamap` and the folders beside it | A sample publication, set up for that scenario |
 | `template/` | The publishing template, with the quiz script already inside it |
 | `generate-password-hash.html` | Makes the instructor password hash |
+| `docs/index.html` | These guides as web pages, with the student and instructor guide and a checklist for running a test |
 
 Keep these together. The project finds the template at `../template/` and publishes to
 `out/oxygen/`, both relative to the `dita` folder. Use a whole new zip for each release; do not
@@ -96,5 +97,7 @@ Keep text readable against its background (a contrast of at least 4.5:1).
 - **Analysis table**: output class `qd-analysis`. Cells with class `interactive` are the ones
   students type into; put a label in the cell to their left.
 - At most one quiz table and one analysis table per page.
+- Give every quiz and analysis page its own file name, even in different folders: the quiz knows a
+  page by its file name, so two pages with the same name would share answers.
 - Links on the contents page that should show a red, amber or green progress badge need the
   class `quizPageBtn`.

@@ -1,8 +1,8 @@
 # CLAUDE.md
 
 Guidance for Claude Code (claude.ai/code) in this repository. Keep it short: it is a map, not
-the documentation. Details live in `docs/system/` (published), `docs/MAINTAINERS.md`,
-`Technical_Design.md` and the code.
+the documentation. Details live in `docs/system/` (published), `docs/MAINTAINERS.md`
+and the code.
 
 ## What this is
 
@@ -126,8 +126,8 @@ All must pass with zero errors before a commit: `typecheck`, `lint`, `test:unit`
   `pr-preview.yml` publishes `previews/pr-N/`, kept after the PR closes and listed at
   `previews/` (`scripts/preview-index.js`). Never wipe the branch. Both workflows share the
   `gh-pages-deploy` concurrency group. The site is capped at 1 GB: prune old previews by hand.
-- Releases: tag `vX.Y.Z` on `main`; `release.yml` builds the author zip and bumps
-  `package.json` itself (`docs/RELEASE.md`). Do not tag until the user says so.
+- Releases: tag `vX.Y.Z` on `main`; `release.yml` builds the author zip. Bump
+  `package.json` and rebuild the template script first (`docs/RELEASE.md`). Do not tag until the user says so.
 - GramFrame is vendored unmodified at `dita/template/resources/gramframe.bundle.js`; refresh it
   by copying the bundle from a GramFrame release zip.
 
@@ -150,10 +150,10 @@ Debug logging is off by default. In DevTools: `SonarQuiz.setDebugMode(true)`
 
 ## Where the truth lives
 
-- `docs/system/`: published docs for maintainers, authors and security reviewers
-  (`docs/system/site.json`)
+- `docs/system/`: published docs for decision makers, instructors, authors, security reviewers and
+  maintainers (`docs/system/site.json`; pages marked `offline` also go in the author zip)
 - `docs/MAINTAINERS.md`: setup, repo map, checks, known issues
-- `Technical_Design.md`, `ARCHITECTURE_FLOWS.md`, `Contracts.md`: design and contracts
+- `docs/system/maintainers/design.md`: architecture, stored data and events
 - `docs/SECURITY.md`: what the security controls do, and their limits
 - `specs/`: feature history; `docs/history/`: archived documents, including the original
   requirements (`System_Requirements.md`) and component spec

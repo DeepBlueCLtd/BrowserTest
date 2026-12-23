@@ -221,7 +221,7 @@ async function main() {
   });
 
   await page.locator('qd-status qd-help-trigger').click();
-  await shot(page, '09-help', { modal: page.locator('.qd-help-content') });
+  await shot(page, '09-help', { modal: page.locator('qd-help-popup[open] .qd-help-body') });
   await page.keyboard.press('Escape');
 
   await page.setViewportSize({ width: 768, height: 900 });
@@ -318,10 +318,10 @@ async function main() {
   await page.keyboard.press('Escape');
 
   await page.locator('qd-instructor-manage button').first().click();
-  await page.locator('.qd-manage-modal-overlay input[type="text"]').fill('DELETE ALL DATA');
+  await page.locator('qd-instructor-manage qd-modal[open] input[type="text"]').fill('DELETE ALL DATA');
   await shot(page, '19-erase', {
-    phrase: page.locator('.qd-manage-modal-overlay input[type="text"]'),
-    password: page.locator('.qd-manage-modal-overlay input[type="password"]'),
+    phrase: page.locator('qd-instructor-manage qd-modal[open] input[type="text"]'),
+    password: page.locator('qd-instructor-manage qd-modal[open] input[type="password"]'),
   });
   await page.keyboard.press('Escape');
 

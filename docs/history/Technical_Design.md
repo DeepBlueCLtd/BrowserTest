@@ -1,5 +1,9 @@
 # Technical Design Document (TDD) — Sonar Training Interactive Component
 
+> **Archived December 2026.** Superseded by
+> [Architecture and design](../system/maintainers/design.md). Several statements below were already
+> wrong by then; do not rely on them.
+
 > **Re-baselined 2026-09-05** against the code as built. The November 2025 version of this
 > document recorded design intent; 14 of its 20 checkable claims no longer matched `src/`
 > (see `docs/PROJECT_STATE.md` §4). Section numbering is unchanged so existing references still

@@ -29,15 +29,17 @@ Consequences:
 ## 2. Configuration surface
 
 Runtime configuration is read from hidden `<span>` elements that the Oxygen WebHelp transform
-emits into every page (`dita/template/xslt/inc/customHeader.xsl`, lines 22–40). The reader is
+emits into every page (`dita/template/xslt/inc/customHeader.xsl`). The reader is
 `src/config/dom-config-reader.ts` (`CONFIG_IDS`):
 
 | Span id                | Purpose                            | Security relevance                                                                |
 | ---------------------- | ---------------------------------- | --------------------------------------------------------------------------------- |
-| `#qd-instructor-hash`  | Instructor password hash           | The only credential in the system; visible in page source                         |
+| `#qd-instructor-hash`  | Instructor password hash           | The only credential set at publish time; visible in page source                   |
 | `#qd-db-name`          | IndexedDB database name (required) | Namespaces all stored data                                                        |
 | `#qd-title-selector`   | Selector for the publication title | The title is the Release ID, which keys storage |
 | `#qd-status-container` | Where to mount the UI              | none                                                                              |
+| `#qd-answer-key`       | Key for the published answers      | Decodes them; visible in page source (§5)                                         |
+| `#qd-question-total`   | Number of quiz questions           | none                                                                              |
 
 ## 3. Instructor password
 
@@ -119,7 +121,7 @@ Spec: `specs/004-student-pin-auth/spec.md`. Code: `src/services/auth/auth-servic
 Constitution VIII in `CLAUDE.md`; spec `specs/010-css-answer-hiding/spec.md`. Three layers, of
 unequal strength:
 
-1. **CSS, before JavaScript runs** (`dita/template/f13ldman.css` lines 583–600): columns 2
+1. **CSS, before JavaScript runs** (the `.qd-quiz` rules in `dita/template/f13ldman.css`): columns 2
    and 3 of `.qd-quiz` (`td` and `th`) get `visibility: hidden`, with `.qd-quiz-interactive`
    and `.qd-quiz-instructor` overrides. This is purely cosmetic: the text is in the page and in
    view-source.
@@ -151,8 +153,8 @@ load once `restoreInstructorSession()` has verified the stored instructor passwo
    MCQ option lists stay plain, since students see them anyway.
 5. **Search removed.** The template no longer renders a search box or search results. WebHelp
    still builds `oxygen-webhelp/app/search/index/`, but from the published pages, so it holds
-   only encoded answers. `npm run check:answer-leak -- <output>` (a developer check; authors
-   cannot run commands) fails on any plaintext answer and notes a leftover index.
+   only encoded answers. `npm run check:answer-leak -- <output>` (CI runs it on the demo;
+   authors cannot run commands) fails on any plaintext answer and notes a leftover index.
 
 What this does **not** do: the key is in every page, so a student who reads the bundle or the
 XSL can decode answers by hand, and a debugger on `parseQuizTable` sees them decoded. The
@@ -217,12 +219,12 @@ is per tab and removed on logout and on the 10-minute timeout. It was left reada
 - **Erase all**: `src/components/qd-instructor/qd-instructor-manage.ts` requires the
   instructor to type `DELETE ALL DATA` and to re-enter the instructor password (SEC-03), then calls `StorageService.clearAll()` →
   `IndexedDBStorageAdapter.clearAll` (`src/services/storage/indexeddb.ts`), which
-  clears both object stores in one read-write transaction, and then `clearQuizData()`
+  clears the `students` store in one read-write transaction, and then `clearQuizData()`
   (`src/utils/storage-helpers.ts`), which removes every sessionStorage key beginning with
   `qd/` or `qd:` — the latter covers PIN lockout entries (`qd:pin-attempts:*`), which were
   previously left behind. It does not delete the database itself or touch other open tabs.
 - **Backup file**: `src/components/qd-instructor/qd-instructor-backup.ts`. Save backup writes
-  the release's student records to a JSON file, **as stored and with PIN verifiers**, so a
+  the release's student records to a JSON file, **with the answers decoded and with PIN verifiers**, so a
   restore lets students log in again. A 4-digit PIN verifier can be brute-forced offline, so the
   file is as sensitive as the database: keep it where the class data is kept. Restore requires
   the instructor password (SEC-03), rejects a file for another release or with a damaged
@@ -304,8 +306,8 @@ IndexedDB database, so the lookup discloses nothing that was otherwise protected
 `tests/integration/concurrent-saves.test.ts`,
 `tests/integration/instructor-answer-reveal.test.ts`, `tests/unit/enhancers/` (quiz table
 column hiding), and the E2E flow `tests/e2e/workflows/pin-authentication.spec.ts`.
-`tests/unit/utils/security.test.ts` tests the unreachable path
-in §3.
+`tests/unit/utils/security.test.ts` covers the
+constant-time comparison and the rate limiter used by the instructor password.
 
 ---
 
