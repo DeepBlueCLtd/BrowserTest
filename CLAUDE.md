@@ -78,7 +78,8 @@ because its snippets showed answers. Validate against in-memory answers only.
 - Authoring rules: a quiz table has exactly 3 columns (Question | Answer | Detail), MCQ options
   as an `<ol>` (first option = 1), numeric tolerance in the third column; at most one quiz table
   and one analysis table per page.
-- Browsers: Chrome/Edge ≥ 96, Firefox ≥ 102. WCAG 2.1 AA (axe-core runs in E2E).
+- Browsers: Chrome/Edge ≥ 96. Firefox gets a message instead of a login: it shares no storage
+  between `file://` pages (`src/utils/browser-support.ts`). WCAG 2.1 AA (axe-core runs in E2E).
 
 The constitution's phase gates and Chromatic visual regression are historical: all phases are
 complete, and Chromatic was dropped in September 2026 (decision log).
@@ -96,7 +97,7 @@ npm run test:coverage:all # Both, with the coverage ratchet in vitest*.config.ts
 npm run build             # dist/sonar-quiz.iife.js
 npm run build:dita        # build + copy into dita/template and dita-demo
 npm run test:e2e          # Playwright against dita-demo/ over file:// (run build:dita first)
-npm run test:e2e:firefox  # The same in Firefox (CI runs both)
+npm run test:e2e:firefox  # The "use Chrome or Edge" message, in Firefox
 npm run size-check
 npm run check:template-script                 # committed template script = fresh build (CI)
 npm run check:answer-leak -- dita-demo        # CI

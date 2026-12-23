@@ -10,7 +10,7 @@ self-marking questions and analysis sheets, with a login for each student and a 
 the instructor.
 
 It is a single script inside the published pages. There is no server, no installation and no
-network connection: the course is a folder of files, opened in Chrome, Edge or Firefox.
+network connection: the course is a folder of files, opened in Chrome or Edge.
 
 ## What each person gets
 

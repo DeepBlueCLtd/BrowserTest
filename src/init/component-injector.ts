@@ -6,6 +6,7 @@
 import '../components/qd-login.js';
 import '../components/qd-status.js';
 import '../components/qd-instructor/qd-instructor.js';
+import { BROWSER_NOTICE_TEXT } from '../utils/browser-support.js';
 import { info } from '../utils/logger.js';
 
 /**
@@ -90,6 +91,26 @@ export function injectComponents(config: ComponentInjectorConfig = {}): void {
   injectInstructorComponent(statusPanelContainer);
 
   markPanelHost(statusPanelContainer);
+}
+
+/**
+ * Put a message where the login panel would be, for a browser that cannot run
+ * the course. Goes at the top of the page if the container is missing.
+ */
+export function injectBrowserNotice(
+  containerSelector: string = DEFAULT_CONTAINERS.statusPanel,
+): void {
+  const notice = document.createElement('p');
+  notice.className = 'qd-browser-notice';
+  notice.setAttribute('role', 'alert');
+  notice.textContent = BROWSER_NOTICE_TEXT;
+  const container = document.querySelector(containerSelector);
+  if (container) {
+    container.appendChild(notice);
+    markPanelHost(containerSelector);
+  } else {
+    document.body.prepend(notice);
+  }
 }
 
 /** Class on the element that hosts the panels. */
