@@ -111,6 +111,9 @@ jobs:
       # and copy the bundle (the dita-demo copy is not committed back).
       - name: Build bundle
         run: npm run build:dita
+      - name: Probe Firefox file storage (temporary)
+        if: matrix.browser == 'firefox'
+        run: node scripts/probe-firefox.mjs
       - name: Run Playwright
         run: npx playwright test --project=${{ matrix.browser }}
       - name: Upload Playwright report
