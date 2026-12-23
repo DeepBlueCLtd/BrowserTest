@@ -407,6 +407,38 @@ body.lx {
 .lx-has-grid .lx-pair {
   grid-template-columns: minmax(0, 1fr);
 }
+/* ---- Outside the course: no list and no panels, so the header is a bar across the top ---- */
+
+.lx.lx-plain {
+  grid-template:
+    'prot' auto
+    'bar' auto
+    'main' minmax(0, 1fr)
+    'foot' auto / minmax(0, 1fr);
+}
+.lx-plain header.wh_header {
+  border-right: 0;
+  border-bottom: 1px solid var(--lx-line);
+}
+.lx-plain .wh_header_flex_container {
+  flex-flow: row wrap !important;
+  align-items: center;
+  height: auto;
+  padding: 0 26px 0 36px;
+}
+.lx-plain .wh_logo_and_publication_title_container {
+  margin-right: 24px;
+  padding: 12px 0;
+}
+.lx-plain .wh_top_menu_and_indexterms_link {
+  padding: 6px 0;
+}
+.lx .wh_top_menu a[aria-current],
+.lx .wh_top_menu a[aria-current]:visited {
+  color: var(--lx-bar-text) !important;
+  box-shadow: inset 0 -2px var(--lx-accent);
+}
+
 @media (max-width: 1000px), (max-height: 560px) {
   body.lx {
     display: block;

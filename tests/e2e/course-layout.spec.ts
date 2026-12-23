@@ -45,7 +45,48 @@ test.describe('Course layout', () => {
     await open(page, 'Pages/quiz-mcq.html');
   });
 
-  test('lists the course on every page and marks where you are', async ({ page }) => {
+  test('keeps the course list and the panels to the Assessment area', async ({ page }) => {
+    await loginStudent(page);
+    const outside = ['index', 'Introduction/seven-questions', 'Introduction/feedback'];
+    for (const file of outside) {
+      await page.goto(`file://${demo}/${file}.html`);
+      await expect(page.locator('.wh_top_menu a').first()).toBeVisible();
+      await page.waitForTimeout(300); // long enough for the quiz script to have added its panels
+      await expect(page.locator('.lx-rail, qd-login, qd-status, qd-instructor')).toHaveCount(0);
+      const [bar, main] = await Promise.all([
+        page.locator('header.wh_header').boundingBox(),
+        page.locator('.wh_content_area, #wh_topic_container').first().boundingBox(),
+      ]);
+      expect(bar?.width).toBe(page.viewportSize()?.width);
+      expect(main?.width).toBe(bar?.width);
+    }
+    await expect(page.locator('.wh_top_menu [aria-current="page"]')).toHaveText('Feedback');
+    // The way back, still logged in; the contents page and a page with nothing to answer are inside
+    await page.getByRole('link', { name: 'Assessment', exact: true }).first().click();
+    await expect(page.locator('.lx-rail')).toBeVisible();
+    await expect(page.locator('qd-status')).toBeVisible();
+    await open(page, 'Pages/SubjectDetail.html');
+    await expect(page.locator('.lx-rail')).toBeVisible();
+    await expect(page.locator('qd-status')).toBeVisible();
+  });
+
+  test('still logs an idle student out on a page without the panels', async ({ page }) => {
+    await loginStudent(page);
+    await page.evaluate(() => {
+      const session = JSON.parse(sessionStorage.getItem('qd/session') ?? '{}') as {
+        expiresAt: string;
+      };
+      session.expiresAt = new Date(Date.now() + 2500).toISOString();
+      sessionStorage.setItem('qd/session', JSON.stringify(session));
+    });
+    await page.goto(`file://${demo}/Introduction/feedback.html`);
+    await expect(page.locator('qd-timeout-warning')).toHaveCount(1);
+    await expect
+      .poll(() => page.evaluate(() => sessionStorage.getItem('qd/session')), { timeout: 6000 })
+      .toBeNull();
+  });
+
+  test('lists the course on its own pages and marks where you are', async ({ page }) => {
     const list = page.locator('.lx-rail-list > li > a');
     await expect(list).toHaveCount(11);
     await expect(page.locator('.lx-rail-list [aria-current="page"]')).toContainText(
@@ -165,7 +206,7 @@ test.describe('Course layout', () => {
   test('keeps the home page tiles apart and inside the window', async ({ page }) => {
     for (const width of [360, 800, 1200, 1280]) {
       await page.setViewportSize({ width, height: 800 });
-      await open(page, 'index.html');
+      await page.goto(`file://${demo}/index.html`);
       const tiles = await page.locator('.wh_tile').evaluateAll((els) =>
         els.map((el) => {
           const { left, right, top } = el.getBoundingClientRect();

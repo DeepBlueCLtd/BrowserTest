@@ -39,7 +39,7 @@ DITA page → enhancers (src/enhancers/) detect tables → services (src/service
 - **Events** use the `qd:` namespace (`qd:login`, `qd:logout`, `qd:answer-saved`,
   `qd:state-changed`, `qd:instructor-unlock`, `qd:data-cleared`); see `src/types/contracts.ts`.
 - **Layout**: `dita/template/course-map/` (`head.js`, `layout.js`, `models/*.css`) arranges every page:
-  course list on the left, one step at a time, class table for instructors, always dark. It draws from
+  course list and login on the left (assessment pages only; others get a top bar), one step at a time, class table for instructors, always dark. It draws from
   the `#qd-course` span written by `xslt/inc/courseList.xsl`. `npm run build:dita` copies it into
   `dita-demo/`; a test fails if the two differ.
 - **Look**: every colour and the font are `--qd-*` custom properties; the full list, commented,

@@ -12,8 +12,8 @@ same browser, so everyone's work is in one place.
 
 ### Logging in
 
-The login panel is at the bottom left of every page, under the list of the course. Enter your name,
-your service ID (2 to 10 letters and digits) and a 4-digit PIN.
+Open **Assessment**. The login panel is at the bottom left, under the list of the course, on every
+page of the assessment. Enter your name, your service ID (2 to 10 letters and digits) and a 4-digit PIN.
 
 - **First time:** the button reads **Create**. You type the PIN twice, and it becomes your PIN
   for this course. After you press **Create**, the cursor is already in the PIN field, ready for
@@ -31,12 +31,14 @@ record, so use your own.
 
 ### Finding your way
 
-The course is listed on the left of every page. Once you are logged in, the page you are on opens
-out into its steps: the analysis, if it has one, then each question. You see one step at a time.
+The course is listed on the left of every assessment page. Once you are logged in, the page you are
+on opens out into its steps: the analysis, if it has one, then each question. You see one step at a time.
 
 - **Next** checks an answer you have typed but not left, then moves on. After the last step it opens
   the next page. **Back** goes to the step before.
 - Choose any step or page from the list, in any order.
+- The other parts of the publication, such as the home page, have no course list and no login panel.
+  You stay logged in while you read them; choose **Assessment** to come back or to log out.
 - **Show the whole page** shows every question together. **One step at a time** goes back.
 - On a page with a gram, the gram stays in view with the step beside it, or beneath it on a smaller
   screen. The list folds away there to make room, taking your name and **Logout** with it: press

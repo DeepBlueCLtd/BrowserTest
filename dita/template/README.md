@@ -28,7 +28,9 @@ layout fell apart, though the HTML itself was correct.
 ## The layout
 
 `course-map/` is the layout: the course on the left, one step at a time for students, the class's
-figures and an answer sheet beside the gram for instructors.
+figures and an answer sheet beside the gram for instructors. Pages outside the course (the home page,
+and any page the contents page does not list and that has nothing to answer) get a bar across the top
+and no quiz panels: `inCourse` in `layout.js` decides.
 
 | File | What it does |
 |---|---|
