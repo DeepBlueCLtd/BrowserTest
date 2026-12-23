@@ -668,14 +668,14 @@
   },
   "132": {
     "number": 132,
-    "published": "2026-12-23T09:56:33.231Z",
+    "published": "2026-12-23T09:59:02.984Z",
     "title": "Adopt the Course map layout as the template's one layout",
     "author": "IanMayo",
     "branch": "claude/project-thread-lajj6u",
-    "sha": "7af360e33542261cdc32513648bc0995f931449d",
+    "sha": "cbc5902ff693e394e9dd21ac3ef635c3093f441e",
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/132",
     "state": "open",
-    "updated": "2026-12-23T09:56:33.231Z"
+    "updated": "2026-12-23T09:59:02.984Z"
   },
   "133": {
     "number": 133,

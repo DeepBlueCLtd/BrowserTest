@@ -114,7 +114,7 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 </tbody></table>
 <h2 id="3-where-the-truth-lives">3. Where the truth lives</h2>
 <ul>
-<li><strong>Config contract:</strong> <code>src/config/dom-config-reader.ts</code> and <code>dita/template/xslt/inc/customHeader.xsl</code>. Six spans, listed in <a href="design.html#settings">Architecture and design</a>.</li>
+<li><strong>Config contract:</strong> <code>src/config/dom-config-reader.ts</code> and <code>dita/template/xslt/inc/customHeader.xsl</code>. Six spans, plus <code>#qd-course</code> for the layout script, listed in <a href="design.html#settings">Architecture and design</a>.</li>
 <li><strong>Events:</strong> <a href="design.html#events">Architecture and design</a> lists every <code>qd:*</code> event, who sends it and who listens.</li>
 <li><strong>Data model:</strong> <code>src/types/contracts.ts</code>; stores and versions in <code>src/services/storage/idb-connection.ts</code>.</li>
 <li><strong>Security behaviour:</strong> <code>docs/SECURITY.md</code>.</li>
@@ -213,6 +213,7 @@ differs from a fresh build, so commit it with any <code>src/</code> change.</p>
 <li><strong>Two instructor unlock paths</strong> (login-modal and toolbar) share one verifier. Both read <code>#qd-instructor-hash</code>, which may be the 12-hex short form or the full 64-hex digest.</li>
 <li><strong>Sessions expire after 10 minutes idle</strong> (shared machine). Expiry sets <code>qd:session-expired</code>, fires a <code>qd:session-expired</code> event, and the login form explains what happened.</li>
 <li><strong><code>needsMigration()</code> compares with <code>PIN_SCHEMA_VERSION</code> (2), not <code>SCHEMA_VERSION</code>.</strong> Comparing with the current schema would send every PIN-bearing record back through PIN setup after a bump, letting the next person choose someone else&#39;s PIN.</li>
+<li><strong>The layout script is a second reader of the data.</strong> <code>dita/template/course-map/layout.js</code> reads student records, the progress cache and <code>qd:</code> events, and holds a copy of the stored-answer key. See <a href="design.html#the-layout-script">The layout script</a> before changing any of them, or a panel&#39;s markup.</li>
 <li><strong>Coverage is per suite.</strong> Unit and integration produce separate reports; there is no merged figure.</li>
 <li><strong>Instructor password lockout.</strong> Two wrong passwords are free; the third starts a 2/4/8/16/30 s backoff, reset by a correct password. Tests that retry immediately after a deliberate failure must account for this.</li>
 <li><strong><code>qd-confirm-dialog</code> renders its message with <code>unsafeHTML</code>.</strong> Escape anything user-supplied with <code>escapeHtml()</code> before passing it in.</li>
