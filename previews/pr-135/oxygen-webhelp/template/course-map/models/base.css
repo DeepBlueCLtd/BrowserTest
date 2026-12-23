@@ -3,7 +3,7 @@
  * as named grid areas, and gives the parts layout.js makes a plain working form. The --lx-*
  * and --qd-* properties below are the palette; course-map.css and course-steps.css arrange.
  *
- * Kept to CSS that Chrome 96 and Firefox 102 understand: no :has(), nesting or container queries.
+ * Kept to CSS that Chrome 96 understands: no :has(), nesting or container queries.
  */
 
 /*

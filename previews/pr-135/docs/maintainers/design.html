@@ -335,7 +335,8 @@ test fails on a colour written directly in <code>src/</code>.</p>
 <h2 id="limits-set-by-the-design">Limits set by the design</h2>
 <ul>
 <li>The script must stay under 100 KB compressed (<code>npm run size-check</code>).</li>
-<li>Browsers: Chrome or Edge 96 and later, Firefox 102 and later.</li>
+<li>Browsers: Chrome or Edge 96 and later. Not Firefox: it gives every <code>file://</code> page its own storage, so
+the script shows a message there and takes no login (<code>src/utils/browser-support.ts</code>).</li>
 <li>Debug logging is off. <code>SonarQuiz.setDebugMode(true)</code> in the console turns it on. <code>window.SonarQuiz</code>
 has only that, <code>VERSION</code> and <code>BUILD_ID</code>. It is not an API.</li>
 </ul>

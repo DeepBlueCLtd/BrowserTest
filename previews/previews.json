@@ -701,13 +701,13 @@
   },
   "135": {
     "number": 135,
-    "published": "2026-12-23T11:04:35.416Z",
+    "published": "2026-12-23T11:17:16.767Z",
     "title": "Show the course list and login only in the Assessment area",
     "author": "IanMayo",
     "branch": "claude/project-thread-lajj6u",
-    "sha": "3328efed77508e108d1e852b40233f5a2be44a56",
+    "sha": "7e8676b4b5869f5593052a25d704ba3c37bfc471",
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/135",
     "state": "open",
-    "updated": "2026-12-23T11:04:35.416Z"
+    "updated": "2026-12-23T11:17:16.767Z"
   }
 }
