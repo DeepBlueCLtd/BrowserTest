@@ -286,6 +286,28 @@ test.describe('Course layout', () => {
     }
   });
 
+  // The layout's colours reach the panels just after they are drawn; a fade between the two
+  // sets was unreadable half way, and failed the contrast check when it caught it
+  test('draws the Instructor button in its own colours at once, with no fade', async ({ page }) => {
+    await page.addInitScript(() => {
+      const seen = { fades: 0 };
+      Object.assign(window, { seen });
+      const look = (): void => {
+        const button = document
+          .querySelector('qd-login')
+          ?.shadowRoot?.querySelector('qd-instructor-login')?.shadowRoot;
+        seen.fades = Math.max(seen.fades, button?.getAnimations().length ?? 0);
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    await open(page, 'Pages/quiz-mcq.html');
+    await page.waitForTimeout(700); // long enough for the layout's last redraw and any fade
+    expect(await page.evaluate(() => (window as never as { seen: object }).seen)).toEqual({
+      fades: 0,
+    });
+  });
+
   test('keeps the gram clear of the page heading', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
     await open(page, 'Pages/gram-1.html');
