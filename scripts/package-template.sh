@@ -53,7 +53,6 @@ to_author() {
   rm -f "$XPR.bak"
 }
 to_author '${pd}/../../dita-demo' '${pd}/../out/oxygen'
-to_author '${pd}/../../dita-demo-course-map' '${pd}/../out/course-map'
 
 mkdir -p dist
 rm -f "$OUT"
@@ -63,7 +62,7 @@ rm -f "$OUT"
 # Not `grep -q`: it exits at the first match, unzip then dies of SIGPIPE, and
 # under pipefail that fails the check although the file is there.
 for f in template/resources/sonar-quiz.iife.js template/browsertest-quiz.opt \
-  template/browsertest-course-map.opt template/course-map/layout.js \
+  template/course-map/head.js template/course-map/layout.js \
   dita/browsertest-quiz.xpr dita/index.ditamap README.md \
   docs/index.html docs/classroom/test-day.html; do
   unzip -l "$OUT" | grep " ${f}\$" >/dev/null || {

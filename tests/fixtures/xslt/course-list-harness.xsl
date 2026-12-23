@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    Runs the Course map page stylesheet outside Oxygen (tests only), on a
+    Runs the topic page stylesheet outside Oxygen (tests only), on a
     header element, with dita.temp.dir as the only build property. Stands in
     for Oxygen's oxyf:getParameter and its copy_template mode.
 -->
@@ -9,7 +9,7 @@
     xmlns:oxyf="http://www.oxygenxml.com/functions"
     exclude-result-prefixes="#all" version="2.0">
     <xsl:import href="identity.xsl"/>
-    <xsl:import href="../../../dita/template/xslt/courseMapTopicPage.xsl"/>
+    <xsl:import href="../../../dita/template/xslt/customTopicPage.xsl"/>
 
     <xsl:param name="temp" as="xs:string"/>
     <xsl:output omit-xml-declaration="yes"/>

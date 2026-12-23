@@ -6,52 +6,55 @@
  * cannot reach. CSS custom properties do reach it, so the script reads every
  * colour from one of the --qd-* properties below.
  *
- * Every line here is commented out, so the panels keep their built-in look.
+ * Every line here is commented out, so the panels keep the template's dark look.
  * To restyle them, uncomment a line and change its value, then publish again
  * from Oxygen. No build step is needed: this file is not part of the script.
+ *
+ * The values shown are the template's own (course-map/models/base.css). The pages
+ * are always dark, because GramFrame is, so keep surfaces dark and text light.
  *
  * Keep text and the colour behind it at a contrast of at least 4.5:1 (WCAG AA).
  */
 
 :root {
   /* Type */
-  /* --qd-font-family: system-ui, -apple-system, sans-serif; */
+  /* --qd-font-family: 'Figtree', system-ui, sans-serif; */
 
   /* Text */
-  /* --qd-color-text: #333;          body text, headings */
-  /* --qd-color-text-muted: #555;    secondary text, hints (#666 is under 4.5:1 on the analysis cells) */
-  /* --qd-color-text-subtle: #999;   placeholders, timestamps */
-  /* --qd-color-on-accent: #fff;     text on primary, danger, success and neutral buttons */
-  /* --qd-color-on-dark: #fff;       text on the instructor bar */
+  /* --qd-color-text: #e6e6ee;          body text, headings */
+  /* --qd-color-text-muted: #adaec0;    secondary text, hints */
+  /* --qd-color-text-subtle: #adaec0;   placeholders, timestamps */
+  /* --qd-color-on-accent: #12131f;     text on primary, danger, success and neutral buttons */
+  /* --qd-color-on-dark: #e6e6ee;       text on the instructor bar */
   /* --qd-color-divider-on-dark: rgba(255, 255, 255, 0.35);  rule before Erase on that bar */
-  /* --qd-color-danger-on-dark: #ffcdd2;  Reset PINs and Erase All Data text on that bar */
+  /* --qd-color-danger-on-dark: #ff9d94;  Reset PINs and Erase All Data text on that bar */
 
   /* Surfaces and lines */
-  /* --qd-color-surface: #fff;       panels, dialogs, inputs */
-  /* --qd-color-surface-alt: #f5f5f5;  table headers, hover rows */
-  /* --qd-color-surface-muted: #e0e0e0;  cancel and disabled buttons */
-  /* --qd-color-border: #ccc;        input and panel borders */
-  /* --qd-color-border-subtle: #e0e0e0;  dividers between rows */
-  /* --qd-color-border-strong: #999; */
+  /* --qd-color-surface: #1b1d2c;       panels, dialogs, inputs */
+  /* --qd-color-surface-alt: #282b3e;  table headers, hover rows */
+  /* --qd-color-surface-muted: #3a3d53;  cancel and disabled buttons */
+  /* --qd-color-border: #6d7090;        input and panel borders */
+  /* --qd-color-border-subtle: #34374b;  dividers between rows */
+  /* --qd-color-border-strong: #8d90ad; */
   /* --qd-color-overlay: rgba(0, 0, 0, 0.5);  behind a dialog */
   /* --qd-color-shadow: rgba(0, 0, 0, 0.2); */
 
   /* Accent: buttons, links, focus */
-  /* --qd-color-primary: #0066cc; */
-  /* --qd-color-primary-strong: #0052a3;  hover, pressed */
-  /* --qd-color-primary-tint: #e8f1fb;    notices */
-  /* --qd-color-focus-ring: rgba(0, 102, 204, 0.45);  focus halo round fields (0.1 was too faint to see) */
-  /* --qd-color-neutral: #6c757d;         secondary buttons */
-  /* --qd-color-neutral-strong: #5a6268; */
+  /* --qd-color-primary: #aca2e5; */
+  /* --qd-color-primary-strong: #c9c2f0;  hover, pressed */
+  /* --qd-color-primary-tint: #2a2744;    notices */
+  /* --qd-color-focus-ring: rgba(255, 209, 102, 0.7);  focus halo round fields */
+  /* --qd-color-neutral: #b4b5c6;         secondary buttons */
+  /* --qd-color-neutral-strong: #d4d5e2; */
 
   /* States: correct, incorrect, attention */
-  /* --qd-color-success: #28a745; */
-  /* --qd-color-success-strong: #1a6b2d;  text */
-  /* --qd-color-success-tint: #d4edda;    background */
-  /* --qd-color-danger: #d32f2f;          also Erase and Delete buttons */
-  /* --qd-color-danger-strong: #b02a37;   text */
-  /* --qd-color-danger-tint: #ffebee;     background */
-  /* --qd-color-warning: #ff9800; */
-  /* --qd-color-warning-strong: #b26a00;  text */
-  /* --qd-color-warning-tint: #fff3e0;    background */
+  /* --qd-color-success: #7bd6a0; */
+  /* --qd-color-success-strong: #7bd6a0;  text */
+  /* --qd-color-success-tint: #17352a;    background */
+  /* --qd-color-danger: #ff9d94;          also Erase and Delete buttons */
+  /* --qd-color-danger-strong: #ff9d94;   text */
+  /* --qd-color-danger-tint: #44211f;     background */
+  /* --qd-color-warning: #ffd166; */
+  /* --qd-color-warning-strong: #ffd166;  text */
+  /* --qd-color-warning-tint: #3d3218;    background */
 }

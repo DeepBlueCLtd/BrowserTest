@@ -15,6 +15,7 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { submitStudentLogin } from '../helpers.js';
+import { chooseOption } from '../helpers';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -164,7 +165,7 @@ test.describe('Instructor Dynamic Answer Reveal', () => {
     await page.goto(`file://${ditaPath}/Pages/quiz-mixed.html`);
     const quizTable = page.locator('table.qd-quiz');
     const firstInput = quizTable.locator('.qd-quiz-input').first();
-    await firstInput.selectOption({ index: 1 });
+    await chooseOption(firstInput, 1);
 
     // Wait for save
     await page.waitForTimeout(500);

@@ -120,6 +120,15 @@ describe('quiz table accessibility and usability', () => {
       expect(document.querySelector('.qd-login-notice')?.textContent).toBe(LOGIN_NOTICE_TEXT);
     });
 
+    it("leaves no trace of the last student's results after logout", () => {
+      const table = numericTable();
+      startSession();
+      enhanceQuizTable(table, { interactive: true, pageId: 'quiz-numeric' });
+      table.querySelector('tbody td:nth-child(2)')!.classList.add('qd-answer-correct');
+      resetQuizTableToNonInteractive(table);
+      expect(table.querySelector('.qd-answer-correct, .qd-answer-incorrect')).toBeNull();
+    });
+
     it('removes the prompt and restores the author header for instructors (UX-04)', () => {
       const table = numericTable();
       enhanceQuizTable(table, { interactive: false });

@@ -19,19 +19,29 @@ layout fell apart, though the HTML itself was correct.
 |---|---|
 | `page-templates/wt_*.html` | Stock 28.1. `wt_terms.html` unchanged; the others drop the search input, and `wt_search.html` its results, each marked `TEMPLATE DELTA` (SRD 013 ANS-01/02) |
 | `page-templates/header.xml`, `footer.xml` | Stock 28.1 header plus the protection bars and `c-*` hook classes; no search box |
-| `page-templates-fragments/page-head.xml` | Ours: adds our five scripts (quiz included) to topic and main pages. Oxygen emits its own assets |
+| `page-templates-fragments/page-head.xml` | Ours: adds the layout and our five scripts (quiz included) to topic and main pages. Oxygen emits its own assets |
 | `oxygen-theme.css`, `oxygen.css`, `notes.css` | Stock. Never edit; override in `f13ldman.css` |
 | `f13ldman.css` | Ours, loaded last |
-| `xslt/` | Ours: protection bars, quiz config spans, answer encoding, question total. No override of Oxygen's asset lists |
+| `course-map/` | Ours: the layout, below |
+| `xslt/` | Ours: protection bars, quiz config spans, answer encoding, question total, course list. No override of Oxygen's asset lists |
 
-## The Course map layout
+## The layout
 
-`browsertest-course-map.opt` is a second descriptor in the same folder: the same template in the
-Course map layout. It swaps in `page-templates-fragments/page-head-course-map.xml` and
-`xslt/courseMap*Page.xsl`, and ships the `course-map/` folder. `xslt/inc/courseList.xsl` writes the
-list of pages into a hidden `#qd-course` span at publish time, and `course-map/layout.js` draws the
-layout from it. `course-map/` is also the source for the layout trial on the Pages site
-(`docs/layout-options/`). Keep the two descriptors otherwise the same; a test compares them.
+`course-map/` is the layout: the course on the left, one step at a time for students, the class's
+figures and an answer sheet beside the gram for instructors.
+
+| File | What it does |
+|---|---|
+| `xslt/inc/courseList.xsl` | Writes the list of pages into a hidden `#qd-course` span at publish time |
+| `course-map/head.js` | Marks the page as laid out before it is drawn, and pins Oxygen's dark scheme |
+| `course-map/layout.js` | Moves the published page into the layout. The quiz script still owns login, answers, marking and storage |
+| `course-map/models/*.css` | The palette (`base.css`) and the arrangement |
+
+If `layout.js` does not load, the page is an ordinary Oxygen page and the quiz still works. The
+palette has no CSS weight, so a value set in `browsertest-theme.css` wins over it.
+
+`layout.js` still styles the login, status and instructor panels from outside their Shadow DOM.
+After changing a component in `src/components/`, look at it in the demo.
 
 Nothing in the template names an Oxygen asset, so a future re-bundling should
 not break it again. `tests/unit/scripts/oxygen-template.test.ts` pins that.

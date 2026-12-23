@@ -1,20 +1,18 @@
 /*
- * Course map layout, part 2: builds the layout around the published page. It also holds the
- * other layouts of the trial (docs/layout-options/), which a publish from Oxygen never picks.
+ * The template's layout, part 2: builds the page around what Oxygen published. The course is
+ * always on the left, a student is taken through each page one step at a time, and an
+ * instructor gets the class's figures on the contents page and beside each gram.
  *
  * Deferred, and linked before GramFrame and the quiz script, so both start inside the
  * finished layout. It moves and wraps what Oxygen published and never rewrites it: the
  * quiz script still owns login, answers, marking and storage. If this file fails to
  * load, the page is the ordinary Oxygen page.
  *
- * Shared parts first (question rows, option lists, class figures), then one builder
- * for each layout. Trial code: docs/layout-options/README.md
- * says what adopting it would take.
+ * Shared parts first (question rows, option lists, class figures), then the layout itself.
  */
 (function () {
   'use strict';
 
-  var LX = window.LX;
   /** The course list the publish wrote into the page (dita/template/xslt/inc/courseList.xsl). */
   function publishedCourse(list) {
     return Array.prototype.map.call(list ? list.children : [], function (el) {
@@ -30,11 +28,11 @@
     });
   }
   var published = document.getElementById('qd-course');
-  var COURSE = window.LX_COURSE || publishedCourse(published); // the trial site generates its own
+  var COURSE = publishedCourse(published);
   // Oxygen writes each page's way back to the publication's root
   var toRoot = document.querySelector('meta[name="wh-path2root"]');
   var HOME = (toRoot && toRoot.getAttribute('content')) || '';
-  var CONTENTS = HOME + ((published && published.getAttribute('data-contents')) || (window.LX_COURSE ? 'page-index.html' : 'index.html'));
+  var CONTENTS = HOME + ((published && published.getAttribute('data-contents')) || 'index.html');
   var TOTAL = COURSE.reduce(function (n, p) {
     return n + p.questions;
   }, 0);
@@ -137,14 +135,17 @@
     var answered = marks.filter(function (m) {
       return m !== 'empty';
     }).length;
+    var correct = marks.filter(function (m) {
+      return m === 'correct';
+    }).length;
     return {
       marks: marks,
       answered: answered,
-      correct: marks.filter(function (m) {
-        return m === 'correct';
-      }).length,
+      correct: correct,
       filled: filled,
-      done: answered >= p.questions && filled >= p.cells,
+      // The quiz script's rule for a complete page (state-calculator): all of it right, not only answered
+      done: correct >= p.questions && filled >= p.cells,
+      tried: answered >= p.questions && filled >= p.cells,
       started: answered + filled > 0,
     };
   }
@@ -199,21 +200,6 @@
               return a.name.localeCompare(b.name);
             });
           resolve(students);
-        };
-      });
-    });
-  }
-  function saveSample() {
-    return openDb().then(function (db) {
-      return new Promise(function (resolve) {
-        var tx = db.transaction('students', 'readwrite');
-        window.LX_SAMPLE_CLASS.forEach(function (s) {
-          var record = Object.assign({}, s, { release: release });
-          tx.objectStore('students').put(record, 'qd/' + release + '/u' + s.serviceId);
-        });
-        tx.oncomplete = function () {
-          db.close();
-          resolve();
         };
       });
     });
@@ -456,32 +442,6 @@
   var STATE_TEXT = { correct: 'correct', incorrect: 'incorrect', pending: 'not checked yet', empty: 'not answered', filled: 'filled in' };
   var STATE_MARK = { correct: '✓', incorrect: '✗', pending: '…', empty: '', filled: '✓' };
 
-  /** Links to each question on the page, showing its state by mark as well as colour. */
-  function questionNav(label, go) {
-    var list = h('ol.lx-nav-list');
-    var nav = h('nav.lx-nav', { 'aria-label': label }, list);
-    nav.lxItems = rows.map(function (row, i) {
-      var a = h('a.lx-nav-item', { href: '#' + row.id }, h('span', { 'aria-hidden': 'true' }, String(i + 1)));
-      var state = h('span.lx-nav-mark', { 'aria-hidden': 'true' });
-      var words = sr('');
-      a.append(state, words);
-      a.addEventListener('click', function (e) {
-        e.preventDefault();
-        (go || jump)(row, i);
-      });
-      list.append(h('li', null, a));
-      return { row: row, link: a, mark: state, words: words, n: i + 1 };
-    });
-    onSync(function () {
-      nav.lxItems.forEach(function (item) {
-        var s = item.row.getAttribute('data-state');
-        item.link.setAttribute('data-state', s);
-        item.mark.textContent = STATE_MARK[s] || '';
-        item.words.textContent = 'Question ' + item.n + ', ' + (STATE_TEXT[s] || '');
-      });
-    });
-    return nav;
-  }
   function jump(row) {
     row.scrollIntoView({ block: 'center' });
     var control = $('input:checked, input, select:not(.lx-proxied)', row) || row;
@@ -523,10 +483,6 @@
     fields.forEach(function (row) {
       row.setAttribute('data-state', row.cells[1].textContent.trim() ? 'filled' : 'empty');
     });
-    // The quiz script's notice says "at the top of the page", which only the current layout can promise
-    $$('.qd-login-notice', article || document).forEach(function (el) {
-      if (/at the top of the page /.test(el.textContent)) el.textContent = el.textContent.replace('at the top of the page ', '');
-    });
     watchers.forEach(function (fn) {
       fn(who);
     });
@@ -536,16 +492,14 @@
 
   /*
    * The login, status and instructor panels draw inside Shadow DOM, which page styles cannot
-   * reach. The trial adds a stylesheet to each. Adopting a layout means moving these rules
-   * into the components.
+   * reach, so each gets a stylesheet here. These rules belong in the components: moving them
+   * there is the next step (docs/system/maintainers/decisions.md).
    */
   var SHADOW = {
     names: {
       'qd-student-answers': ':host{columns:220px auto;column-gap:20px;margin-top:10px}.qd-student-answer{font-size:13px;break-inside:avoid}.qd-timestamp{font-size:12px}',
       'qd-student-entries':
-        ':host{columns:260px auto;column-gap:20px}.qd-entry{break-inside:avoid;padding:5px 0;line-height:1.4}' +
-        // Names stay off a screen the class can see
-        (LX.chosen.id === 'spotlight' ? '.qd-entry-name{display:none}.qd-entry{font-size:17px}' : ''),
+        ':host{columns:260px auto;column-gap:20px}.qd-entry{break-inside:avoid;padding:5px 0;line-height:1.4}',
     },
     card: {
       'qd-login':
@@ -577,33 +531,12 @@
         ':host{display:contents}button{padding:8px 10px;font-size:13px}button.primary{background:none;color:var(--qd-color-text);border-color:var(--lx-input-line)}' +
         'button.primary:hover:not(:disabled){background:var(--qd-color-surface-alt)}button.outline-danger{width:100%}',
     },
-    row: {
-      'qd-login':
-        '.login-container{max-width:none;padding:0;border:0;background:none}.header-row{margin:0 0 6px;min-height:0}.title{margin:0;order:-1}' +
-        '.login-form{gap:10px}.field-label{font-size:12px}' +
-        'input,input.pin-input{width:150px;max-width:150px;box-sizing:border-box;font-size:15px;padding:8px 10px;background:var(--lx-input);color:var(--qd-color-text);border-color:var(--lx-input-line)}' +
-        'input::placeholder{color:var(--qd-color-text-muted);opacity:1}button.login-btn{font-size:14px;font-weight:600;padding:10px 18px}' +
-        '.hint-message,.error-message,.notice-message{font-size:13px}',
-      'qd-instructor-login':
-        'button.instructor-btn{padding:9px 14px;font-size:14px;background:none;color:var(--qd-color-text);border:1px solid var(--lx-input-line)}button.instructor-btn:hover{background:var(--qd-color-surface-alt)}',
-      'qd-status':
-        '.status-panel{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:0;border:0;background:none}.user-label{display:none}' +
-        '.user-info{font-size:14px;font-weight:600}.bottom-row{order:-1}.progress-text{font-size:14px}' +
-        '.logout-button{background:none;color:var(--qd-color-text);border:1px solid var(--lx-input-line);font-size:13px;padding:6px 12px}.logout-button:hover{background:var(--qd-color-surface-alt)}',
-      'qd-instructor':
-        '.instructor-panel{gap:8px}.instructor-title,.toggle-label{color:var(--qd-color-text);font-size:14px}.toggle-label{margin-right:6px}' +
-        '.danger-zone{border-color:var(--lx-input-line)}button.primary,button.logout{background:none;color:var(--qd-color-text);border-color:var(--lx-input-line)}' +
-        'button.primary:hover,button.logout:hover{background:var(--qd-color-surface-alt)}',
-      buttons:
-        'button.primary{background:none;color:var(--qd-color-text);border-color:var(--lx-input-line)}button.primary:hover:not(:disabled){background:var(--qd-color-surface-alt)}',
-    },
   };
   function styleShadows() {
-    var set = SHADOW[document.body.getAttribute('data-panel') || 'card'];
     var visit = function (el) {
       if (!el || !el.shadowRoot) return;
       var tag = el.localName;
-      var css = set[tag] || (/^qd-instructor-(export|backup|manage)$/.test(tag) ? set.buttons : SHADOW.names[tag] || '');
+      var css = SHADOW.card[tag] || (/^qd-instructor-(export|backup|manage)$/.test(tag) ? SHADOW.card.buttons : SHADOW.names[tag] || '');
       if (css) {
         css += 'button:focus-visible,input:focus-visible,.toggle-label:focus-within{outline:3px solid var(--lx-focus);outline-offset:2px}@media print{button{display:none!important}}';
         // Last in adoptedStyleSheets, so equal rules here win over the component's own
@@ -703,16 +636,6 @@
     });
     return box;
   }
-  function personLine(s) {
-    var t = { answered: 0, correct: 0, first: 0 };
-    COURSE.forEach(function (p) {
-      var x = theirs(s, p);
-      t.answered += x.answered;
-      t.correct += x.correct;
-      t.first += x.first;
-    });
-    return t;
-  }
   function table(caption, heads, lines, cls) {
     var tr = h('tr');
     heads.forEach(function (x) {
@@ -749,17 +672,6 @@
     });
     return { brief: brief, grams: grams, answers: answers };
   }
-  /** "Figure 1. 100 to 300 Hz, 0 to 40 s", read from the gram's own settings. */
-  function gramCaptions() {
-    return gramTables.map(function (t) {
-      var v = {};
-      Array.prototype.forEach.call(t.rows, function (r) {
-        if (r.cells.length === 2) v[r.cells[0].textContent.trim()] = r.cells[1].textContent.trim();
-      });
-      return v['freq-start'] + ' to ' + v['freq-end'] + ' Hz, ' + v['time-start'] + ' to ' + v['time-end'] + ' s';
-    });
-  }
-
   /**
    * A Next button that checks an uncommitted answer first, so its result is seen before moving
    * on. Pressing the button takes focus from the answer, which is what checks it, so note the
@@ -778,479 +690,7 @@
     });
   }
 
-  // ================================================================ 1. Workbench
-
-  /*
-   * The gram stays put on the left; the answer sheet docks on the right and scrolls by itself.
-   * Pages without a gram put the questions on the bench and a question list in the dock.
-   */
-  function workbench() {
-    var dock = h('aside.lx-dock', { 'aria-label': kind === 'gram' ? 'Answer sheet' : 'Your progress and tools' });
-    var bench = h('div.lx-bench', { tabindex: '-1' });
-    panelSlot(function (slot) {
-      dock.append(slot);
-    });
-    var nav = pager();
-    if (nav) $('.wh_header_flex_container').append(nav);
-
-    if (kind === 'home') {
-      var home = $('.wh_content_area');
-      home.append(bench, dock);
-      bench.append($('.wh_content_flex_container', home));
-      return;
-    }
-    var parts = split();
-    var head = h('header.lx-head', null, title);
-    parts.brief.forEach(function (el) {
-      head.append(el);
-    });
-    bench.append(head);
-    parts.grams.forEach(function (el) {
-      bench.append(el);
-    });
-    article.append(bench, dock);
-
-    body.hidden = true; // emptied: its parts are on the bench and in the dock
-    if (kind === 'gram') {
-      var sheet = h('div.lx-sheet', { tabindex: '0', role: 'region', 'aria-label': 'Answers' });
-      parts.answers.forEach(function (el) {
-        sheet.append(el);
-      });
-      dock.append(sheet);
-      splitter(bench);
-    } else {
-      parts.answers.forEach(function (el) {
-        bench.append(el);
-      });
-      if (rows.length) dock.append(h('h2.lx-dock-head', null, 'On this page'), questionNav('Questions on this page'));
-    }
-    if (kind === 'index') {
-      indexRows(function (p, meta, who) {
-        if (who === 'instructor') {
-          var f = pageFirst(p);
-          meta.append(h('span.lx-num', null, f.share === null ? '–' : f.share + '%'), h('small', null, p.questions ? 'right first time' : workLabel(p)));
-        } else if (who === 'student' && (p.questions || p.cells)) {
-          var m = mine(p);
-          meta.append(squares(p, m), h('span.lx-num', null, m.answered + m.filled + '/' + (p.questions + p.cells)), sr(figures(p, m)));
-        } else meta.append(h('small', null, workLabel(p)));
-      });
-      bench.append(
-        classSection(function (box) {
-          box.append(
-            table(
-              'The class',
-              ['Student', 'Service ID', 'Answered', 'Correct', 'Right first time'],
-              students.map(function (s) {
-                var t = personLine(s);
-                return [
-                  s.name,
-                  h('span.lx-num', null, s.serviceId),
-                  h('span.lx-meter', { style: '--share:' + t.answered / TOTAL }, h('b', null, t.answered + ' of ' + TOTAL)),
-                  h('span.lx-num', null, String(t.correct)),
-                  h('span.lx-num', null, t.answered ? Math.round((t.first / t.answered) * 100) + '%' : '–'),
-                ];
-              }),
-              'lx-class-table',
-            ),
-          );
-        }),
-      );
-    }
-  }
-  /** The divider between gram and sheet: drag it, or focus it and use the arrow keys. */
-  function splitter(bench) {
-    var KEY = 'bt-layout-dock';
-    var width = Math.max(340, Math.min(420, window.innerWidth * 0.28)); // the gram keeps the larger share
-    try {
-      width = Number(window.localStorage.getItem(KEY)) || width;
-    } catch {
-      /* ignore */
-    }
-    var bar = h('div.lx-splitter', {
-      role: 'separator',
-      tabindex: '0',
-      'aria-orientation': 'vertical',
-      'aria-label': 'Width of the answer sheet',
-      'aria-valuemin': '320',
-      'aria-valuemax': '720',
-    });
-    var set = function (w) {
-      width = Math.max(320, Math.min(720, Math.round(w)));
-      article.style.setProperty('--lx-dock', width + 'px');
-      bar.setAttribute('aria-valuenow', width);
-      try {
-        window.localStorage.setItem(KEY, width);
-      } catch {
-        /* ignore */
-      }
-    };
-    set(width);
-    bar.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowLeft') set(width + 20);
-      else if (e.key === 'ArrowRight') set(width - 20);
-      else return;
-      e.preventDefault();
-    });
-    bar.addEventListener('pointerdown', function (e) {
-      bar.setPointerCapture(e.pointerId);
-      e.preventDefault();
-    });
-    bar.addEventListener('pointermove', function (e) {
-      if (bar.hasPointerCapture(e.pointerId)) set(article.getBoundingClientRect().right - e.clientX);
-    });
-    bench.after(bar);
-  }
-
-  // ================================================================ 2. Spotlight
-
-  /*
-   * One question at a time, large, with every option in view. The strip along the foot is the
-   * way through the page. On a gram page the gram stays above and the question docks beneath.
-   * For an instructor the same stage is a debrief: nothing is revealed until asked for.
-   */
-  function spotlight() {
-    panelSlot(function (s) {
-      document.body.append(s);
-    });
-    onSync(function (who) {
-      document.body.setAttribute('data-panel', who === 'none' && kind !== 'gram' ? 'card' : 'row');
-    });
-    if (kind === 'home') return;
-
-    var parts = split();
-    var brief = h('header.lx-brief', null, title);
-    parts.brief.forEach(function (el) {
-      brief.append(el);
-    });
-    var stage = h('div.lx-stage', { tabindex: '0', role: 'region', 'aria-label': kind === 'index' ? 'Pages' : 'Current step' });
-    parts.answers.forEach(function (el) {
-      stage.append(el);
-    });
-    article.append(brief);
-    body.hidden = true; // emptied: its parts are in the brief, the gram area and the stage
-    if (parts.grams.length) {
-      var top = h('div.lx-gram', { tabindex: '0', role: 'region', 'aria-label': 'Gram' });
-      parts.grams.forEach(function (el) {
-        top.append(el);
-      });
-      article.append(top);
-    }
-    if (kind === 'reading') return;
-    article.append(stage);
-    if (kind === 'index') return spotlightIndex();
-
-    // One step for each analysis field and question; a grid table is one step by itself
-    var steps = [];
-    fields.forEach(function (row, i) {
-      steps.push({ el: row, box: analysis, label: 'Analysis field ' + (i + 1), short: String.fromCharCode(65 + i), type: 'field' });
-    });
-    if (analysis && !formLike) steps.push({ el: analysis, box: analysis, label: 'Analysis table', short: 'A', type: 'grid' });
-    rows.forEach(function (row, i) {
-      steps.push({ el: row, box: quiz, label: 'Question ' + (i + 1), short: String(i + 1), type: 'question' });
-    });
-    var end = h('section.lx-end', { tabindex: '-1', 'aria-label': 'End of this page' });
-    stage.append(end);
-    steps.push({ el: end, box: end, label: 'Summary', short: 'End', type: 'end' });
-
-    var at = 0;
-    try {
-      at = Math.min(steps.length - 1, Number(window.sessionStorage.getItem('bt-step-' + pageId)) || 0);
-    } catch {
-      /* ignore */
-    }
-    var holders = parts.answers.concat(end);
-    var strip = h('ol.lx-strip-list');
-    steps.forEach(function (s, i) {
-      s.words = sr(s.label);
-      s.mark = h('span.lx-nav-mark', { 'aria-hidden': 'true' });
-      s.link = h('button.lx-nav-item', { type: 'button', onclick: go.bind(null, i, true) }, h('span', { 'aria-hidden': 'true' }, s.short), s.mark, s.words);
-      strip.append(h('li', { 'data-type': s.type }, s.link));
-    });
-    var back = h('button.lx-back', { type: 'button', onclick: function () { go(at - 1, true); } }, 'Back');
-    var next = h('button.lx-next', { type: 'button' }, 'Next');
-    var foot = h('nav.lx-strip', { 'aria-label': 'Steps on this page' }, back, strip, next);
-    article.append(foot);
-
-    // The debrief: show the right answer, then what the class put
-    var reveal = h('button.lx-reveal', { type: 'button', 'aria-pressed': 'false' }, 'Show the right answer');
-    reveal.addEventListener('click', function () {
-      var on = stage.classList.toggle('lx-revealed');
-      reveal.setAttribute('aria-pressed', String(on));
-      reveal.textContent = on ? 'Hide the right answer' : 'Show the right answer';
-    });
-    var tally = h('p.lx-tally', { role: 'status' });
-    stage.append(h('div.lx-debrief', null, reveal, tally));
-
-    function go(i, focus) {
-      at = Math.max(0, Math.min(steps.length - 1, i));
-      try {
-        window.sessionStorage.setItem('bt-step-' + pageId, at);
-      } catch {
-        /* ignore */
-      }
-      if (stage.classList.contains('lx-revealed')) reveal.click();
-      show();
-      if (!focus) return;
-      var el = steps[at].el;
-      var target = $('.lx-options input:checked, .lx-options input, input.qd-quiz-input, .qd-editable', el);
-      (target || el).focus({ preventScroll: true });
-      stage.scrollTop = 0;
-    }
-    checkFirst(
-      next,
-      function () {
-        return steps[at].el.getAttribute('data-state') === 'pending';
-      },
-      function () {
-        go(at + 1, true);
-      },
-    );
-    function show() {
-      var cur = steps[at];
-      steps.forEach(function (s) {
-        s.el.classList.toggle('lx-off', s !== cur);
-        if (s === cur) s.link.setAttribute('aria-current', 'step');
-        else s.link.removeAttribute('aria-current');
-      });
-      holders.forEach(function (box) {
-        box.classList.toggle('lx-off', !(box === cur.box || box.contains(cur.box)));
-      });
-      stage.setAttribute('data-step', cur.type);
-      back.disabled = at === 0;
-      next.hidden = at === steps.length - 1;
-      var pending = cur.el.getAttribute('data-state') === 'pending';
-      next.textContent = pending ? 'Check answer' : steps[at + 1] && steps[at + 1].type === 'end' ? 'Finish' : 'Next';
-      if (role() === 'instructor' && cur.type === 'question' && here) {
-        var r = question(here, rows.indexOf(cur.el));
-        tally.textContent = r.given.length + ' of ' + students.length + ' students have answered';
-      } else tally.textContent = '';
-    }
-    onSync(function (who) {
-      steps.forEach(function (s) {
-        var state = s.el.getAttribute('data-state') || '';
-        if (who === 'instructor') state = '';
-        s.link.setAttribute('data-state', state);
-        s.mark.textContent = STATE_MARK[state] || '';
-        s.words.textContent = s.label + (STATE_TEXT[state] ? ', ' + STATE_TEXT[state] : '');
-      });
-      summary(who);
-      show();
-    });
-    function summary(who) {
-      var n = neighbours().next;
-      var missed = steps.filter(function (s) {
-        return s.type === 'question' && s.el.getAttribute('data-state') !== 'correct';
-      });
-      var right = rows.length - missed.length;
-      end.replaceChildren();
-      if (who === 'student') {
-        end.append(
-          h('p.lx-score', null, h('strong', null, String(right)), ' of ' + rows.length + ' correct'),
-          missed.length
-            ? h(
-                'p.lx-missed',
-                null,
-                'Go back to: ',
-                missed.map(function (s) {
-                  return h('button.lx-chip', { type: 'button', onclick: go.bind(null, steps.indexOf(s), true) }, s.label);
-                }),
-              )
-            : h('p', null, 'Every question on this page is right.'),
-        );
-        if (!rows.length) end.replaceChildren(h('p.lx-score', null, 'That is the end of this page.'));
-      } else end.append(h('p.lx-score', null, 'End of ' + title.textContent.trim()));
-      end.append(
-        h(
-          'p.lx-onward',
-          null,
-          n ? h('a.lx-go', { href: HOME + n.href }, 'Next page: ' + n.title) : null,
-          h('a', { href: CONTENTS }, 'All pages'),
-        ),
-      );
-    }
-    show();
-  }
-  function spotlightIndex() {
-    var hero = h('div.lx-hero');
-    $('.item-list', article).before(hero);
-    indexRows(function (p, meta, who, row) {
-      if (who === 'instructor') {
-        var f = pageFirst(p);
-        meta.append(f.share === null ? workLabel(p) : f.share + '% right first time');
-      } else if (who === 'student' && (p.questions || p.cells)) {
-        var m = mine(p);
-        row.setAttribute('data-done', m.done);
-        meta.append(m.done ? m.correct + ' of ' + p.questions + ' correct' : figures(p, m));
-        if (m.done && !p.questions) meta.textContent = 'All fields filled in';
-      } else meta.append(workLabel(p));
-    });
-    onSync(function (who) {
-      hero.replaceChildren();
-      var work = COURSE.filter(function (p) {
-        return p.questions || p.cells;
-      });
-      if (who === 'student') {
-        var todo = work.filter(function (p) {
-          return !mine(p).done;
-        })[0];
-        if (!todo) return hero.append(h('h2', null, 'Every page is complete'));
-        hero.append(
-          h('h2', null, mine(todo).started ? 'Carry on with ' + todo.title : 'Next: ' + todo.title),
-          h('p', null, figures(todo, mine(todo))),
-          h('a.lx-go', { href: HOME + todo.href }, mine(todo).started ? 'Carry on' : 'Start'),
-        );
-      } else if (who === 'instructor') {
-        var worst = null;
-        work.forEach(function (p) {
-          for (var q = 0; q < p.questions; q++) {
-            var r = question(p, q);
-            var share = r.given.length > 2 ? r.first / r.given.length : 1;
-            if (!worst || share < worst.share) worst = { p: p, q: q, share: share, r: r };
-          }
-        });
-        if (!worst || !worst.r.given.length) return hero.append(h('h2', null, 'No answers to debrief yet'));
-        var stepNo = (worst.p.cells && worst.q !== undefined ? worst.p.cells : 0) + worst.q;
-        hero.append(
-          h('h2', null, 'Start the debrief with ' + worst.p.title + ', question\u00a0' + (worst.q + 1)),
-          h('p', null, 'Only ' + worst.r.first + ' of ' + worst.r.given.length + ' got it right first time, the fewest on the course.'),
-          h(
-            'a.lx-go',
-            {
-              href: HOME + worst.p.href,
-              onclick: function () {
-                window.sessionStorage.setItem('bt-step-' + worst.p.id, stepNo);
-              },
-            },
-            'Open that question',
-          ),
-        );
-      } else hero.append(h('h2', null, plural(work.length, 'page') + ', ' + plural(TOTAL, 'question')), h('p', null, 'Log in to answer them. Your answers are saved as you go.'));
-    });
-  }
-
-  // ================================================================ 3. Answer book
-
-  /*
-   * An examination paper: one measured column, numbered questions, every option printed, and a
-   * margin for the marks. It scrolls as a document and prints as one.
-   */
-  function answerBook() {
-    var front = h('div.lx-front', { role: 'group', 'aria-label': 'Candidate' });
-    panelSlot(function (slot) {
-      front.append(slot);
-    });
-    onSync(function (who) {
-      document.body.setAttribute('data-panel', who === 'student' ? 'card' : 'row');
-    });
-    if (kind === 'home') {
-      $('.wh_content_area').prepend(front);
-      return;
-    }
-    article.classList.add('lx-paper');
-    var parts = split();
-    var head = h('header.lx-head', null, h('p.lx-series', null, release), title);
-    if (here) head.append(h('p.lx-rubric', null, workLabel(here) + '.'));
-    parts.brief.forEach(function (el) {
-      head.append(el);
-    });
-    head.append(front);
-    article.prepend(head);
-
-    var captions = gramCaptions();
-    gramTables.forEach(function (t, i) {
-      var box = t.parentElement;
-      box.classList.add('lx-figure');
-      box.id = 'figure-' + (i + 1);
-      box.setAttribute('tabindex', '-1');
-      box.after(h('p.lx-caption', null, h('b', null, 'Figure ' + (i + 1) + '. '), captions[i]));
-    });
-    if (gramTables.length) {
-      parts.answers.forEach(function (el) {
-        var h2 = $('h2', el);
-        if (!h2) return;
-        var links = h('p.lx-refer', null, 'Refer to ');
-        gramTables.forEach(function (_t, i) {
-          if (i) links.append(' and ');
-          links.append(h('a', { href: '#figure-' + (i + 1) }, 'Figure ' + (i + 1)));
-        });
-        h2.after(links);
-      });
-    }
-    if (rows.length) {
-      var tally = h('p.lx-paper-end', { role: 'status' });
-      quiz.closest('.simpletable-container').after(tally);
-      onSync(function (who) {
-        var n = rows.filter(function (r) {
-          return /correct/.test(r.getAttribute('data-state'));
-        }).length;
-        tally.textContent = who === 'student' ? n + ' of ' + rows.length + ' answered on this page' : '';
-      });
-      onSync(function () {
-        rows.forEach(function (row, i) {
-          var m = $('.lx-margin', row);
-          if (!revealed()) return m && m.remove();
-          if (!m) {
-            m = h('td.lx-margin.lx-class-only');
-            row.append(m);
-          }
-          var r = here ? question(here, i) : { given: [] };
-          var text = r.given.length ? Math.round((r.first / r.given.length) * 100) + '%' : '–';
-          if (m.getAttribute('data-text') !== text) {
-            m.setAttribute('data-text', text);
-            m.replaceChildren(h('b', null, text), h('small', null, 'first time'));
-          }
-        });
-      });
-    }
-    if (kind === 'index') {
-      indexRows(function (p, meta, who) {
-        if (who === 'instructor') {
-          var f = pageFirst(p);
-          meta.append(f.share === null ? '–' : f.share + '% first time');
-        } else if (who === 'student' && (p.questions || p.cells)) {
-          var m = mine(p);
-          meta.append(m.done && p.questions ? m.correct + ' / ' + p.questions : m.started || m.done ? stateWord(m) : '–');
-          meta.append(sr(', ' + figures(p, m)));
-        } else meta.append(p.questions ? plural(p.questions, 'question') : p.cells ? plural(p.cells, 'field') : '–');
-      });
-      var scored = COURSE.filter(function (p) {
-        return p.questions;
-      });
-      article.append(
-        classSection(function (box) {
-          box.append(
-            h('h2', null, 'Register of marks'),
-            table(
-              'Correct answers on each page, by student',
-              ['Candidate'].concat(
-                scored.map(function (p) {
-                  return h('span.lx-turn', null, p.title + ' (' + p.questions + ')');
-                }),
-                'Total',
-                'First time',
-              ),
-              students.map(function (s) {
-                var t = personLine(s);
-                return [h('span', null, s.name, h('small', null, ' ' + s.serviceId))].concat(
-                  scored.map(function (p) {
-                    var x = theirs(s, p);
-                    return x.answered ? String(x.correct) : '–';
-                  }),
-                  h('b', null, String(t.correct)),
-                  t.answered ? Math.round((t.first / t.answered) * 100) + '%' : '–',
-                );
-              }),
-              'lx-register',
-            ),
-          );
-        }),
-      );
-    }
-    var nav = pager();
-    if (nav) article.append(nav);
-  }
-
-  // ================================================================ 4. Course map
+  // ================================================================ the course map
 
   /*
    * The whole course is always on the left, with progress on every page. Questions sit two
@@ -1377,10 +817,10 @@
     }
     var nav = pager();
     if (nav) article.append(nav);
-    if (LX.chosen.id === 'course-steps') courseSteps(parts, railItem);
+    courseSteps(parts, railItem);
   }
 
-  // ================================================================ 5. Course map, step by step
+  // ================================================================ step by step
 
   /*
    * The course map, with a student taken through each page one question at a time. The page's
@@ -1578,7 +1018,7 @@
       line.replaceChildren();
       if (who !== 'student') return;
       var todo = COURSE.filter(function (p) {
-        return (p.questions || p.cells) && !mine(p).done;
+        return (p.questions || p.cells) && !mine(p).tried;
       })[0];
       if (todo) line.append(h('a.lx-go', { href: HOME + todo.href }, (mine(todo).started ? 'Carry on with ' : 'Start ') + todo.title));
     });
@@ -1589,99 +1029,11 @@
     return { lxCell: h('td', { 'data-heat': pct >= 80 ? 3 : pct >= 60 ? 2 : pct >= 40 ? 1 : 0 }, pct + '%' + (part ? '*' : '')) };
   }
 
-  // ================================================================ the trial bar
-
-  function enterAs(who) {
-    return saveSample().then(function () {
-      var now = Date.now();
-      window.sessionStorage.removeItem('qd/state');
-      window.sessionStorage.removeItem('qd/instructor');
-      window.sessionStorage.removeItem('qd/instructor/showAnswers');
-      var session = {
-        serviceId: who === 'instructor' ? 'INSTRUCTOR' : '30012345',
-        name: who === 'instructor' ? 'Instructor' : 'J Smith',
-        release: release,
-        loginTime: new Date(now).toISOString(),
-        lastActivity: new Date(now).toISOString(),
-        expiresAt: new Date(now + 600000).toISOString(),
-        instructorUnlocked: false,
-      };
-      window.sessionStorage.setItem('qd/session', JSON.stringify(session));
-      if (who === 'instructor') window.sessionStorage.setItem('qd/instructor', 'pwd'); // the demo's published password
-      window.sessionStorage.setItem('bt-just-entered', '1');
-      window.location.reload();
-    });
-  }
-  LX.enterAs = enterAs;
-  // A real login tells the panels when its figures are ready; this entry skips login, so say it here
-  if (window.sessionStorage.getItem('bt-just-entered')) {
-    window.sessionStorage.removeItem('bt-just-entered');
-    [300, 1000].forEach(function (ms) {
-      window.setTimeout(function () {
-        document.dispatchEvent(new CustomEvent('qd:cache-rebuild', { detail: {} }));
-      }, ms);
-    });
-  }
-  function trialBar() {
-    var hidden = false;
-    try {
-      hidden = window.sessionStorage.getItem('bt-layout-bar') === '0';
-    } catch {
-      /* ignore */
-    }
-    if (hidden || !window.LX_SAMPLE_CLASS) return; // a real publish has no sample class, and no bar
-    var picks = h('span.lx-trial-group', { role: 'group', 'aria-label': 'Layout' });
-    LX.layouts.forEach(function (l) {
-      if (!l.trial && l !== LX.chosen) return;
-      var url = new URL(window.location.href);
-      url.searchParams.set('layout', l.id);
-      picks.append(h('a', { href: url.toString(), 'aria-current': l === LX.chosen ? 'true' : null }, l.label));
-    });
-    var who = h('span.lx-trial-group', { role: 'group', 'aria-label': 'View as' });
-    [['student', 'Student'], ['instructor', 'Instructor']].forEach(function (r) {
-      who.append(
-        h('button', { type: 'button', 'aria-pressed': String(role() === r[0]), onclick: enterAs.bind(null, r[0]) }, r[1]),
-      );
-    });
-    who.append(
-      h(
-        'button',
-        {
-          type: 'button',
-          'aria-pressed': String(role() === 'none'),
-          onclick: function () {
-            ['qd/session', 'qd/state', 'qd/instructor', 'qd/instructor/showAnswers'].forEach(function (k) {
-              window.sessionStorage.removeItem(k);
-            });
-            window.location.reload();
-          },
-        },
-        'Logged out',
-      ),
-    );
-    document.body.prepend(
-      h(
-        'div.lx-trial',
-        { role: 'region', 'aria-label': 'Layout trial' },
-        h('span.lx-trial-label', null, 'Trial layout'),
-        picks,
-        h('span.lx-trial-label', null, 'View with a sample class as'),
-        who,
-        h('a.lx-trial-about', { href: LX.base + 'about.html' }, 'What to try'),
-      ),
-    );
-  }
-
   // ================================================================ go
 
-  if (LX.chosen.id === 'current') {
-    trialBar();
-    return;
-  }
   document.body.classList.add('lx', 'on-' + kind);
   prepareTables();
-  ({ workbench: workbench, spotlight: spotlight, 'answer-book': answerBook, 'course-map': courseMap, 'course-steps': courseMap })[LX.chosen.id]();
-  trialBar();
+  courseMap();
 
   var instructorView = function (on) {
     return function () {

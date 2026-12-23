@@ -10,8 +10,8 @@ describe('student help text', () => {
   const body = getHelpContent('status').body;
 
   it('describes the three page states as the state calculator defines them', () => {
-    expect(body).toContain('every question on the page answered correctly');
-    expect(body).toContain('started, with some questions unanswered or incorrect');
+    expect(body).toContain('every question correct and every analysis field filled in');
+    expect(body).toContain('started, with something unanswered, incorrect or not filled in');
     expect(body).toContain('not started');
   });
 

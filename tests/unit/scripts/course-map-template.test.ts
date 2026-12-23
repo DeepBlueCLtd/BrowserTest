@@ -1,9 +1,9 @@
 /**
- * The Course map layout as an Oxygen template.
+ * The template's layout: the course on the left, one step at a time.
  *
  * Oxygen is not available in CI. These run its course list on files shaped
- * like DITA-OT's temporary folder, and pin the wiring of the second template
- * descriptor, so that a publish is the only thing left to prove.
+ * like DITA-OT's temporary folder, and pin how the descriptor wires it in, so
+ * that a publish is the only thing left to prove.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -150,63 +150,54 @@ describe('courseList.xsl: the course list written at publish time', () => {
   }, 30_000);
 });
 
-describe('Course map template descriptor', () => {
-  const quizOpt = read('dita/template/browsertest-quiz.opt');
-  const mapOpt = read('dita/template/browsertest-course-map.opt');
-  const lines = (opt: string): string[] =>
-    opt
-      .replace(/<!--[\s\S]*?-->/g, '')
-      .replace(/<(name|description)>[^<]*<\/\1>/g, '')
-      .split('\n')
-      .map((l) => l.trim())
-      .filter(Boolean);
+describe('the layout in the template descriptor', () => {
+  const opt = read('dita/template/browsertest-quiz.opt');
 
-  it("differs from today's only in the head fragment, the page stylesheets and its folder", () => {
-    const today = lines(quizOpt);
-    const added = lines(mapOpt).filter((l) => !today.includes(l));
-    expect([...new Set(added)]).toEqual([
-      'file="page-templates-fragments/page-head-course-map.xml"',
-      'file="xslt/courseMapMainPage.xsl"',
-      'file="xslt/courseMapTopicPage.xsl"',
-      '<include name="course-map/**/*"/>',
-    ]);
-    const dropped = today.filter((l) => !lines(mapOpt).includes(l));
-    expect([...new Set(dropped)]).toEqual([
-      'file="page-templates-fragments/page-head.xml"',
-      'file="xslt/customMainPage.xsl"',
-      'file="xslt/customTopicPage.xsl"',
+  it('is the only descriptor, so a scenario cannot pick an old layout', () => {
+    expect(readdirSync(template).filter((f) => f.endsWith('.opt'))).toEqual([
+      'browsertest-quiz.opt',
     ]);
   });
 
   it('names only files that exist', () => {
-    for (const [, file] of mapOpt.matchAll(/\bfile="([^"]+)"/g)) {
+    for (const [, file] of opt.matchAll(/\bfile="([^"]+)"/g)) {
       if (file === 'oxygen-tiles.png') continue; // the gallery picture, absent today too
       expect(existsSync(resolve(template, file ?? '')), file).toBe(true);
     }
   });
 
-  it('loads every script the ordinary template does, after the layout', () => {
-    const src = (file: string): string[] =>
-      [
-        ...read(`dita/template/page-templates-fragments/${file}`).matchAll(
-          /(?:src|href)="\$\{oxygen-webhelp-assets-dir\}\/template\/([^?"]+)/g,
-        ),
-      ].map((m) => m[1] ?? '');
-    const map = src('page-head-course-map.xml');
-    const own = map.filter((f) => f.startsWith('course-map/'));
-    expect(map).toEqual([...own, ...src('page-head.xml')]);
-    expect(own.slice(-2)).toEqual(['course-map/head.js', 'course-map/layout.js']);
-    for (const f of own) expect(existsSync(resolve(template, f)), f).toBe(true);
+  it('ships the layout, and loads it before GramFrame and the quiz script', () => {
+    expect(opt).toContain('<include name="course-map/**/*"/>');
+    const head = read('dita/template/page-templates-fragments/page-head.xml');
+    const files = [
+      ...head.matchAll(/(?:src|href)="\$\{oxygen-webhelp-assets-dir\}\/template\/([^?"]+)/g),
+    ].map((m) => m[1] ?? '');
+    expect(files.slice(0, 5)).toEqual([
+      'course-map/models/base.css',
+      'course-map/models/course-map.css',
+      'course-map/models/course-steps.css',
+      'course-map/head.js',
+      'course-map/layout.js',
+    ]);
+    expect(files).toContain('resources/gramframe.bundle.js');
+    expect(files.at(-1)).toBe('resources/sonar-quiz.iife.js');
+    for (const f of files) expect(existsSync(resolve(template, f)), f).toBe(true);
+    // head.js marks the page before it is drawn; the rest wait for the page
+    expect(head).toMatch(/<script src="[^"]*course-map\/head\.js/);
+    expect(head).toMatch(/<script defer="defer" src="[^"]*course-map\/layout\.js/);
   });
 
-  it("the project file publishes it to its own folder and database, not over today's", () => {
-    const xpr = read('dita/dita/browsertest-quiz.xpr');
-    const scenario = xpr
-      .split('<ditaScenario>')
-      .find((s) => s.includes('<String>BrowserTest Quiz, Course map</String>'));
-    expect(scenario).toContain('<String>browsertest-course-map.opt</String>');
-    expect(scenario).toContain('<String>${pd}/../../dita-demo-course-map</String>');
-    expect(scenario).toContain('<String>BrowserTestCourseMapDB</String>');
+  // `npm run build:dita` copies it there; an Oxygen publish does too
+  it.each([
+    'head.js',
+    'layout.js',
+    'models/base.css',
+    'models/course-map.css',
+    'models/course-steps.css',
+  ])("the committed demo carries the template's %s", (file) => {
+    expect(read(`dita-demo/oxygen-webhelp/template/course-map/${file}`)).toBe(
+      read(`dita/template/course-map/${file}`),
+    );
   });
 });
 

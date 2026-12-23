@@ -1,5 +1,6 @@
 <!--
-    The template's own scripts, added to the head of topic and main pages.
+    The template's own scripts and the layout's styles, added to the head of
+    topic and main pages.
 
     Oxygen emits its own CSS and scripts through <whc:page_css> and
     <whc:page_libraries> in the page layouts. This fragment only adds ours on top,
@@ -11,8 +12,17 @@
     pages need it for the quiz and analysis tables. See the <html-fragments>
     section of browsertest-quiz.opt. The <head> wrapper is ignored: only its children
     are copied into the output.
+
+    Order matters. course-map/head.js is not deferred, so the page is marked as
+    laid out before it is drawn. course-map/layout.js comes before GramFrame and
+    the quiz script, so both start inside the finished layout.
 -->
 <head xmlns="http://www.w3.org/1999/xhtml" xmlns:whc="http://www.oxygenxml.com/webhelp/components" whc:version="28.1">
+    <link rel="stylesheet" type="text/css" href="${oxygen-webhelp-assets-dir}/template/course-map/models/base.css?buildId=${oxygen-webhelp-build-number}"/>
+    <link rel="stylesheet" type="text/css" href="${oxygen-webhelp-assets-dir}/template/course-map/models/course-map.css?buildId=${oxygen-webhelp-build-number}"/>
+    <link rel="stylesheet" type="text/css" href="${oxygen-webhelp-assets-dir}/template/course-map/models/course-steps.css?buildId=${oxygen-webhelp-build-number}"/>
+    <script src="${oxygen-webhelp-assets-dir}/template/course-map/head.js?buildId=${oxygen-webhelp-build-number}"></script>
+    <script defer="defer" src="${oxygen-webhelp-assets-dir}/template/course-map/layout.js?buildId=${oxygen-webhelp-build-number}"></script>
     <script defer="defer" src="${oxygen-webhelp-assets-dir}/template/resources/current-handler.js?buildId=${oxygen-webhelp-build-number}"></script>
     <script defer="defer" src="${oxygen-webhelp-assets-dir}/template/resources/sorttable.js?buildId=${oxygen-webhelp-build-number}"></script>
     <script defer="defer" src="${oxygen-webhelp-assets-dir}/template/resources/harmonics.js?buildId=${oxygen-webhelp-build-number}"></script>

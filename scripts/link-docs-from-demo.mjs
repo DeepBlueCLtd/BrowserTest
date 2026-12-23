@@ -14,7 +14,7 @@ import { join, resolve } from 'node:path';
 const page = join(resolve(process.argv[2] ?? '_site'), 'index.html');
 const html = readFileSync(page, 'utf8');
 
-const links = `<nav aria-label="About this demo" style="padding: 1rem; text-align: center">
+const links = `<nav aria-label="About this demo" style="grid-column: 1 / -1; padding: 1rem; text-align: center">
 This is a public demo of BrowserTest.
 <a href="docs/overview.html">What it is</a> ·
 <a href="docs/index.html">Documentation</a> ·
