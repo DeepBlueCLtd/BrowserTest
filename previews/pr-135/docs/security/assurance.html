@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assurance evidence · BrowserTest system documentation</title>
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
+<div class="layout">
+<nav class="site-nav" aria-label="Documentation">
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
+<h2>Security reviewers</h2><ul><li><a href="index.html">Reviewer summary</a></li><li><a href="data-inventory.html">Data inventory</a></li><li><a href="controls.html">Security controls in detail</a></li><li><a href="assurance.html" aria-current="page">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/design.html">Architecture and design</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
+</nav>
+<main>
+<p class="section-label">Security reviewers</p>
+<h1 id="assurance-evidence">Assurance evidence</h1>
+<p>The tests and checks behind the <a href="index.html">reviewer summary</a>&#39;s claims, how to repeat them, and
+what nothing tests. Checked against <code>.github/workflows/</code> and <code>tests/</code> on 23 December 2026.</p>
+<h2 id="what-runs-on-every-pull-request">What runs on every pull request</h2>
+<p><code>ci.yml</code> runs these on every push and pull request, and a failure shows on the pull request.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>What it proves</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Type check, lint, format</td>
+<td>The code compiles under strict TypeScript and meets the style rules</td>
+<td><code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm run format:check</code></td>
+</tr>
+<tr>
+<td>Unit and integration tests, with coverage thresholds</td>
+<td>Behaviour of each module, including every security control below. Coverage may not fall below the recorded level</td>
+<td><code>npm run test:coverage:unit</code>, <code>npm run test:coverage:integration</code></td>
+</tr>
+<tr>
+<td>Bundle size</td>
+<td>The script stays under 100 KB gzip, which catches a dependency bundled by accident</td>
+<td><code>npm run size-check</code></td>
+</tr>
+<tr>
+<td>Committed template script</td>
+<td>The script authors publish with is byte-for-byte what the reviewed source builds</td>
+<td><code>npm run check:template-script</code></td>
+</tr>
+<tr>
+<td>Published demo</td>
+<td>The committed Oxygen publish holds no plaintext answers and no pages left from an earlier publish</td>
+<td><code>npm run check:answer-leak -- dita-demo</code>, <code>npm run check:stale-pages -- dita-demo</code></td>
+</tr>
+<tr>
+<td>End-to-end tests</td>
+<td>Student and instructor journeys in a real browser against the demo publication, opened from <code>file://</code></td>
+<td><code>npm run test:e2e</code></td>
+</tr>
+<tr>
+<td>Accessibility</td>
+<td>No critical or serious WCAG 2.1 A/AA findings from axe-core on the quiz, numeric, analysis and index pages</td>
+<td>Part of the end-to-end run</td>
+</tr>
+<tr>
+<td>Documentation</td>
+<td>Every link in this package resolves, and every page is reachable</td>
+<td><code>npm run docs:check</code></td>
+</tr>
+</tbody></table>
+<h2 id="evidence-for-each-claim">Evidence for each claim</h2>
+<h3 id="offline-and-no-network">Offline and no network</h3>
+<ul>
+<li>The source contains no <code>fetch</code>, <code>XMLHttpRequest</code>, <code>WebSocket</code>, <code>sendBeacon</code> or dynamic
+<code>import()</code>. To repeat: <code>grep -rnE &quot;fetch\(|XMLHttpRequest|WebSocket|sendBeacon|import\(&quot; src</code>
+returns nothing.</li>
+<li>The only runtime library is Lit 3, bundled into the script (<code>package.json</code> <code>dependencies</code>).</li>
+<li>The demo publication references no external URL in any <code>script</code>, <code>link</code>, <code>img</code> or <code>iframe</code>.</li>
+<li>The end-to-end tests run every journey from <code>file://</code>.</li>
+<li><strong>Gap:</strong> no automated test asserts that no request is made. The grep above is a manual check.
+A Playwright test that fails on any network request would close this.</li>
+</ul>
+<h3 id="answers-are-hidden">Answers are hidden</h3>
+<ul>
+<li>Unit tests in <code>tests/unit/enhancers/</code> cover removing the answer and detail columns from the page.</li>
+<li><code>tests/integration/instructor-answer-reveal.test.ts</code> covers putting them back for the
+instructor only.</li>
+<li>Decoding is covered by <code>tests/unit/services/answer-encoding.test.ts</code> and
+<code>tests/integration/encoded-answers.test.ts</code>, and stored-answer encoding by
+<code>tests/unit/services/storage/stored-answer-encoding.test.ts</code>.</li>
+<li>The XSLT that encodes answers at publish time was tested by hand with an XSLT processor. CI
+checks only that the template is wired to it (<code>tests/unit/scripts/oxygen-template.test.ts</code>).</li>
+<li><code>npm run check:answer-leak -- &lt;output&gt;</code> fails on any plaintext answer in a published folder.
+CI runs it on the committed demo, which is a real Oxygen publish. CI cannot run Oxygen itself, so
+nothing checks an author&#39;s own publication unless someone runs this on it. The December 2026 Oxygen publish confirmed the encoding and the missing search box.</li>
+</ul>
+<h3 id="instructor-role-cannot-be-forged">Instructor role cannot be forged</h3>
+<ul>
+<li><code>tests/unit/services/auth/instructor-session.test.ts</code> and <code>tests/unit/init/bootstrap.test.ts</code>
+start from a reproduction of the October 2026 escalation (writing the old flag into
+sessionStorage) and check it no longer grants instructor mode.</li>
+<li><code>tests/unit/instructor-auth.test.ts</code> covers the hash comparison and rate limiting.</li>
+<li><code>tests/unit/components/qd-instructor/qd-instructor-manage.test.ts</code> and
+<code>tests/unit/components/qd-pin-reset-dialog.test.ts</code> cover the password being asked for again.</li>
+<li><code>tests/e2e/workflows/shared-machine.spec.ts</code> covers the shared-machine journeys end to end.</li>
+</ul>
+<h3 id="pins">PINs</h3>
+<ul>
+<li><code>tests/unit/services/auth/pin-service.test.ts</code> covers PBKDF2 derivation and verification;
+<code>tests/unit/services/auth/pin-record.test.ts</code> covers setting and resetting a PIN.</li>
+<li><code>tests/unit/services/auth/rate-limiter.test.ts</code> covers lockout.</li>
+<li><code>tests/e2e/workflows/pin-authentication.spec.ts</code> covers the journeys.</li>
+</ul>
+<h3 id="sessions-and-erase">Sessions and erase</h3>
+<ul>
+<li><code>tests/e2e/workflows/session-timeout.spec.ts</code> covers the 10-minute timeout and its notice.</li>
+<li><code>tests/e2e/workflows/cohort-management.spec.ts</code> covers Erase All Data.</li>
+</ul>
+<h3 id="stored-data">Stored data</h3>
+<ul>
+<li><code>tests/unit/services/storage/stored-answer-encoding.test.ts</code> covers the <code>qs1:</code> answer encoding.</li>
+<li><code>tests/integration/concurrent-saves.test.ts</code> covers saves in flight together: none is lost.</li>
+</ul>
+<h3 id="output-escaping">Output escaping</h3>
+<ul>
+<li><code>tests/unit/utils/dom-helpers.test.ts</code> covers <code>escapeHtml</code>, and
+<code>tests/unit/components/qd-instructor/qd-instructor-export.test.ts</code> covers CSV formula escaping.</li>
+</ul>
+<h2 id="what-nothing-tests">What nothing tests</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Gap</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A real Oxygen publish</td>
+<td>CI cannot run Oxygen (it needs a licence). CI checks the template&#39;s wiring, and a person checks the output by publishing by hand. The first December 2026 publish found the question total missing (fixed in PR #110), which no automated test caught</td>
+</tr>
+<tr>
+<td>Network silence</td>
+<td>Checked by inspection only (above)</td>
+</tr>
+<tr>
+<td>Rendering</td>
+<td>No visual regression tests since September 2026</td>
+</tr>
+<tr>
+<td>Accessibility beyond axe-core</td>
+<td>Keyboard, focus, reflow, contrast and one screen reader (Orca, on Linux) audited in December 2026, with a test for each finding (<a href="../maintainers/accessibility.html">accessibility</a>). Not checked with NVDA or JAWS on Windows</td>
+</tr>
+<tr>
+<td>Cross-tab behaviour</td>
+<td>Two open tabs do not see each other&#39;s changes until reload; not tested</td>
+</tr>
+<tr>
+<td>Penetration testing</td>
+<td>None. The <a href="controls.html">controls page</a> is a code review, not a test of an attacker</td>
+</tr>
+</tbody></table>
+<h2 id="repeating-the-checks">Repeating the checks</h2>
+<p>With Node 18 or later and a clone of the repository:</p>
+<pre><code class="language-bash">npm ci
+npm run typecheck &amp;&amp; npm run lint &amp;&amp; npm run format:check
+npm test                       # unit and integration
+npm run build &amp;&amp; npm run size-check
+npm run check:template-script
+npm run test:e2e               # needs Playwright&#39;s Chromium
+</code></pre>
+<p>The <a href="../maintainers/guide.html#4-build-test-release">maintainer guide</a> lists every check, and the
+coverage thresholds are in <code>vitest.config.ts</code> and <code>vitest.integration.config.ts</code>.</p>
+
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/system/security/assurance.md"><code>docs/system/security/assurance.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+</main>
+</div>
+</body>
+</html>

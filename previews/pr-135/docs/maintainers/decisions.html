@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision log · BrowserTest system documentation</title>
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
+<div class="layout">
+<nav class="site-nav" aria-label="Documentation">
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
+<h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="design.html">Architecture and design</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html" aria-current="page">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
+</nav>
+<main>
+<p class="section-label">Maintainers and developers</p>
+<h1 id="decision-log">Decision log</h1>
+<p>The choices that shaped BrowserTest, newest first, each with its reason and where it was made.
+Before reversing one, read why it was taken. Add a row when the project owner makes a decision
+that a later maintainer could otherwise undo by accident.</p>
+<p>Sources: owner answers recorded in
+<a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/specs/013-classroom-hardening/srd.md">SRD 013</a> §2.2 and §8, the
+<a href="../security/controls.html">security controls</a>, the
+<a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/PROJECT_STATE.md">September 2026 audit</a>, and the merged pull requests named in each row.</p>
+<h2 id="december-2026">December 2026</h2>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Why</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The course list and the login panels appear only on the assessment&#39;s pages. The home page, 7 Questions and Feedback have a bar across the top.</td>
+<td>They are not part of the assessment, so its list and login are clutter there. A logged-in student stays logged in on them, with the idle logout still running.</td>
+<td>Project owner, 23 Dec 2026. <code>inCourse</code> in <code>dita/template/course-map/layout.js</code></td>
+</tr>
+<tr>
+<td>The published documentation also serves decision makers (one page) and instructors (their own section).</td>
+<td>Stakeholders are sent to the site to judge the trials, and instructors use the system daily but had their guide filed under authors.</td>
+<td>Project owner, 22 Dec 2026</td>
+</tr>
+<tr>
+<td>The author zip carries the author and classroom guides as web pages. The security and maintainer pages stay out of it.</td>
+<td>The site cannot be reached from the air-gapped network. The security pages explain how far each control goes, so they go to reviewers directly.</td>
+<td>Project owner, 22 Dec 2026</td>
+</tr>
+<tr>
+<td>Diagrams are written as Mermaid in the Markdown and drawn as SVG by the docs build.</td>
+<td>Loading Mermaid in the page would add 2.6 MB to every PR preview, on a site capped at 1 GB, and would need JavaScript.</td>
+<td><code>scripts/build-docs.mjs</code></td>
+</tr>
+<tr>
+<td>Technical design, Architecture flows and Data contracts are replaced by one page.</td>
+<td>They overlapped, and had drifted from the code separately.</td>
+<td><a href="design.html">Architecture and design</a></td>
+</tr>
+<tr>
+<td>A multiple-choice answer is committed when the student leaves the drop-down (Tab, click away) or presses Enter, not on every <code>change</code>. A mouse pick still commits at once.</td>
+<td>In Chrome, arrow keys on a closed <code>&lt;select&gt;</code> fire <code>change</code> at each step, so keyboard and screen-reader users recorded a wrong attempt for every option they passed, and lost &quot;right first time&quot;.</td>
+<td>Project owner chose to fix all audit findings, 20 Dec 2026. <a href="accessibility.html">Accessibility</a></td>
+</tr>
+<tr>
+<td>A numeric answer&#39;s verdict (and its announcement) waits until the answer is committed; typing only saves.</td>
+<td>Announcing &quot;incorrect&quot; on each keystroke was noise for screen-reader users and showed a verdict for a half-typed number.</td>
+<td>As above</td>
+</tr>
+<tr>
+<td>A one-minute warning with <strong>Stay logged in</strong> comes before the 10-minute idle logout. Focus moving counts as activity.</td>
+<td>WCAG 2.2.1: users must be warned and able to extend. Screen-reader reading keys don&#39;t touch the page, so the old timer logged out students who were reading.</td>
+<td>As above</td>
+</tr>
+<tr>
+<td>The student Login button stays enabled; an invalid submit lists the problems in an alert and focuses the first bad field.</td>
+<td>A disabled button gave keyboard and screen-reader users no reason why it did nothing.</td>
+<td>As above</td>
+</tr>
+<tr>
+<td><strong>Course map, step by step</strong> is the template&#39;s one layout: the course on the left, one question at a time for students, the class table and the answer sheet beside the gram for instructors. The earlier layout, the second scenario it was tried from, and the style options are removed.</td>
+<td>It was picked from five working layouts, partly for its instructor overview, and a real Oxygen 28.1 publish of it worked first time. One layout means one thing to test and one scenario to choose. The old one is in git before this change.</td>
+<td>Project owner, 22 Dec 2026. PRs #130, #131, <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/dita/template/README.md#the-layout">template notes</a></td>
+</tr>
+<tr>
+<td>Pages are always dark.</td>
+<td>GramFrame has no light mode, and a light page round it is hard on the eyes.</td>
+<td>Project owner, 22 Dec 2026</td>
+</tr>
+<tr>
+<td>The layout is a separate script in the template (<code>course-map/layout.js</code>), which arranges the page and leaves login, marking and storage to the quiz script.</td>
+<td>The page still works as plain Oxygen output if it fails. The cost: it styles the panels from outside their Shadow DOM, so moving those rules into the components is the next step if the layout changes much.</td>
+<td>As above</td>
+</tr>
+<tr>
+<td>Trial looks were shown to stakeholders as switchable copies of the demo (December 2026, ended). An invented class of 12 stays, at <code>main/sample-class/</code>.</td>
+<td>A real publish has no students in it, so the instructor&#39;s views would be empty.</td>
+<td>PR #120, <code>scripts/build-sample-class.mjs</code></td>
+</tr>
+<tr>
+<td><strong>Risk accepted by the project owner:</strong> quiz answers ship obfuscated, with the key in the page (published answers) or the script (stored answers), not protected.</td>
+<td>Keeping answers off the student&#39;s machine needs a server, which the offline, air-gapped design rules out. Obfuscation stops a student reading answers at a glance; a student with developer tools can decode them.</td>
+<td>Project owner, 18 Dec 2026. <a href="../security/index.html#accepted-risk-obfuscated-answers">Reviewer summary</a></td>
+</tr>
+<tr>
+<td>BrowserTest supports real tests, not only practice. No change to retries. Author pages say so plainly; the limits are stated only in the reviewer pages.</td>
+<td>The owner uses it for real testing. Unlimited retries help learning, and the first-attempt figure is the fair score. Replaces the earlier &quot;practice, not exams&quot; wording, which the owner rejected the same day.</td>
+<td>Project owner, 18 Dec 2026. <a href="../security/index.html#intended-use-real-tests">Reviewer summary</a>, <a href="../authors/index.html#using-it-for-tests">author overview</a></td>
+</tr>
+<tr>
+<td>Backups are files the instructor saves and restores. The unused <code>backups</code> store is dropped (DB version 5).</td>
+<td>A browser profile can be cleared or lost, and an in-browser store would go with it. The file holds PIN verifiers so a restore lets students log in.</td>
+<td>PRs #115, #116, <a href="../security/controls.html#7-data-isolation-sessions-erase">security controls §7</a></td>
+</tr>
+<tr>
+<td>System documentation is Markdown in the repository, rendered by CI and published on the Pages site beside the demo.</td>
+<td>It is rebuilt on every merge with no manual step. Oxygen needs a licence, so it cannot publish in CI.</td>
+<td>This package</td>
+</tr>
+<tr>
+<td>The public demo keeps the template&#39;s default answer key and instructor password, and says so.</td>
+<td>The demo exists to show the system, and the defaults are already public in this repository. A warning is honest and needs no extra Oxygen publish.</td>
+<td><a href="../index.html">Start here</a></td>
+</tr>
+<tr>
+<td>Quizzes are published only from the BrowserTest template. They are not added to existing Pub-9 content.</td>
+<td>One template to maintain. No CSS differences to carry into another publication.</td>
+<td>Issue #36 (closed)</td>
+</tr>
+<tr>
+<td>Authors publish with Oxygen alone: no npm, no build step. The quiz script is committed in the template, and authors receive the template as a zip.</td>
+<td>Authors have Oxygen XML Author or Editor and nothing else. They do not clone the repository.</td>
+<td>PR #108, <a href="publishing-template.html">publishing template</a></td>
+</tr>
+<tr>
+<td>The build id is a hash of the source, not a build date.</td>
+<td>The same source must give the same bytes, so CI can check the committed script against a fresh build.</td>
+<td>PR #108</td>
+</tr>
+<tr>
+<td>The publishing template is rebuilt on stock Oxygen 2026 (28.1) WebHelp Responsive.</td>
+<td>The old template was a 25.x fork that hard-coded files Oxygen 28 moved. A stock base makes the next Oxygen upgrade cheap. Ported from the Fi3ldMan template.</td>
+<td>PR #104</td>
+</tr>
+<tr>
+<td>Stored quiz answers are encoded (<code>qs1:</code>) in every build, with a key fixed in the bundle. Whole-record obfuscation is not made the default.</td>
+<td>A trainee could read others&#39; correct answers in plain builds. The page key can change on a republish, and decoding with the wrong key gives wrong digits without an error. Names and right/wrong flags stay readable on purpose.</td>
+<td>PR #106, <a href="../security/controls.html#6a-stored-answers">security controls §6a</a></td>
+</tr>
+<tr>
+<td>The sessionStorage cache <code>qd/state</code> stays readable.</td>
+<td>It holds only the logged-in student&#39;s own answers and results, which the page already shows them.</td>
+<td><a href="../security/controls.html#6a-stored-answers">Security controls §6a</a></td>
+</tr>
+<tr>
+<td>No conversion of old stored records.</td>
+<td>The system is not yet in use on the target network, so no real data exists in the old format.</td>
+<td>PR #106</td>
+</tr>
+<tr>
+<td>One storage format in every build: records as JSON, answers encoded (<code>qs1:</code>). The whole-record obfuscation build flag, its migration dialog, the v1 PIN migration and the unsalted PIN upgrade are removed.</td>
+<td>The obfuscation key was on every page, so it stopped no one with DevTools open, while it doubled the builds and E2E runs and made the shipped build differ from the tested one. No record in the older forms exists. Names and scores were already meant to be readable.</td>
+<td>PR #119, <a href="../security/controls.html#6-stored-data">security controls §6</a></td>
+</tr>
+<tr>
+<td>Every change to a stored record is one read-modify-write transaction.</td>
+<td>Separate load and save steps let two saves in flight overwrite each other, losing a student&#39;s answer.</td>
+<td>PR #119</td>
+</tr>
+<tr>
+<td>The PIN-reset audit log is dropped (DB version 6).</td>
+<td>Nothing ever read it, and Erase All Data cleared it with everything else, so it recorded nothing anyone could use.</td>
+<td>PR #119</td>
+</tr>
+<tr>
+<td>Storybook is removed. End-to-end tests run against the published demo over <code>file://</code>, with the browser&#39;s default security.</td>
+<td>Only one spec used it, as a web server. Testing the real publish under real browser settings is the closer check.</td>
+<td>PR #119</td>
+</tr>
+</tbody></table>
+<h2 id="october-2026-srd-013-classroom-hardening">October 2026 (SRD 013, classroom hardening)</h2>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Why</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Students share the instructor&#39;s machine.</td>
+<td>That is how the classroom works. One browser holds the whole class, so protecting students and the instructor from one another comes first.</td>
+<td>SRD 013 D1</td>
+</tr>
+<tr>
+<td>The bundle ceiling is raised from 40 KB to 100 KB gzip. A ceiling stays.</td>
+<td>Content runs from local disk, so size does not matter. The ceiling still catches an accidentally bundled dependency.</td>
+<td>SRD 013 D2, NFR-01</td>
+</tr>
+<tr>
+<td>Full-text search is removed from the template.</td>
+<td>Search results showed quiz answers, and testing content does not need search.</td>
+<td>SRD 013 D3, ANS-01</td>
+</tr>
+<tr>
+<td>Answers are encoded at publish time (<code>qd1:</code>), with the key in the page.</td>
+<td>Plain answers were readable in view-source and in a text editor. This is obfuscation, not secrecy, and the docs say so.</td>
+<td>SRD 013 WP3</td>
+</tr>
+<tr>
+<td>The idle timeout is 10 minutes, not 30.</td>
+<td>The next student at a shared machine must not inherit a session.</td>
+<td>SRD 013 SEC-09</td>
+</tr>
+<tr>
+<td>Export CSV does not ask for the password again. Erase All Data and Reset PIN do.</td>
+<td>Export is routine and harmless to the data. The two destructive actions are not.</td>
+<td>SRD 013 Q3, SEC-03, SEC-04</td>
+</tr>
+<tr>
+<td>Release builds obfuscate stored records. Reversed December 2026: see above.</td>
+<td>A student opening DevTools should not see names and answers at a glance.</td>
+<td>SRD 013 SEC-08</td>
+</tr>
+<tr>
+<td>Authors cannot run commands, so nothing in the publish path may need one.</td>
+<td>Authors only have Oxygen.</td>
+<td>SRD 013 §10</td>
+</tr>
+</tbody></table>
+<h2 id="september-2026-consolidation">September 2026 (consolidation)</h2>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Why</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Visual regression testing (Chromatic) is dropped.</td>
+<td>It had been silently broken since the June 2026 refactor, with its failures masked in CI. CI still proves the stories compile. Playwright screenshot checks are the suggested replacement, not yet built.</td>
+<td><a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/PROJECT_STATE.md">Audit §6</a></td>
+</tr>
+<tr>
+<td>Stored-data protection is called obfuscation everywhere a person reads it.</td>
+<td>The key is derived from the publication title, which is on every page. Calling it encryption misleads reviewers.</td>
+<td><a href="../security/controls.html#6-stored-data">Security controls §6</a></td>
+</tr>
+<tr>
+<td>Login reveals whether a service ID already has an account.</td>
+<td>A first-time user faced a Login button that could never work. Anyone at the keyboard can read the database anyway.</td>
+<td><a href="../security/controls.html#account-enumeration">Security controls, account enumeration</a></td>
+</tr>
+</tbody></table>
+<h2 id="november-2025-original-design">November 2025 (original design)</h2>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Why</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Offline-first: everything runs from <code>file://</code> with no network.</td>
+<td>The target network is air-gapped.</td>
+<td>Constitution I in <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/.specify/memory/constitution.md"><code>.specify/memory/constitution.md</code></a></td>
+</tr>
+<tr>
+<td>Progressive enhancement of unmodified DITA output.</td>
+<td>Authors keep their normal workflow, and pages still read without JavaScript.</td>
+<td>Constitution II</td>
+</tr>
+<tr>
+<td>Lit 3 web components in Shadow DOM.</td>
+<td>Small runtime, and no style leaks into or out of the WebHelp page.</td>
+<td><a href="design.html#why-it-is-built-this-way">Architecture and design</a></td>
+</tr>
+<tr>
+<td>IndexedDB for records, sessionStorage for the session and cache.</td>
+<td>Both work from <code>file://</code> with no setup. sessionStorage ends with the tab.</td>
+<td><a href="design.html#stored-data">Architecture and design</a></td>
+</tr>
+<tr>
+<td>Configuration through hidden <code>&lt;span&gt;</code> elements written by the template.</td>
+<td>One plain <code>&lt;script&gt;</code> tag with no attributes, and settings an author can change per publication.</td>
+<td>Constitution VII</td>
+</tr>
+<tr>
+<td>Identity is claimed, not verified: a service ID plus a 4-digit PIN.</td>
+<td>There is no directory to check against offline. The PIN stops casual impersonation.</td>
+<td><a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/specs/004-student-pin-auth/spec.md">Spec 004</a></td>
+</tr>
+</tbody></table>
+
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/system/maintainers/decisions.md"><code>docs/system/maintainers/decisions.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+</main>
+</div>
+</body>
+</html>
