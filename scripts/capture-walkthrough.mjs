@@ -80,14 +80,21 @@ async function choose(page, question, option) {
   await page.waitForTimeout(400);
 }
 
-async function waitReady(page) {
-  await page.locator('qd-login[data-ready]').waitFor({ state: 'attached' });
-  await page.waitForTimeout(300);
+/** Skip the introductory walkthrough if it is on show, so it is only in its own pictures. */
+async function skipIntro(page) {
+  const skip = page.locator('qd-walkthrough').getByRole('button', { name: 'Skip' });
+  if (await skip.isVisible()) await skip.click();
 }
 
-async function open(page, file) {
+async function waitReady(page, { intro = false } = {}) {
+  await page.locator('qd-login[data-ready]').waitFor({ state: 'attached' });
+  await page.waitForTimeout(300);
+  if (!intro) await skipIntro(page);
+}
+
+async function open(page, file, options) {
   await page.goto(`${DEMO}/${file}`);
-  await waitReady(page);
+  await waitReady(page, options);
 }
 
 /** Fill and submit the student form; completes the create-and-confirm step. */
@@ -104,6 +111,8 @@ async function loginStudent(page, name, serviceId, pin) {
     await form.locator('button.login-btn').click();
   }
   await page.locator('qd-status').waitFor({ state: 'visible' });
+  await page.waitForTimeout(300);
+  await skipIntro(page);
 }
 
 async function logout(page) {
@@ -135,7 +144,14 @@ async function main() {
     sessionStorage.clear();
     indexedDB.deleteDatabase('BrowserTestDB');
   });
-  await open(page, 'Pages/quiz-mcq.html');
+  await open(page, 'Pages/quiz-mcq.html', { intro: true });
+  const intro = page.locator('qd-walkthrough');
+  await shot(page, '24-intro-login', {
+    card: intro.locator('.card'),
+    skip: intro.getByRole('button', { name: 'Skip' }),
+    panel: page.locator('qd-login'),
+  });
+  await skipIntro(page);
   await shot(page, '01-logged-out', {
     panel: page.locator('qd-login'),
     help: page.locator('qd-login qd-help-trigger'),
@@ -167,6 +183,16 @@ async function main() {
   await form.locator('input[name="pin"]').fill('1234');
   await form.locator('button.login-btn').click();
   await page.locator('qd-status').waitFor({ state: 'visible' });
+
+  await intro.getByRole('button', { name: 'Show me' }).click();
+  await shot(page, '25-intro-course', {
+    card: intro.locator('.card'),
+    close: intro.locator('.close'),
+    list: page.locator('.lx-rail'),
+  });
+  await intro.getByRole('button', { name: 'Next' }).click();
+  await intro.getByRole('button', { name: 'Next' }).click();
+  await intro.getByRole('button', { name: 'Done' }).click();
 
   await choose(page, 2, 2); // wrong
   await choose(page, 1, 2); // wrong first ...
@@ -309,6 +335,7 @@ async function main() {
     answered: jo.locator('td').nth(2),
     correct: jo.locator('td').nth(3),
     first: jo.locator('td').nth(4),
+    intro: jo.locator('.walkthrough-cell'),
     tries: jo.locator('.answer-badge', { hasText: 'tries' }),
     analysis: jo.locator('.analysis-badge'),
   });

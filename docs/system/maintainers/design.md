@@ -34,9 +34,9 @@ flowchart TD
 |---|---|
 | `src/init/` | `bootstrap.ts` (start-up order), `component-injector.ts`, `event-coordinator.ts`, `session-coordinator.ts` (idle timeout), `global-styles.ts` |
 | `src/enhancers/` | Upgrades of `table.qd-quiz` and `table.qd-analysis`, saving, instructor overlays, page badges |
-| `src/components/` | 22 Lit elements, all named `qd-*`. Every dialog is built on `qd-modal`, a native `<dialog>` |
+| `src/components/` | 23 Lit elements, all named `qd-*`. Every dialog is built on `qd-modal`, a native `<dialog>` |
 | `src/services/` | Parsing, answer encoding, page state, scores, session, sign-in (`auth/`) and storage (`storage/`) |
-| `src/config/` | Reading the hidden settings, and the help text |
+| `src/config/` | Reading the hidden settings, the help text, and the walkthrough's notes |
 
 A second script, `course-map/layout.js` in the template, arranges the page. See
 [The layout script](#the-layout-script).
@@ -50,7 +50,8 @@ in this order:
 2. Open IndexedDB. A missing `#qd-db-name` stops everything here, with an error in the console.
 3. Check any stored instructor password again, before anything asks "is this an instructor?".
 4. Start the event and session coordinators.
-5. Add `qd-login`, `qd-status` and `qd-instructor` to the panel host. Each shows or hides itself.
+5. Add `qd-login`, `qd-status` and `qd-instructor` to the panel host, and `qd-walkthrough` to the top
+   of the page if there is a panel host. Each shows or hides itself.
 6. Upgrade the tables **without** controls: read the answers into memory, decode them, and remove
    them from the page.
 7. Label the page links with progress badges.
@@ -93,7 +94,7 @@ on answers it cannot encode, which catches most of them earlier.
 the course list (on the assessment's own pages only), the steps and the instructor's class table, and leaves login, marking and saving to
 the quiz script. If it does not load, the page is an ordinary Oxygen page and the quiz still works.
 
-It is tied to the quiz script in four places, none of them checked by TypeScript:
+It is tied to the quiz script in five places, none of them checked by TypeScript:
 
 - It listens for `qd:` events and reads the progress cache in sessionStorage.
 - It reads student records from IndexedDB itself, for the class table. It never writes them.
@@ -101,6 +102,8 @@ It is tied to the quiz script in four places, none of them checked by TypeScript
   `src/services/storage/`. Change one and you must change the other.
 - It adds styles to the panels from outside their Shadow DOM, so a renamed class or element in
   `src/components/` can break the look without failing a unit test.
+- The walkthrough's notes (`src/config/walkthrough-content.ts`) point at parts it makes, by `.lx-` class.
+  Rename one and the note loses its outline.
 
 The [template notes](../../../dita/template/README.md) list its files.
 
@@ -157,6 +160,19 @@ stateDiagram-v2
 Clicks, keys, scrolling, mouse movement and focus moves count as activity. When a session times
 out, `qd:session-expired` is left in sessionStorage so that the login form can say why.
 
+## Walkthrough
+
+`qd-walkthrough` shows the introduction, in two phases ([spec 014](../../../specs/014-intro-walkthrough/spec.md)).
+Its notes are in `src/config/walkthrough-content.ts`.
+
+- **Before login** nobody is known, so the result waits in `qd/walkthrough` in sessionStorage. At
+  login it is written to that student's record. The second part's result is held there too until it is
+  saved, so leaving the page at once does not lose it.
+- **After login** it is offered if the record has no result for that phase, once `qd:cache-rebuild`
+  says the record exists.
+- Results are `completed`, `skipped` or `closed`. A later one replaces an earlier one, but never a
+  `completed`.
+
 ## Saving an answer
 
 ```mermaid
@@ -207,7 +223,7 @@ removed.
 - **IndexedDB** has one store, `students` (`DB_VERSION` 6), with no indexes. The key is
   `qd/{release}/u{serviceId}`. An upgrade drops anything earlier versions created. If the database
   cannot be opened within 5 seconds, or lacks its store, it is **deleted and created again**.
-- **A record** holds the student's name, totals and PIN verifier, and one entry per page. A page
+- **A record** holds the student's name, totals, PIN verifier and walkthrough results, and one entry per page. A page
   entry holds the answers, the page state and any analysis cells.
 - **A page is known by its file name**, without folder or extension (`gram-1`). Two pages with the
   same file name in different folders share one entry, so quiz pages need unique file names.
@@ -228,11 +244,12 @@ themselves and the event bubbles up; services and enhancers dispatch on `documen
 | `qd:logout` | Logout or timeout | Tables, all panels, badges |
 | `qd:answer-saved` | A quiz answer is stored | `EventCoordinator` |
 | `qd:state-changed` | A page's state may have changed | Status panel, badges |
-| `qd:cache-rebuild` | The cache is ready after a login | Status panel, badges |
+| `qd:cache-rebuild` | The cache is ready after a login | Status panel, badges, walkthrough |
 | `qd:analysis-saved` | An analysis cell is stored | Nothing yet |
 | `qd:instructor-show-answers`, `qd:instructor-hide-answers` | The instructor uses the tick box | Quiz and analysis tables |
 | `qd:instructor-unlock`, `qd:instructor-lock` | Instructor mode starts or ends from the toolbar | Logging only |
 | `qd:data-cleared` | Erase All Data has finished | Instructor panel, `EventCoordinator` |
+| `qd:walkthrough-start` | A help popup's **Show the walkthrough** is pressed | Walkthrough |
 | `qd:data-restored` | A backup was restored | Instructor panel |
 | `qd:session-expired` | The idle timeout ends a session | Nothing; the login form reads the stored flag |
 | `qd:cache-update`, `qd:cache-clear`, `qd:badge-update` | Follow the events above | Nothing. They could be removed |
@@ -248,7 +265,7 @@ Pages are always dark, to match GramFrame. Panels draw in Shadow DOM, so page st
 them. Every colour and the font come from a `--qd-*` custom property, which can.
 `dita/template/browsertest-theme.css` lists them all; a unit test fails on a colour written directly
 in `src/`. Browsers do not pass the font to buttons and fields, so a component that draws one includes
-`controlFont` (`src/components/control-font.ts`); the same test checks that.
+`controlFont` (`src/components/control-font.ts`) or says `font: inherit` itself; the same test checks that.
 
 In the page (`dita/template/course-map/models/`), the solid accent colour is for the next thing to
 press: **Login**, **Next**, **Carry on**. The current page and step are marked more quietly, with a

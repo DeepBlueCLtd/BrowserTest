@@ -56,6 +56,22 @@ export class QdHelpPopup extends LitElement {
       margin-bottom: 0;
     }
 
+    .walkthrough-button {
+      margin-top: 16px;
+      padding: 8px 14px;
+      border: 1px solid var(--qd-color-border, #767676);
+      border-radius: 4px;
+      background: none;
+      color: var(--qd-color-text, #333);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .walkthrough-button:focus-visible {
+      outline: 3px solid var(--qd-color-primary, #0066cc);
+      outline-offset: 2px;
+    }
+
     .qd-help-body strong {
       color: var(--qd-color-text, #333);
     }
@@ -80,6 +96,10 @@ export class QdHelpPopup extends LitElement {
   @property({ type: String })
   content = '';
 
+  /** Whether to offer the walkthrough (spec 014) */
+  @property({ type: Boolean })
+  walkthrough = false;
+
   /**
    * Close the popup and emit event
    */
@@ -101,6 +121,12 @@ export class QdHelpPopup extends LitElement {
     this.open = false;
   };
 
+  /** Close, then start the walkthrough for whoever is logged in, or nobody. */
+  private startWalkthrough = () => {
+    this.close();
+    document.dispatchEvent(new CustomEvent('qd:walkthrough-start'));
+  };
+
   override render() {
     // The help text is rendered only while open, so a closed popup adds no
     // text to the page (each panel has one, and they repeat button labels)
@@ -108,6 +134,13 @@ export class QdHelpPopup extends LitElement {
       <qd-modal .open=${this.open} @qd:modal-close=${this.handleModalClose}>
         <span slot="header" class="qd-help-title">${this.title}</span>
         ${this.open ? html`<div class="qd-help-body">${unsafeHTML(this.content)}</div>` : nothing}
+        ${
+          this.open && this.walkthrough
+            ? html`<button type="button" class="walkthrough-button" @click=${this.startWalkthrough}>
+                Show the walkthrough
+              </button>`
+            : nothing
+        }
       </qd-modal>
     `;
   }

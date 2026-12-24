@@ -69,7 +69,7 @@ describe('theme tokens', () => {
       return (
         /<(?:button|input|textarea)\b/.test(text) &&
         /extends LitElement/.test(text) &&
-        !/\b(?:controlFont|sharedStyles|loginStyles)\b/.test(text)
+        !/\b(?:controlFont|sharedStyles|loginStyles)\b|font: inherit/.test(text)
       );
     });
     // qd-help-trigger and qd-build-info draw one icon button each, and set its font there

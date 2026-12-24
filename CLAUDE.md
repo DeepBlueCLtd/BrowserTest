@@ -12,7 +12,7 @@ air-gapped training machines and may be used for real testing, run under supervi
 One script, `sonar-quiz.iife.js`, is loaded by the Oxygen template; authors have Oxygen only
 (no npm) and receive the template as a zip.
 
-All delivery phases and specs 001–013 are done. The project is in maintenance; new work starts
+All delivery phases and specs 001–014 are done. The project is in maintenance; new work starts
 as a spec under `specs/` (Spec Kit skills in `.claude/`).
 
 ## Architecture in one screen
@@ -29,7 +29,8 @@ DITA page → enhancers (src/enhancers/) detect tables → services (src/service
 - **Components**: `<qd-login>` (student login: name, service ID, 4-digit PIN; Instructor
   button), then `<qd-status>` (progress, R/A/G dot) or `<qd-instructor>` (show answers, scores, CSV export,
   backup file save/restore, reset PINs, erase all). Every dialog is built on `<qd-modal>`, a
-  native `<dialog>` opened with `showModal()`.
+  native `<dialog>` opened with `showModal()`. `<qd-walkthrough>` (spec 014) is a card, not a dialog: it
+  introduces login, then the course, and its result is stored on the student's record.
 - **Storage**: IndexedDB database named by `#qd-db-name`, one store `students` (DB version 6,
   `src/services/storage/idb-connection.ts`), key `qd/{release}/u{serviceId}`. Every record
   change is one read-modify-write transaction (`StorageAdapter.updateStudent`). Stored answers

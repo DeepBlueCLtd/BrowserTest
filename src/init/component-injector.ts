@@ -6,6 +6,7 @@
 import '../components/qd-login.js';
 import '../components/qd-status.js';
 import '../components/qd-instructor/qd-instructor.js';
+import '../components/qd-walkthrough.js';
 import { BROWSER_NOTICE_TEXT } from '../utils/browser-support.js';
 import { info } from '../utils/logger.js';
 
@@ -76,6 +77,16 @@ export function injectInstructorComponent(containerSelector: string): HTMLElemen
 }
 
 /**
+ * Add the walkthrough, on pages that have the panels it explains. It goes first
+ * in the page, not in the panel container, which the layout can fold away.
+ */
+function injectWalkthrough(containerSelector: string): void {
+  if (document.querySelector(containerSelector)) {
+    document.body.prepend(document.createElement('qd-walkthrough'));
+  }
+}
+
+/**
  * Inject all UI components based on configuration
  */
 export function injectComponents(config: ComponentInjectorConfig = {}): void {
@@ -89,6 +100,8 @@ export function injectComponents(config: ComponentInjectorConfig = {}): void {
 
   // Always inject instructor component (hidden until unlocked)
   injectInstructorComponent(statusPanelContainer);
+
+  injectWalkthrough(statusPanelContainer);
 
   markPanelHost(statusPanelContainer);
 }

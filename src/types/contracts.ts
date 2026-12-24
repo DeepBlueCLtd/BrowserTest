@@ -1,11 +1,13 @@
 /**
  * Frozen Type Contracts for Sonar Quiz System
- * Version: 1.4.0 (Removed PinResetEvent and unused constants)
+ * Version: 1.5.0 (Added StudentRecord.walkthrough)
  *
  * These types are FROZEN and must not be modified without version bump.
  * Any changes require migration strategy and backwards compatibility.
  *
  * Changelog:
+ * - 1.5.0: Added the optional `StudentRecord.walkthrough`, `WalkthroughMark` and
+ *   `STORAGE_KEYS.WALKTHROUGH` (spec 014). Additive: a record without it still reads.
  * - 1.4.0: Removed `PinResetEvent`. The `auditLog` store it was written to had no
  *   reader; DB v6 drops it. No migration: the app is not yet in use.
  *   Also removed `QuizExport`, `EVENT_NAMESPACE`, `CSS_CLASSES`, `ELEMENT_IDS`,
@@ -125,6 +127,25 @@ export interface PageData {
 }
 
 // ============================================================================
+// WALKTHROUGH
+// ============================================================================
+
+/** The two phases of the introductory walkthrough: before login, and after */
+export type WalkthroughPhase = 'login' | 'course';
+
+/** How a student left one phase of the walkthrough */
+export interface WalkthroughMark {
+  /** Reached the end, pressed Skip on the welcome, or closed it part-way */
+  outcome: 'completed' | 'skipped' | 'closed';
+  /** The note they had reached, from 1 */
+  step: number;
+  /** How many notes the phase had */
+  steps: number;
+  /** When (ISO 8601) */
+  at: string;
+}
+
+// ============================================================================
 // STUDENT RECORD
 // ============================================================================
 
@@ -148,6 +169,8 @@ export interface StudentRecord {
   updated: string;
   /** Page data by page ID */
   pages: Record<PageId, PageData>;
+  /** How the student left each phase of the walkthrough; absent until they choose */
+  walkthrough?: Partial<Record<WalkthroughPhase, WalkthroughMark>>;
 
   // PIN Authentication (v2, salted KDF in v3)
   /**
@@ -348,6 +371,7 @@ export interface QuizEvents {
   'qd:instructor-lock': { detail: { timestamp: string } };
   'qd:data-cleared': { detail: { timestamp: string } };
   'qd:session-expired': { detail: { timestamp: string } };
+  'qd:walkthrough-start': { detail: null };
   'qd:storage-error': { detail: { error: Error; operation: string } };
   // PIN Authentication events (v2)
   'qd:pin-created': { detail: { serviceId: ServiceId; timestamp: string } };
@@ -381,6 +405,8 @@ export const STORAGE_KEYS = {
   CACHE: 'qd/state',
   INSTRUCTOR: 'qd/instructor',
   PIN_ATTEMPTS: 'qd:pin-attempts',
+  /** Place in the walkthrough, and the first phase's result until a student logs in */
+  WALKTHROUGH: 'qd/walkthrough',
   /** Set when a session ends by idle timeout, so the login form can say so (SRD 013 SEC-10) */
   SESSION_EXPIRED: 'qd:session-expired',
 } as const;
