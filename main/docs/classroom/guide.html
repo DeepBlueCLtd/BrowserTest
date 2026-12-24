@@ -42,6 +42,18 @@ screen reader) and puts the cursor in the first field to fix.</li>
 <p><img src="../../walkthrough/img/02-validation.png" alt="The login panel, with the problems listed beneath it"></p>
 <p>Your service ID is not checked against any list. Whoever first logs in with an ID owns that
 record, so use your own.</p>
+<h3 id="the-walkthrough">The walkthrough</h3>
+<p>A short walkthrough explains the course, in two parts. Before you log in, a card beside the login panel
+offers to show you how. If you know already, just log in. After your first login, a second card shows
+you the course list, how to answer, and where to find your progress, help and <strong>Logout</strong>.</p>
+<ul>
+<li><strong>Show me</strong> starts it, and <strong>Next</strong> and <strong>Back</strong> move through it. <strong>Skip</strong>, the <strong>×</strong> or Escape
+closes it. The page works as usual while it is open.</li>
+<li>The second part is offered until you finish, skip or close it. To see it again, press <strong>?</strong> beside your name,
+then <strong>Show the walkthrough</strong>.</li>
+<li>Your instructor can see whether you finished, skipped or closed each part.</li>
+</ul>
+<p><img src="../../walkthrough/img/25-intro-course.png" alt="The walkthrough&#39;s second part, pointing at the course list"></p>
 <h3 id="finding-your-way">Finding your way</h3>
 <p>The course is listed on the left of every assessment page. Once you are logged in, the page you are
 on opens out into its steps: the analysis, if it has one, then each question. You see one step at a time.</p>
@@ -132,7 +144,12 @@ needed. The list on the left gives the whole class&#39;s figure for each page.</
 <li><strong>View All Scores</strong> lists each student with questions answered, correct (with the base of every
 percentage stated), right first time, and analysis cells filled. Expand a student to see each
 page.</li>
-<li><strong>Export CSV</strong> downloads every answer and analysis entry, one row each, for a spreadsheet.
+<li>Its <strong>Walkthrough</strong> column says how each student left the two parts of the
+<a href="#the-walkthrough">walkthrough</a>: completed, skipped, or closed, with the note they had reached. A dash
+means they made no choice, such as a student who logged in without touching the first card. The first part&#39;s
+result goes to whoever logs in next, so on a shared machine it can be someone else&#39;s choice.</li>
+<li><strong>Export CSV</strong> downloads every answer, analysis entry and walkthrough result, one row each, for a
+spreadsheet. The <strong>Kind</strong> column tells them apart.
 Text that could run as a spreadsheet formula is made safe.</li>
 </ul>
 <h3 id="backups">Backups</h3>

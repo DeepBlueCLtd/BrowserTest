@@ -1,11 +1,15 @@
 Service ID,Name,Release,Page ID,Question Index,Answer,Success,Timestamp,Kind,Attempts,First Attempt Correct
-30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-mcq,0,1,true,2026-12-23T10:59:45.605Z,quiz,2,false
-30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-mcq,1,2,false,2026-12-23T10:59:44.638Z,quiz,1,false
-30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-numeric,4,1500,true,2026-12-23T10:59:46.968Z,quiz,1,true
-30012345,Jo Bloggs,TRV Connectors Autumn 2025,analysis-tactical,Threat Assessment,High: submarine contact bearing 045,,2026-12-23T10:59:49.005Z,analysis,,
-30012345,Jo Bloggs,TRV Connectors Autumn 2025,analysis-tactical,Recommended Action,Turn away and increase speed,,2026-12-23T10:59:49.005Z,analysis,,
-30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,0,1,true,2026-12-23T10:59:55.700Z,quiz,1,true
-30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,1,3,true,2026-12-23T10:59:56.202Z,quiz,1,true
-30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,2,1,true,2026-12-23T10:59:56.728Z,quiz,1,true
-30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,3,1,true,2026-12-23T10:59:57.237Z,quiz,1,true
-30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,4,2,true,2026-12-23T10:59:57.753Z,quiz,1,true
+30012345,Jo Bloggs,TRV Connectors Autumn 2025,,Before login,Skipped,,2026-12-24T16:59:01.164Z,walkthrough,,
+30012345,Jo Bloggs,TRV Connectors Autumn 2025,,After login,Completed,,2026-12-24T16:59:04.380Z,walkthrough,,
+30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-mcq,0,1,true,2026-12-24T16:59:05.668Z,quiz,2,false
+30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-mcq,1,2,false,2026-12-24T16:59:04.684Z,quiz,1,false
+30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-numeric,4,1500,true,2026-12-24T16:59:07.069Z,quiz,1,true
+30012345,Jo Bloggs,TRV Connectors Autumn 2025,analysis-tactical,Threat Assessment,High: submarine contact bearing 045,,2026-12-24T16:59:09.112Z,analysis,,
+30012345,Jo Bloggs,TRV Connectors Autumn 2025,analysis-tactical,Recommended Action,Turn away and increase speed,,2026-12-24T16:59:09.112Z,analysis,,
+30067890,Sam Smith,TRV Connectors Autumn 2025,,Before login,Skipped,,2026-12-24T16:59:14.280Z,walkthrough,,
+30067890,Sam Smith,TRV Connectors Autumn 2025,,After login,Skipped,,2026-12-24T16:59:15.796Z,walkthrough,,
+30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,0,1,true,2026-12-24T16:59:16.049Z,quiz,1,true
+30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,1,3,true,2026-12-24T16:59:16.568Z,quiz,1,true
+30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,2,1,true,2026-12-24T16:59:17.066Z,quiz,1,true
+30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,3,1,true,2026-12-24T16:59:17.565Z,quiz,1,true
+30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,4,2,true,2026-12-24T16:59:18.067Z,quiz,1,true

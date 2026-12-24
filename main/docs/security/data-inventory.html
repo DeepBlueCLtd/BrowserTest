@@ -79,6 +79,12 @@ publication title.</p>
 </tr>
 <tr>
 <td></td>
+<td>Walkthrough result, before and after login</td>
+<td>Completed, skipped or closed, the note reached, time</td>
+<td>Plain</td>
+</tr>
+<tr>
+<td></td>
 <td>PIN</td>
 <td>Verifier, salt, iteration count, algorithm name</td>
 <td>PBKDF2 verifier</td>
@@ -126,6 +132,12 @@ publication title.</p>
 <td>Successful login, Erase All Data, tab close</td>
 </tr>
 <tr>
+<td><code>qd/walkthrough</code></td>
+<td>The note reached in the walkthrough, and any result not yet on a student&#39;s record: the first part&#39;s, until someone logs in</td>
+<td>Plain</td>
+<td>Logout, instructor login, tab close</td>
+</tr>
+<tr>
 <td><code>qd:session-expired</code></td>
 <td>A flag so the login form can explain a timeout</td>
 <td>Plain</td>
@@ -144,7 +156,7 @@ publication title.</p>
 </thead>
 <tbody><tr>
 <td>CSV export, <code>quiz-data-&lt;timestamp&gt;.csv</code></td>
-<td>Every student&#39;s name, service ID, answers, results, attempts, times, and analysis text</td>
+<td>Every student&#39;s name, service ID, answers, results, attempts, times, analysis text and walkthrough results</td>
 <td>Plain text, decoded</td>
 <td>Only by whoever holds the file. It is saved to the instructor&#39;s downloads folder and is then outside the system&#39;s control</td>
 </tr>

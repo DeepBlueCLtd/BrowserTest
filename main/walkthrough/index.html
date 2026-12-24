@@ -180,6 +180,13 @@ const SLIDES = [
       Oxygen 2026, running the current code. <a href="${DEMO}">Open the live demo</a>.</p>`,
   },
 
+  { section: 'Student', shot: '24-intro-login', title: 'An introduction, before login',
+    notes: [
+      ['card', 'A walkthrough offers to explain logging in. The page works as usual while it shows.', 'Spec 014'],
+      ['skip', 'Skipping, closing and finishing are told apart. The result is recorded against whoever then logs in.'],
+      ['panel', 'Each note outlines the part of the page it is about.'],
+    ] },
+
   { section: 'Student', shot: '01-logged-out', title: 'Arriving at a quiz page',
     notes: [
       ['course', 'The course is listed on the left of every assessment page, in the order of the contents page.'],
@@ -204,6 +211,13 @@ const SLIDES = [
     notes: [
       ['pin', 'The PIN is entered again, so a typo cannot become the stored PIN.'],
       ['hint', 'The hint says what is needed. After confirming, the student is straight in, with no extra dialog.', 'UX-02'],
+    ] },
+
+  { section: 'Student', shot: '25-intro-course', title: 'An introduction, after login',
+    notes: [
+      ['card', 'The second part covers the course list, answering, progress, help and logging out. It is offered once to each student.', 'Spec 014'],
+      ['close', 'Closing it part-way records the note reached. It can be opened again from the help button.'],
+      ['list', 'The note points at the course list. It follows the student if they change page.'],
     ] },
 
   { section: 'Student', shot: '05-mcq', title: 'One question at a time',
@@ -303,6 +317,7 @@ const SLIDES = [
       ['answered', 'Questions answered, against the publication total when known.', 'SCO-04'],
       ['correct', 'Every percentage says what it is a share of. One right answer no longer reads as 100%.'],
       ['first', 'Right first time: Jo needed a second try on Q1, so it is 1 of 3.'],
+      ['intro', 'Whether the student completed, skipped or closed each part of the walkthrough.', 'Spec 014'],
       ['tries', 'Retries show on each question.'],
       ['analysis', 'Analysis work shows as cells filled out of the table\'s total.', 'ANA-05'],
     ] },
