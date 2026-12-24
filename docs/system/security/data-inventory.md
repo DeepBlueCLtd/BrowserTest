@@ -41,7 +41,7 @@ Per browser tab. It is removed when the tab closes.
 | `qd/instructor` | **The instructor password as typed**, re-checked on every page load | Plain | Logout, timeout, tab close |
 | `qd/instructor/showAnswers` | Whether "Show current answers" is on | Plain | Logout, tab close |
 | `qd:pin-attempts:{serviceId}` | Failed PIN attempts and lockout time | Plain | Successful login, Erase All Data, tab close |
-| `qd/walkthrough` | The note reached in the walkthrough, and the result of its first part until a student logs in | Plain | Logout, instructor login, tab close |
+| `qd/walkthrough` | The note reached in the walkthrough, and any result not yet on a student's record: the first part's, until someone logs in | Plain | Logout, instructor login, tab close |
 | `qd:session-expired` | A flag so the login form can explain a timeout | Plain | Read once by the login form |
 
 ## Outside the browser

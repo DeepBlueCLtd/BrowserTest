@@ -37,8 +37,11 @@ interface Held {
   /** The phase on show, and the note reached in it */
   phase?: WalkthroughPhase;
   index?: number;
-  /** The first phase's result, waiting for someone to log in */
-  login?: WalkthroughMark;
+  /**
+   * Results not yet on a record: the first phase's, until someone logs in, and
+   * any whose save was cut off because the student went to another page
+   */
+  results?: Partial<Record<WalkthroughPhase, WalkthroughMark>>;
 }
 
 /** Gap between the card and what it points at, or the window's edge */
@@ -192,7 +195,7 @@ export class QdWalkthrough extends LitElement {
       void this.offerCourse();
     } else if (!getJSON(STORAGE_KEYS.SESSION)) {
       const held = this.held;
-      if (!held.login) this.show('login', held.index ?? 0);
+      if (!held.results?.login) this.show('login', held.index ?? 0);
     }
   }
 
@@ -250,21 +253,28 @@ export class QdWalkthrough extends LitElement {
     const mark = this.mark(outcome);
     const hadFocus = document.activeElement === this;
     this.hide();
+    this.holdResult(phase, mark);
     const session = studentSession();
-    if (session) void this.save(session, phase, mark);
-    else this.hold({ login: mark });
+    if (session) void this.saveResults(session);
     if (hadFocus) this.returnFocus();
   }
 
-  private async save(
-    session: SessionData,
-    phase: WalkthroughPhase,
-    mark: WalkthroughMark,
-  ): Promise<void> {
+  private holdResult(phase: WalkthroughPhase, mark?: WalkthroughMark): void {
+    this.hold({ results: { ...this.held.results, [phase]: mark } });
+  }
+
+  /** Write the held results to the student's record, letting go of each once it is there. */
+  private async saveResults(session: SessionData): Promise<void> {
     try {
-      await getStorageService().updateStudentRecord(session, (record) =>
-        recordWalkthrough(record, phase, mark),
-      );
+      for (const phase of ['login', 'course'] as const) {
+        const mark = this.held.results?.[phase];
+        if (!mark) continue;
+        await getStorageService().updateStudentRecord(session, (record) =>
+          recordWalkthrough(record, phase, mark),
+        );
+        // Unless a newer one took its place, or a logout cleared it, meanwhile
+        if (this.held.results?.[phase]?.at === mark.at) this.holdResult(phase);
+      }
     } catch (err) {
       warn(`Walkthrough result not saved: ${(err as Error).message}`);
     }
@@ -287,7 +297,7 @@ export class QdWalkthrough extends LitElement {
       const started = this.index > 0;
       const mark = this.mark('completed');
       this.hide();
-      if (started) this.hold({ login: mark });
+      if (started) this.holdResult('login', mark);
     }
     if (!studentSession()) this.forget();
   };
@@ -301,16 +311,13 @@ export class QdWalkthrough extends LitElement {
     const session = studentSession();
     if (!session || this.checkedFor === session.serviceId) return;
     this.checkedFor = session.serviceId;
-    const { login, phase, index } = this.held;
-    if (login) {
-      this.hold({ login: undefined });
-      await this.save(session, 'login', login);
-    }
+    const { phase, index } = this.held;
+    await this.saveResults(session);
     const record = await getStorageService().loadStudentRecord(session);
     // Logged out, or asked for from the help popup, while that was read
     if (studentSession()?.serviceId !== session.serviceId || this.phase) return;
     if (phase === 'course') this.show('course', index);
-    else if (!record.walkthrough?.course) this.show('course');
+    else if (!record.walkthrough?.course && !this.held.results?.course) this.show('course');
   }
 
   private forget(): void {

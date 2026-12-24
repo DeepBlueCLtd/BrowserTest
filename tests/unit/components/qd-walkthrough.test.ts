@@ -168,6 +168,22 @@ describe('qd-walkthrough', () => {
     expect(heading()).toBeUndefined();
   });
 
+  it('keeps a result the page was left too soon to save, and saves it on the next', async () => {
+    await logIn();
+    await vi.waitFor(() => expect(heading()).toBe('You are logged in'));
+    // Leaving the page drops a write in progress: it neither finishes nor fails
+    const save = vi
+      .spyOn(getStorageService(), 'updateStudentRecord')
+      .mockReturnValue(new Promise(() => {}));
+    await press('Skip');
+    el.remove();
+    save.mockRestore();
+    await add();
+    await vi.waitFor(async () => expect((await stored())?.course?.outcome).toBe('skipped'));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(heading()).toBeUndefined();
+  });
+
   it('closes even if the result cannot be saved', async () => {
     await logIn();
     await vi.waitFor(() => expect(heading()).toBe('You are logged in'));
