@@ -18,6 +18,7 @@ import { RateLimiter } from '../utils/security.js';
 import { getExpectedInstructorHash } from '../services/auth/instructor-auth.js';
 import { startInstructorSession } from '../services/auth/instructor-session.js';
 import './qd-password-modal.js';
+import { controlFont } from './control-font.js';
 
 /**
  * Instructor login button + password modal.
@@ -39,6 +40,8 @@ export class QdInstructorLogin extends LitElement {
   private rateLimiter = new RateLimiter(PIN_CONSTANTS.MAX_ATTEMPTS - 1);
 
   static styles = css`
+    ${controlFont}
+
     button {
       padding: 6px 12px;
       border: none;

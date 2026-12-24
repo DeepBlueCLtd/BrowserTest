@@ -62,4 +62,20 @@ describe('theme tokens', () => {
     );
     expect(offenders).toEqual([]);
   });
+
+  it('gives every button and field the panel font, which browsers do not do themselves', () => {
+    const offenders = files.filter((file) => {
+      const text = readFileSync(file, 'utf-8');
+      return (
+        /<(?:button|input|textarea)\b/.test(text) &&
+        /extends LitElement/.test(text) &&
+        !/\b(?:controlFont|sharedStyles|loginStyles)\b/.test(text)
+      );
+    });
+    // qd-help-trigger and qd-build-info draw one icon button each, and set its font there
+    expect(offenders.map((file) => file.slice(root.length + 1))).toEqual([
+      'src/components/qd-build-info.ts',
+      'src/components/qd-help-trigger.ts',
+    ]);
+  });
 });

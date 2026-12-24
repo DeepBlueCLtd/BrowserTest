@@ -12,6 +12,7 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import type { StudentRecord } from '../types/contracts.js';
+import { controlFont } from './control-font.js';
 
 /**
  * Searchable student list with a per-row action button.
@@ -38,6 +39,8 @@ export class QdStudentTable extends LitElement {
   private searchText = '';
 
   static override styles = css`
+    ${controlFont}
+
     :host {
       display: block;
     }

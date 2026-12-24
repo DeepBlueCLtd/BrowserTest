@@ -5,8 +5,11 @@
  */
 
 import { css } from 'lit';
+import { controlFont } from './control-font.js';
 
 export const loginStyles = css`
+  ${controlFont}
+
   :host {
     display: none; /* Hidden if already logged in */
     font-family: var(--qd-font-family, system-ui, -apple-system, sans-serif);

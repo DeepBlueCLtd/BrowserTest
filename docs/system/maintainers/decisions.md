@@ -13,6 +13,7 @@ Sources: owner answers recorded in
 
 | Decision | Why | Where |
 |---|---|---|
+| Subtle refinements to the look, not a new one: panel buttons and fields use the course's font, the question is larger than the page's name, a solid accent fill is only for the next thing to press, and there is more space around the question. Answer options stay at 18 px. | The current page's solid highlight competed with **Next**, and the page's name with the question. Options at 16 px were offered and turned down: they are harder to read. | Project owner, 24 Dec 2026. `course-map/models/`, [Look](design.md#look) |
 | The course list and the login panels appear only on the assessment's pages. The home page, 7 Questions and Feedback have a bar across the top. | They are not part of the assessment, so its list and login are clutter there. A logged-in student stays logged in on them, with the idle logout still running. | Project owner, 23 Dec 2026. `inCourse` in `dita/template/course-map/layout.js` |
 | The published documentation also serves decision makers (one page) and instructors (their own section). | Stakeholders are sent to the site to judge the trials, and instructors use the system daily but had their guide filed under authors. | Project owner, 22 Dec 2026 |
 | The author zip carries the author and classroom guides as web pages. The security and maintainer pages stay out of it. | The site cannot be reached from the air-gapped network. The security pages explain how far each control goes, so they go to reviewers directly. | Project owner, 22 Dec 2026 |

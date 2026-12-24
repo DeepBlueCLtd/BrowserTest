@@ -3,67 +3,67 @@ window.WALKTHROUGH_SHOTS = {
   "01-logged-out": {
     "panel": {
       "x": 1.17,
-      "y": 49.75,
+      "y": 49.13,
       "w": 22.27,
-      "h": 45.69
+      "h": 46.31
     },
     "help": {
       "x": 14.47,
-      "y": 49.75,
+      "y": 49.13,
       "w": 2.34,
       "h": 3.88
     },
     "notice": {
-      "x": 27.27,
-      "y": 16.86,
-      "w": 70.16,
+      "x": 27.58,
+      "y": 17.13,
+      "w": 69.53,
       "h": 4.15
     },
     "course": {
       "x": 0,
       "y": 17.71,
       "w": 24.84,
-      "h": 30.91
+      "h": 30.29
     }
   },
   "02-validation": {
     "hint": {
       "x": 1.17,
-      "y": 42.88,
+      "y": 42.25,
       "w": 22.27,
       "h": 6.63
     },
     "field": {
       "x": 1.17,
-      "y": 67.25,
+      "y": 66.75,
       "w": 22.27,
-      "h": 5.75
+      "h": 5.88
     },
     "button": {
       "x": 1.17,
-      "y": 83.31,
+      "y": 83.06,
       "w": 22.27,
-      "h": 5.88
+      "h": 6
     }
   },
   "03-create": {
     "button": {
       "x": 1.17,
-      "y": 83.31,
+      "y": 83.06,
       "w": 22.27,
-      "h": 5.88
+      "h": 6
     }
   },
   "04-confirm": {
     "pin": {
       "x": 1.17,
-      "y": 76.81,
+      "y": 76.44,
       "w": 22.27,
-      "h": 5.75
+      "h": 5.88
     },
     "hint": {
       "x": 1.17,
-      "y": 45.31,
+      "y": 44.69,
       "w": 22.27,
       "h": 4.19
     }
@@ -82,8 +82,8 @@ window.WALKTHROUGH_SHOTS = {
       "h": 20.75
     },
     "correct": {
-      "x": 27.27,
-      "y": 55.51,
+      "x": 27.58,
+      "y": 57.39,
       "w": 67.66,
       "h": 4.15
     },
@@ -96,35 +96,35 @@ window.WALKTHROUGH_SHOTS = {
   },
   "06-numeric": {
     "error": {
-      "x": 28.75,
-      "y": 31.39,
-      "w": 31.8,
+      "x": 29.22,
+      "y": 31.65,
+      "w": 31.09,
       "h": 4.15
     },
     "feedback": {
-      "x": 28.75,
-      "y": 69.38,
-      "w": 31.8,
+      "x": 29.22,
+      "y": 70.65,
+      "w": 31.09,
       "h": 4.15
     },
     "whole": {
-      "x": 27.27,
-      "y": 91.09,
+      "x": 27.58,
+      "y": 92.6,
       "w": 11.75,
       "h": 5
     }
   },
   "07-analysis": {
     "label": {
-      "x": 27.27,
-      "y": 29.41,
-      "w": 70.16,
+      "x": 27.58,
+      "y": 31.3,
+      "w": 69.53,
       "h": 4.15
     },
     "cell": {
-      "x": 27.27,
-      "y": 33.19,
-      "w": 70.16,
+      "x": 27.58,
+      "y": 35.45,
+      "w": 69.53,
       "h": 6.65
     },
     "steps": {
@@ -137,19 +137,19 @@ window.WALKTHROUGH_SHOTS = {
   "21-gram": {
     "modes": {
       "x": 8.13,
-      "y": 15.89,
+      "y": 16.63,
       "w": 10.86,
       "h": 20.13
     },
     "readout": {
       "x": 23.59,
-      "y": 16.14,
+      "y": 16.88,
       "w": 10.46,
       "h": 5.25
     },
     "gram": {
       "x": 8.28,
-      "y": 45.51,
+      "y": 46.25,
       "w": 61.25,
       "h": 30
     },
@@ -162,21 +162,21 @@ window.WALKTHROUGH_SHOTS = {
   },
   "08-badges": {
     "course": {
-      "x": 27.27,
-      "y": 11.71,
-      "w": 70.16,
-      "h": 9.28
+      "x": 27.58,
+      "y": 11.31,
+      "w": 69.53,
+      "h": 9.78
     },
     "carry": {
-      "x": 27.27,
-      "y": 22.74,
+      "x": 27.58,
+      "y": 23.34,
       "w": 18.16,
       "h": 6.9
     },
     "started": {
-      "x": 27.27,
-      "y": 71.04,
-      "w": 70.16,
+      "x": 27.58,
+      "y": 71.64,
+      "w": 69.53,
       "h": 7.28
     },
     "list": {
@@ -205,7 +205,7 @@ window.WALKTHROUGH_SHOTS = {
   "11-timeout": {
     "notice": {
       "x": 1.17,
-      "y": 47.75,
+      "y": 47.13,
       "w": 22.27,
       "h": 6.63
     }
@@ -213,35 +213,35 @@ window.WALKTHROUGH_SHOTS = {
   "12-lockout": {
     "banner": {
       "x": 1.17,
-      "y": 46.69,
+      "y": 46.06,
       "w": 22.27,
       "h": 3.81
     }
   },
   "13-instructor-login": {
     "password": {
-      "x": 41.68,
-      "y": 49.06,
-      "w": 16.64,
-      "h": 5
+      "x": 42.54,
+      "y": 49,
+      "w": 14.92,
+      "h": 5.13
     }
   },
   "14-instructor-quiz": {
     "toolbar": {
       "x": 1.17,
-      "y": 62.75,
+      "y": 62.63,
       "w": 22.27,
       "h": 3.88
     },
     "answer": {
-      "x": 28.75,
-      "y": 22.94,
-      "w": 31.8,
+      "x": 29.22,
+      "y": 23.2,
+      "w": 31.09,
       "h": 5.65
     },
     "danger": {
       "x": 1.17,
-      "y": 83.19,
+      "y": 83.06,
       "w": 22.27,
       "h": 6
     }
@@ -249,29 +249,29 @@ window.WALKTHROUGH_SHOTS = {
   "15-student-answers": {
     "toggle": {
       "x": 1.17,
-      "y": 66.88,
+      "y": 66.75,
       "w": 22.27,
       "h": 6.31
     },
     "share": {
-      "x": 28.75,
-      "y": 22.94,
-      "w": 31.8,
+      "x": 29.22,
+      "y": 23.2,
+      "w": 31.09,
       "h": 26.25
     },
     "answers": {
-      "x": 28.75,
-      "y": 49.69,
-      "w": 31.8,
+      "x": 29.22,
+      "y": 49.95,
+      "w": 31.09,
       "h": 9.55
     }
   },
   "22-class": {
     "table": {
-      "x": 27.27,
-      "y": 23.34,
-      "w": 72.73,
-      "h": 27.09
+      "x": 27.58,
+      "y": 23.25,
+      "w": 72.42,
+      "h": 26.78
     },
     "rail": {
       "x": 0.55,
@@ -290,9 +290,9 @@ window.WALKTHROUGH_SHOTS = {
   },
   "16-analysis-instructor": {
     "entries": {
-      "x": 29.69,
-      "y": 37.19,
-      "w": 29.38,
+      "x": 30,
+      "y": 37.33,
+      "w": 29.06,
       "h": 7.92
     }
   },
@@ -331,27 +331,27 @@ window.WALKTHROUGH_SHOTS = {
   "18-reset-pin": {
     "password": {
       "x": 40.47,
-      "y": 53.19,
+      "y": 53.13,
       "w": 19.05,
-      "h": 5
+      "h": 5.13
     },
     "confirm": {
-      "x": 51.93,
-      "y": 59.44,
-      "w": 7.6,
+      "x": 52.03,
+      "y": 59.5,
+      "w": 7.5,
       "h": 4.63
     }
   },
   "19-erase": {
     "phrase": {
       "x": 30.92,
-      "y": 48.31,
+      "y": 48.25,
       "w": 38.16,
       "h": 5.13
     },
     "password": {
       "x": 30.92,
-      "y": 57.81,
+      "y": 57.75,
       "w": 38.16,
       "h": 5.13
     }
@@ -359,16 +359,16 @@ window.WALKTHROUGH_SHOTS = {
   "20-forged-flag": {
     "panel": {
       "x": 1.17,
-      "y": 49.75,
+      "y": 49.13,
       "w": 22.27,
-      "h": 45.69
+      "h": 46.31
     },
     "table": {
-      "x": 27.27,
-      "y": 22.01,
-      "w": 70.16,
-      "h": 35
+      "x": 27.58,
+      "y": 22.28,
+      "w": 69.53,
+      "h": 36.25
     }
   }
 };
-window.WALKTHROUGH_CSV = "Service ID,Name,Release,Page ID,Question Index,Answer,Success,Timestamp,Kind,Attempts,First Attempt Correct\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-mcq,0,1,true,2026-12-23T10:59:45.605Z,quiz,2,false\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-mcq,1,2,false,2026-12-23T10:59:44.638Z,quiz,1,false\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-numeric,4,1500,true,2026-12-23T10:59:46.968Z,quiz,1,true\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,analysis-tactical,Threat Assessment,High: submarine contact bearing 045,,2026-12-23T10:59:49.005Z,analysis,,\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,analysis-tactical,Recommended Action,Turn away and increase speed,,2026-12-23T10:59:49.005Z,analysis,,\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,0,1,true,2026-12-23T10:59:55.700Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,1,3,true,2026-12-23T10:59:56.202Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,2,1,true,2026-12-23T10:59:56.728Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,3,1,true,2026-12-23T10:59:57.237Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,4,2,true,2026-12-23T10:59:57.753Z,quiz,1,true";
+window.WALKTHROUGH_CSV = "Service ID,Name,Release,Page ID,Question Index,Answer,Success,Timestamp,Kind,Attempts,First Attempt Correct\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-mcq,0,1,true,2026-12-24T17:20:43.144Z,quiz,2,false\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-mcq,1,2,false,2026-12-24T17:20:42.194Z,quiz,1,false\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,quiz-numeric,4,1500,true,2026-12-24T17:20:44.493Z,quiz,1,true\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,analysis-tactical,Threat Assessment,High: submarine contact bearing 045,,2026-12-24T17:20:46.474Z,analysis,,\n30012345,Jo Bloggs,TRV Connectors Autumn 2025,analysis-tactical,Recommended Action,Turn away and increase speed,,2026-12-24T17:20:46.474Z,analysis,,\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,0,1,true,2026-12-24T17:20:52.908Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,1,3,true,2026-12-24T17:20:53.415Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,2,1,true,2026-12-24T17:20:53.912Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,3,1,true,2026-12-24T17:20:54.410Z,quiz,1,true\n30067890,Sam Smith,TRV Connectors Autumn 2025,quiz-mcq,4,2,true,2026-12-24T17:20:54.914Z,quiz,1,true";

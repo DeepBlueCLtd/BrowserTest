@@ -4,11 +4,14 @@
  */
 
 import { css } from 'lit';
+import { controlFont } from '../control-font.js';
 
 /**
  * Common styles shared across all instructor sub-components
  */
 export const sharedStyles = css`
+  ${controlFont}
+
   :host {
     display: inline-block;
     font-family: var(--qd-font-family, system-ui, -apple-system, sans-serif);
@@ -154,7 +157,6 @@ export const sharedStyles = css`
     border: 1px solid var(--qd-color-border, #ccc);
     border-radius: 4px;
     font-size: 14px;
-    font-family: inherit;
   }
 
   input:focus,

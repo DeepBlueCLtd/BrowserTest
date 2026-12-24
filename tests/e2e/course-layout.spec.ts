@@ -63,6 +63,62 @@ test.describe('Course layout', () => {
     await open(page, 'Pages/quiz-mcq.html');
   });
 
+  test('draws every button and field of the panels in the course font', async ({ page }) => {
+    /** The first font of each control, however deep in Shadow DOM, bar the two round icons. */
+    const fonts = (): Promise<string[]> =>
+      page.evaluate(() => {
+        const found = new Set<string>();
+        const visit = (from: ParentNode): void => {
+          from.querySelectorAll('*').forEach((el) => {
+            if (el.shadowRoot) visit(el.shadowRoot);
+            const icon =
+              el.getRootNode() instanceof ShadowRoot && el.textContent?.trim().length === 1;
+            if (!el.matches('button, input:not([type="checkbox"])') || icon) return;
+            found.add(getComputedStyle(el).fontFamily.split(',')[0]?.replace(/["']/g, '') ?? '');
+          });
+        };
+        document.querySelectorAll('qd-login, qd-status, qd-instructor').forEach((panel) => {
+          if (panel.shadowRoot) visit(panel.shadowRoot);
+        });
+        return [...found];
+      });
+    expect(await fonts()).toEqual(['Figtree']);
+    await loginStudent(page);
+    expect(await fonts()).toEqual(['Figtree']);
+    await logout(page);
+    await loginInstructor(page);
+    expect(await fonts()).toEqual(['Figtree']);
+  });
+
+  test('makes the question the largest text, and Next the only solid accent', async ({ page }) => {
+    await loginStudent(page);
+    const size = (selector: string): Promise<number> =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    const fill = (selector: string): Promise<string> =>
+      page.locator(selector).evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(await size('h1')).toBe(20); // Oxygen's own rule for a topic title must not win
+    expect(await size('#question-1 .lx-q-text')).toBe(24);
+    expect(await size('#question-1 .lx-option')).toBe(18); // the owner's choice
+    expect(await fill('.lx-rail-list a[aria-current]')).not.toBe(await fill('.lx-next-step'));
+    // Option numbers are one width, so the options' text lines up
+    const lefts = await page
+      .locator('#question-1 .lx-option-text')
+      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left * 10)));
+    expect(new Set(lefts).size).toBe(1);
+  });
+
+  test('still shows the current step when the list is folded to its marks', async ({ page }) => {
+    await loginStudent(page);
+    await page.getByRole('button', { name: 'Hide list' }).click();
+    const fills = await page
+      .locator('.lx-steps button')
+      .evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
+    expect(fills[0]).not.toBe(fills[1]);
+  });
+
   test('keeps the course list and the panels to the Assessment area', async ({ page }) => {
     await loginStudent(page);
     const outside = ['index', 'Introduction/seven-questions', 'Introduction/feedback'];
