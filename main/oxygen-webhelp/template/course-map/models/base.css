@@ -443,7 +443,7 @@ body.lx {
 .lx .lx-option {
   display: grid;
   grid-template-columns: auto auto 1fr;
-  align-items: start;
+  align-items: center;
   gap: 10px;
   margin: 0;
   padding: 9px 12px;
@@ -458,11 +458,19 @@ body.lx {
 .lx .lx-option input {
   width: 18px;
   height: 18px;
-  margin: 3px 0 0;
-  accent-color: var(--lx-accent);
+  margin: 0;
+  border: 1.5px solid var(--lx-input-line);
+  border-radius: 50%;
+  background: var(--lx-input);
+  appearance: none; /* the browser's own dark radio button is a grey disc that looks disabled */
+}
+.lx .lx-option input:checked {
+  border: 5px solid var(--lx-accent);
 }
 .lx .lx-option-no {
+  min-width: 1ch;
   color: var(--lx-quiet);
+  font-variant-numeric: tabular-nums;
 }
 .lx .lx-option:focus-within {
   outline: 3px solid var(--lx-focus);
@@ -540,6 +548,7 @@ body.lx {
 }
 .lx .lx-key-no {
   color: var(--lx-quiet);
+  font-variant-numeric: tabular-nums;
 }
 .lx .lx-key-item.lx-right {
   border-color: var(--lx-right);
@@ -726,13 +735,20 @@ body.lx {
   padding: 0;
   text-align: left;
 }
-.lx .wh_tile_title a {
+.lx .wh_tile_title a,
+.lx .wh_tile_title a:visited {
+  color: var(--lx-link) !important; /* Oxygen has its own blue here */
   font: 600 20px/1.3 var(--lx-display);
 }
 .lx .wh_tile_shortdesc {
   margin-top: 6px;
   color: var(--lx-quiet);
   font-size: 15px;
+}
+
+/* A plain table on a reading page, which Oxygen would stripe in its own greys */
+.lx.on-reading article table td {
+  background: var(--lx-raised) !important;
 }
 
 /* GramFrame brings its own colours, since they carry the data; it only needs the room */

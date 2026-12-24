@@ -3,7 +3,7 @@
 /* ---- The page's steps, under its name in the course list ---- */
 
 .lx .lx-steps {
-  margin: 4px 0 8px 15px;
+  margin: 4px 0 12px 15px;
   padding: 0 0 0 10px;
   border-left: 2px solid var(--lx-line);
   list-style: none;
@@ -25,11 +25,11 @@
   cursor: pointer;
 }
 .lx .lx-steps button:hover {
-  background: var(--lx-ground);
+  background: var(--lx-raised);
 }
 .lx .lx-steps [aria-current] {
-  background: var(--qd-color-primary-tint);
-  font-weight: 700;
+  color: var(--lx-link);
+  font-weight: 600;
 }
 .lx .lx-step-mark {
   font-weight: 700;
@@ -76,7 +76,7 @@
   display: none;
 }
 .lx .lx-carry {
-  margin: 20px 0 24px;
+  margin: 24px 0;
 }
 .lx[data-role='none'] .lx-steps {
   display: none;
@@ -95,6 +95,7 @@
 .lx .lx-where {
   margin: 0;
   color: var(--lx-quiet);
+  font-variant-numeric: tabular-nums;
 }
 .lx .lx-back,
 .lx .lx-next-step {
@@ -151,21 +152,27 @@
   .lx-split .lx-head {
     grid-area: head;
     margin: 0;
-    padding: 24px 36px 12px;
+    padding: 32px 40px 16px;
+  }
+  /* A student has the question to read, so it is larger than the page's name */
+  .lx-split h1.title.topictitle1 {
+    font-size: 20px;
+    line-height: 1.35;
+    letter-spacing: 0;
   }
   .lx-split .lx-stage {
     grid-area: stage;
     overflow: auto;
-    padding: 12px 36px 24px;
+    padding: 24px 40px 32px;
   }
   .lx-split .lx-gram-area {
     grid-area: gram;
     overflow: auto;
-    padding: 0 36px 14px;
+    padding: 0 40px 14px;
   }
   .lx-split .lx-step-foot {
     grid-area: foot;
-    padding: 12px 36px;
+    padding: 12px 40px;
     border-top: 1px solid var(--lx-line);
     background: var(--lx-raised);
   }
@@ -177,13 +184,10 @@
     max-height: 42vh;
     border-top: 1px solid var(--lx-line);
     background: var(--lx-raised);
-    padding: 14px 36px 16px;
+    padding: 16px 40px;
   }
   .lx-split.on-gram .lx-head {
-    padding: 14px 36px 8px;
-  }
-  .lx-split.on-gram h1.topictitle1 {
-    font-size: 24px;
+    padding: 16px 40px 12px;
   }
   .lx-split.on-gram .lx-gram-area .section > h2 {
     display: none;
@@ -193,7 +197,7 @@
   }
   .lx-split.lx-beside .lx-stage {
     max-height: none;
-    padding: 18px 24px 24px;
+    padding: 24px;
     border-top: 0;
     border-left: 1px solid var(--lx-line);
   }
@@ -201,6 +205,10 @@
   .lx-split.lx-beside .lx-gram-area {
     padding-left: 24px;
     padding-right: 20px;
+  }
+  .lx-split.lx-beside .lx-step-foot {
+    padding-left: 24px;
+    padding-right: 24px;
   }
   .lx-stepping.on-gram:not(.lx-beside) .lx-form > tbody {
     display: grid;
@@ -251,6 +259,10 @@
     grid-template-columns: 1fr;
     justify-items: center;
   }
+  /* With its name hidden, the current step needs the tint to show */
+  .lx-slim .lx-steps [aria-current] {
+    background: var(--qd-color-primary-tint);
+  }
   .lx-slim .lx-steps {
     margin-left: 0;
     padding: 0;
@@ -291,11 +303,11 @@
 }
 .lx-split:not(.lx-stepping) .lx-parts {
   position: sticky;
-  top: -18px;
+  top: -24px;
   z-index: 3;
   display: flex;
   gap: 6px;
-  margin: -18px -24px 14px;
+  margin: -24px -24px 16px;
   padding: 12px 24px;
   border-bottom: 1px solid var(--lx-line);
   background: var(--lx-raised);
@@ -328,16 +340,17 @@
   max-width: 860px;
 }
 .lx-stepping.on-quiz .lx-q-text {
-  margin-bottom: 18px;
+  margin-bottom: 24px;
   font-size: 24px;
+  letter-spacing: -0.005em;
 }
 .lx-stepping.on-quiz .lx-options {
-  gap: 10px;
+  gap: 8px;
   margin: 0;
 }
 .lx-stepping.on-quiz .lx-option {
   gap: 12px;
-  padding: 14px 16px;
+  padding: 14px 20px;
   border-color: var(--lx-line);
   background: var(--lx-raised);
   font-size: 18px;

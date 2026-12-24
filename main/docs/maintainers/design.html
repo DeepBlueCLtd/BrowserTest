@@ -322,7 +322,11 @@ but never sent: a failed save is only logged.</p>
 <p>Pages are always dark, to match GramFrame. Panels draw in Shadow DOM, so page styles cannot reach
 them. Every colour and the font come from a <code>--qd-*</code> custom property, which can.
 <code>dita/template/browsertest-theme.css</code> lists them all; a unit test fails on a colour written directly
-in <code>src/</code>.</p>
+in <code>src/</code>. Browsers do not pass the font to buttons and fields, so a component that draws one includes
+<code>controlFont</code> (<code>src/components/control-font.ts</code>) or says <code>font: inherit</code> itself; the same test checks that.</p>
+<p>In the page (<code>dita/template/course-map/models/</code>), the solid accent colour is for the next thing to
+press: <strong>Login</strong>, <strong>Next</strong>, <strong>Carry on</strong>. The current page and step are marked more quietly, with a
+tint, an edge or accent text. The question is the largest text on a student&#39;s page.</p>
 <h2 id="why-it-is-built-this-way">Why it is built this way</h2>
 <table>
 <thead>
