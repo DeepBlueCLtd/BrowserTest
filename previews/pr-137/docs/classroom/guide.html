@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student and instructor guide · BrowserTest system documentation</title>
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
+<div class="layout">
+<nav class="site-nav" aria-label="Documentation">
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="guide.html" aria-current="page">Student and instructor guide</a></li><li><a href="test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
+<h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/design.html">Architecture and design</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/keeping-current.html">Keeping the docs current</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
+</nav>
+<main>
+<p class="section-label">In the classroom</p>
+<h1 id="student-and-instructor-guide">Student and instructor guide</h1>
+<p>What students and instructors see in a published course, and what each control does. The
+screenshots come from the <a href="../../index.html">demo publication</a> and the
+<a href="../../walkthrough/index.html">slide walkthrough</a>, which has a note on every screen.</p>
+<p>The course runs in Chrome or Edge (version 96 or later), opened from the local disk. It does not run
+in Firefox, which keeps each page&#39;s logins and answers apart; there, a message asks for Chrome or Edge. Nothing is sent over a network. Everyone in the class uses the same machine and the
+same browser, so everyone&#39;s work is in one place.</p>
+<h2 id="for-students">For students</h2>
+<h3 id="logging-in">Logging in</h3>
+<p>Open <strong>Assessment</strong>. The login panel is at the bottom left, under the list of the course, on every
+page of the assessment. Enter your name, your service ID (2 to 10 letters and digits) and a 4-digit PIN.</p>
+<ul>
+<li><strong>First time:</strong> the button reads <strong>Create</strong>. You type the PIN twice, and it becomes your PIN
+for this course. After you press <strong>Create</strong>, the cursor is already in the PIN field, ready for
+the second entry.</li>
+<li><strong>After that:</strong> the button reads <strong>Login</strong>, and you use the same PIN.</li>
+<li>If something is wrong when you press the button, the form says what (it is read out by a
+screen reader) and puts the cursor in the first field to fix.</li>
+<li>Three wrong PINs lock that service ID for 30 seconds.</li>
+<li>Forgotten your PIN? Ask the instructor to reset it. You then set a new one at your next login.</li>
+</ul>
+<p><img src="../../walkthrough/img/02-validation.png" alt="The login panel, with the problems listed beneath it"></p>
+<p>Your service ID is not checked against any list. Whoever first logs in with an ID owns that
+record, so use your own.</p>
+<h3 id="the-walkthrough">The walkthrough</h3>
+<p>A short walkthrough explains the course, in two parts. Before you log in, a card beside the login panel
+offers to show you how. If you know already, just log in. After your first login, a second card shows
+you the course list, how to answer, and where to find your progress, help and <strong>Logout</strong>.</p>
+<ul>
+<li><strong>Show me</strong> starts it, and <strong>Next</strong> and <strong>Back</strong> move through it. <strong>Skip</strong>, the <strong>×</strong> or Escape
+closes it. The page works as usual while it is open.</li>
+<li>The second part is offered until you finish, skip or close it. To see it again, press <strong>?</strong> beside your name,
+then <strong>Show the walkthrough</strong>.</li>
+<li>Your instructor can see whether you finished, skipped or closed each part.</li>
+</ul>
+<p><img src="../../walkthrough/img/25-intro-course.png" alt="The walkthrough&#39;s second part, pointing at the course list"></p>
+<h3 id="finding-your-way">Finding your way</h3>
+<p>The course is listed on the left of every assessment page. Once you are logged in, the page you are
+on opens out into its steps: the analysis, if it has one, then each question. You see one step at a time.</p>
+<ul>
+<li><strong>Next</strong> checks an answer you have typed but not left, then moves on. After the last step it opens
+the next page. <strong>Back</strong> goes to the step before.</li>
+<li>Choose any step or page from the list, in any order.</li>
+<li>The other parts of the publication, such as the home page, have no course list and no login panel.
+You stay logged in while you read them; choose <strong>Assessment</strong> to come back or to log out.</li>
+<li><strong>Show the whole page</strong> shows every question together. <strong>One step at a time</strong> goes back.</li>
+<li>On a page with a gram, the gram stays in view with the step beside it, or beneath it on a smaller
+screen. The list folds away there to make room, taking your name and <strong>Logout</strong> with it: press
+<strong>»</strong> to bring it back.</li>
+</ul>
+<h3 id="answering-questions">Answering questions</h3>
+<p>Before you log in, quiz pages show the questions with a note to log in first. Once logged in:</p>
+<ul>
+<li><strong>Multiple choice:</strong> pick an option. With the mouse the result shows at once: <strong>✓ Correct</strong> or
+<strong>✗ Incorrect</strong>. With the keyboard, the arrow keys only move between the options; the answer
+counts when you press Enter or Tab away, so browsing is not a wrong first try.</li>
+<li><strong>Numbers:</strong> type the value and move out of the field. An answer within the author&#39;s tolerance
+is correct. Text that is not a number is not saved, and you are told why.</li>
+<li>You can try again. Every try is kept, and the instructor sees how many you needed and whether
+the first was right.</li>
+</ul>
+<p><img src="../../walkthrough/img/05-mcq.png" alt="A multiple-choice quiz with its steps in the list on the left"></p>
+<h3 id="analysis-tables">Analysis tables</h3>
+<p>Some pages have a table you type into directly. Your entries save as you type. A page can mix an
+analysis table with quiz questions.</p>
+<h3 id="progress">Progress</h3>
+<p>The panel at the bottom left shows how many questions you have answered and how many are right, for
+example &quot;12 of 40 answered · 9 correct&quot;. The figures are for the whole course, not just the page
+you are on.</p>
+<p>Each page in the list has a circle, and a count of what you have answered or filled in:</p>
+<table>
+<thead>
+<tr>
+<th>Circle</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Empty</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>Half full</td>
+<td>Started, with a question unanswered or wrong, or an analysis field empty</td>
+</tr>
+<tr>
+<td>Full</td>
+<td>Every question right and every analysis field filled</td>
+</tr>
+</tbody></table>
+<p>The contents page shows the same as a square for each question, solid when right and struck through
+when wrong, and a button for the next page with something left to do.</p>
+<h3 id="logging-out-and-the-time-limit">Logging out, and the time limit</h3>
+<p>Log out when you finish, so the next person does not use your session. <strong>Logout</strong> is on the
+assessment pages only: from any other page, go back to <strong>Assessment</strong> first.</p>
+<p>If nobody touches the page for 10 minutes, the session ends by itself, and the login form says so. A
+minute before that, a notice asks whether you are still there: press <strong>Stay logged in</strong> to carry on.
+Your answers are kept either way.</p>
+<h2 id="for-instructors">For instructors</h2>
+<h3 id="logging-in-1">Logging in</h3>
+<p>Choose <strong>Instructor</strong> in the login panel and enter the instructor password. Wrong passwords make
+you wait a little longer each time. The instructor toolbar then replaces the student panel.</p>
+<p>Log out before you leave the machine. While you are logged in, a student at the keyboard has
+your powers, and could read your password from the browser&#39;s developer tools.</p>
+<h3 id="on-each-page">On each page</h3>
+<ul>
+<li>The right answer is marked on every question, with its tolerance if it has one.</li>
+<li><strong>Show current answers</strong> counts the class&#39;s choices on each option, says how many were right first
+time, and lists every student under the question: their name, the last four
+digits of their service ID, their answer and when they gave it. Green is right and red is wrong.</li>
+<li>On analysis tables, each student&#39;s entry appears in the cell it belongs to, with the time it was
+written.</li>
+</ul>
+<p><img src="../../walkthrough/img/15-student-answers.png" alt="The instructor view of a quiz, with each student&#39;s answer under the question"></p>
+<ul>
+<li>On a page with a gram, the class&#39;s analysis and answers are to the right of the gram. Buttons at
+the top go to either part, and <strong>Hide list</strong> makes more room.</li>
+</ul>
+<h3 id="across-the-course">Across the course</h3>
+<ul>
+<li>The contents page opens with <strong>Where the class is getting stuck</strong>: every student against every
+page, with the share of questions they got right first time. The brighter the cell, the more help is
+needed. The list on the left gives the whole class&#39;s figure for each page.</li>
+<li><strong>View All Scores</strong> lists each student with questions answered, correct (with the base of every
+percentage stated), right first time, and analysis cells filled. Expand a student to see each
+page.</li>
+<li>Its <strong>Walkthrough</strong> column says how each student left the two parts of the
+<a href="#the-walkthrough">walkthrough</a>: completed, skipped, or closed, with the note they had reached. A dash
+means they made no choice, such as a student who logged in without touching the first card. The first part&#39;s
+result goes to whoever logs in next, so on a shared machine it can be someone else&#39;s choice.</li>
+<li><strong>Export CSV</strong> downloads every answer, analysis entry and walkthrough result, one row each, for a
+spreadsheet. The <strong>Kind</strong> column tells them apart.
+Text that could run as a spreadsheet formula is made safe.</li>
+</ul>
+<h3 id="backups">Backups</h3>
+<ul>
+<li><strong>Save backup</strong> downloads one file holding every student&#39;s records for this course, PINs
+included, so they can log in again after a restore. Save one at the end of each session.</li>
+<li><strong>Restore backup</strong> reads a saved file back. It asks for the instructor password, refuses a file
+from another course, and never replaces a record that is newer in the browser.</li>
+<li>Keep backup files where you keep other class records. Anyone with one can see every answer and,
+with some effort, work out the PINs.</li>
+</ul>
+<h3 id="actions-that-change-student-data">Actions that change student data</h3>
+<p>These are grouped apart in the toolbar, and each asks for the instructor password again.</p>
+<ul>
+<li><strong>Reset PINs</strong> clears one student&#39;s PIN. Their answers are kept. Whoever next logs in with that
+service ID sets the new PIN, so tell the student to log in straight away.</li>
+<li><strong>Erase All Data</strong> deletes every student&#39;s records in this course&#39;s data store on this browser,
+and in any other course published with the same <code>qd-db-name</code>. You type
+<code>DELETE ALL DATA</code> and the password, then press <strong>Delete All Data</strong>. It cannot be undone, and it does not offer an export first,
+so save a backup (and export the CSV if you need one) before you erase.</li>
+</ul>
+<h2 id="limits-to-know">Limits to know</h2>
+<ul>
+<li>The data lives only in this browser on this machine. Clearing the browser&#39;s data, or using a
+different browser or machine, starts again from nothing, unless the instructor has saved a
+backup file to restore.</li>
+<li>Two tabs open at once do not update each other until the page is reloaded.</li>
+<li>The controls stop casual cheating, not a determined student left alone with the machine.
+Supervise tests, and use the <a href="test-day.html">test-day checklist</a>.</li>
+</ul>
+
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/system/classroom/guide.md"><code>docs/system/classroom/guide.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+</main>
+</div>
+</body>
+</html>
