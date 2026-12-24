@@ -24,6 +24,8 @@ For the instructor. It assumes the course is already published and on the classr
 - [ ] Log out of instructor mode. Until you do, the answers are on screen.
 - [ ] Tell students to log in with their own service ID, to choose a PIN they will remember, and to
       log out when they finish.
+- [ ] Tell new students to press **Show me** on the walkthrough card. **View All Scores** shows who
+      finished it.
 - [ ] Tell them that every try is recorded, and that the test score is what they got right
       **first time**.
 - [ ] Tell them the session ends after 10 minutes without activity. Their answers are kept.

@@ -27,6 +27,7 @@ publication title.
 | `students` | One record per student per publication | Name, service ID, release, totals answered and correct, last-updated time | Plain |
 | | Quiz answers, per page | The answer given, whether it was right, time, number of attempts, whether the first was right | The answer is also encoded (`qs1:`). The rest as the record |
 | | Analysis-table entries, per page | The text the student typed in each cell, row labels, first and last edit times | As the record. Not separately encoded |
+| | Walkthrough result, before and after login | Completed, skipped or closed, the note reached, time | Plain |
 | | PIN | Verifier, salt, iteration count, algorithm name | PBKDF2 verifier |
 
 ## sessionStorage
@@ -40,13 +41,14 @@ Per browser tab. It is removed when the tab closes.
 | `qd/instructor` | **The instructor password as typed**, re-checked on every page load | Plain | Logout, timeout, tab close |
 | `qd/instructor/showAnswers` | Whether "Show current answers" is on | Plain | Logout, tab close |
 | `qd:pin-attempts:{serviceId}` | Failed PIN attempts and lockout time | Plain | Successful login, Erase All Data, tab close |
+| `qd/walkthrough` | The note reached in the walkthrough, and the result of its first part until a student logs in | Plain | Logout, instructor login, tab close |
 | `qd:session-expired` | A flag so the login form can explain a timeout | Plain | Read once by the login form |
 
 ## Outside the browser
 
 | Item | Holds | Form | Removed |
 |---|---|---|---|
-| CSV export, `quiz-data-<timestamp>.csv` | Every student's name, service ID, answers, results, attempts, times, and analysis text | Plain text, decoded | Only by whoever holds the file. It is saved to the instructor's downloads folder and is then outside the system's control |
+| CSV export, `quiz-data-<timestamp>.csv` | Every student's name, service ID, answers, results, attempts, times, analysis text and walkthrough results | Plain text, decoded | Only by whoever holds the file. It is saved to the instructor's downloads folder and is then outside the system's control |
 | Backup file, `browsertest-backup-<release>-<timestamp>.json` | Every student record for the publication, **decoded, with PIN verifiers**, so a restore lets students log in again | Plain JSON. PIN verifiers stay PBKDF2, but a 4-digit PIN can be found from them offline | Only by whoever holds the file. Restore needs the instructor password and never overwrites a newer record |
 
 ## In the published pages

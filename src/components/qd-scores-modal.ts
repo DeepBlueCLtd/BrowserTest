@@ -17,6 +17,7 @@ import type { StudentRecord, AnalysisData } from '../types/contracts.js';
 import { countFilledCells } from '../services/state-calculator.js';
 import './qd-modal.js';
 import { summariseFirstAttempts } from '../services/scores-service.js';
+import { walkthroughText } from '../services/walkthrough.js';
 import { readQuestionTotal } from '../config/dom-config-reader.js';
 
 interface StudentSummary {
@@ -96,6 +97,9 @@ export class QdScoresModal extends LitElement {
           .scores-content .score-zero {
             color: var(--qd-color-danger-strong, #dc3545);
           }
+          .scores-content .walkthrough-cell {
+            white-space: nowrap;
+          }
           .scores-content .answers-cell {
             display: flex;
             flex-direction: column;
@@ -171,6 +175,7 @@ export class QdScoresModal extends LitElement {
             <th>Answered</th>
             <th>Correct</th>
             <th>Right first time</th>
+            <th>Walkthrough</th>
             <th>Answers</th>
           </tr>
         </thead>
@@ -194,6 +199,10 @@ export class QdScoresModal extends LitElement {
           ${summary.attempted > 0 ? `${summary.correct} (${summary.percentage}% of answered)` : '0'}
         </td>
         <td>${this.firstTimeText(student)}</td>
+        <td class="walkthrough-cell">
+          <div>Before login: ${walkthroughText(student.walkthrough?.login)}</div>
+          <div>After login: ${walkthroughText(student.walkthrough?.course)}</div>
+        </td>
         <td>
           ${
             pages.length === 0

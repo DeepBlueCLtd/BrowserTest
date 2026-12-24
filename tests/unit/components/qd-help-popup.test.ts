@@ -286,4 +286,16 @@ describe('qd-help-popup', () => {
       expect(closeHandler).toHaveBeenCalled();
     });
   });
+
+  it('offers the walkthrough where there is one, closing first (spec 014)', async () => {
+    await createPopup({ open: true });
+    expect(part('.walkthrough-button')).toBeNull();
+    element.walkthrough = true;
+    await element.updateComplete;
+    const started = vi.fn();
+    document.addEventListener('qd:walkthrough-start', started, { once: true });
+    (part('.walkthrough-button') as HTMLButtonElement).click();
+    expect(element.open).toBe(false);
+    expect(started).toHaveBeenCalledOnce();
+  });
 });

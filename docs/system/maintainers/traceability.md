@@ -34,6 +34,7 @@ against `specs/` and the merge history on 18 December 2026.
 | [011](../../../specs/011-release-automation/spec.md) | Release automation | Tag-driven GitHub releases | PR #89 | Done. Only one release so far (v0.2.0, Nov 2025) |
 | [012](../../../specs/012-code-review/spec.md) | Architectural hot-spots | Split oversized modules, removed duplicated security logic | PR #92 | Done |
 | [013](../../../specs/013-classroom-hardening/srd.md) | Classroom hardening | Shared-machine security (SEC), usability and accessibility (UX, A11Y), answer encoding and no search (ANS), analysis in exports (ANA), attempts and stable scores (SCO) | PRs #99–#103 | Done. SCO-05 (question total) worked in Oxygen 2026 only after the template fix in PR #110 |
+| [014](../../../specs/014-intro-walkthrough/spec.md) | Introductory walkthrough | Notes before and after login, with each student's result recorded | Branch `claude/project-thread-lthca6` | Done |
 
 Work since SRD 013 (December 2026: the Oxygen 2026 template, no-npm publishing, stored-answer
 encoding) was done as pull requests without a spec. Its decisions are in the

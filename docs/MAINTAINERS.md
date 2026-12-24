@@ -25,7 +25,7 @@ Oxygen publish); its copy of the bundle is git-ignored, so the build step puts i
 | `src/index.ts` | Auto-init, and the console helpers on `window.SonarQuiz` | Exports only `setDebugMode`, `VERSION` and `BUILD_ID`; nothing integrates through it |
 | `src/init/` | `bootstrap.ts` (startup sequence), `component-injector.ts`, `event-coordinator.ts`, `session-coordinator.ts` (10-min expiry), `global-styles.ts` | Read `bootstrap.ts` first |
 | `src/enhancers/` | Table upgrades (`quiz-table.ts`, `analysis-table.ts`), persistence tails, instructor overlays, `home-badges.ts` | `quiz-table-columns.ts` is where answers are stripped from the DOM |
-| `src/components/` | 22 Lit elements, all `qd-*` | `qd-instructor/` holds the instructor toolbar and its sub-panels |
+| `src/components/` | 23 Lit elements, all `qd-*` | `qd-instructor/` holds the instructor toolbar and its sub-panels |
 | `src/services/` | Parsers, state calculation, scores, session, `storage-service.ts` | `auth/` = instructor password + student PIN + rate limiter |
 | `src/services/storage/` | IndexedDB adapter, connection/schema (`DB_VERSION = 6`), codec (answer encoding) | Key format `qd/{release}/u{serviceId}` |
 | `src/config/` | Hidden-span config reader, help text | `dom-config-reader.ts` is the config contract |

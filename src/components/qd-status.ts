@@ -236,6 +236,7 @@ export class QdStatus extends LitElement {
         .open=${this.helpOpen}
         .title=${getHelpContent('status').title}
         .content=${getHelpContent('status').body}
+        .walkthrough=${true}
         @qd:modal-close=${this.handleHelpClose}
       ></qd-help-popup>
     `;

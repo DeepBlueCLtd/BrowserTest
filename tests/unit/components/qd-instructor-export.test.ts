@@ -400,4 +400,31 @@ describe('qd-instructor-export - Export Button State (FR-006)', () => {
       expect(lines.length).toBe(1);
     });
   });
+
+  it('exports a row for each walkthrough phase, even with no answers (spec 014)', async () => {
+    const at = '2026-12-24T12:00:00Z';
+    element.students = [
+      {
+        schema: 1,
+        docId: 'R1',
+        release: 'R1',
+        serviceId: 'RN1',
+        name: 'Jo',
+        attempted: 0,
+        correct: 0,
+        updated: at,
+        pages: {},
+        walkthrough: {
+          login: { outcome: 'completed', step: 4, steps: 4, at },
+          course: { outcome: 'closed', step: 2, steps: 4, at },
+        },
+      },
+    ];
+    await element.updateComplete;
+    expect(element.shadowRoot?.querySelector('button')?.disabled).toBe(false);
+    expect(element.generateCSV().split('\n').slice(1)).toEqual([
+      `RN1,Jo,R1,,Before login,Completed,,${at},walkthrough,,`,
+      `RN1,Jo,R1,,After login,Closed at 2 of 4,,${at},walkthrough,,`,
+    ]);
+  });
 });

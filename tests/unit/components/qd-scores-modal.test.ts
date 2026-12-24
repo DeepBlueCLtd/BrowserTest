@@ -378,6 +378,29 @@ describe('qd-scores-modal', () => {
       expect(headerText).toContain('Student Scores');
     });
   });
+
+  it('shows how each student left the walkthrough, before and after login (spec 014)', async () => {
+    const at = '2026-12-24T12:00:00Z';
+    await createModal({
+      open: true,
+      students: [
+        createStudent({
+          walkthrough: {
+            login: { outcome: 'skipped', step: 1, steps: 4, at },
+            course: { outcome: 'closed', step: 2, steps: 4, at },
+          },
+        }),
+        createStudent({ serviceId: 'TEST2', name: 'Zed' }),
+      ],
+    });
+    const cells = [...(element.shadowRoot?.querySelectorAll('.walkthrough-cell') ?? [])].map((c) =>
+      c.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(cells).toEqual([
+      'Before login: Skipped After login: Closed at 2 of 4',
+      'Before login: – After login: –',
+    ]);
+  });
 });
 
 describe('qd-scores-modal analysis summary (SRD 013 ANA-05)', () => {

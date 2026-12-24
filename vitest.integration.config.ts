@@ -18,10 +18,10 @@ export default defineConfig({
       // flow tests for issue #123). Raise these when you add tests;
       // never lower them. Enforced in CI via test:coverage:* (see .github/workflows/ci.yml).
       thresholds: {
-        lines: 61,
-        functions: 58,
-        branches: 51,
-        statements: 60,
+        lines: 66,
+        functions: 63,
+        branches: 55,
+        statements: 65,
       },
     },
   },
