@@ -723,13 +723,13 @@
   },
   "137": {
     "number": 137,
-    "published": "2026-12-24T17:05:15.489Z",
+    "published": "2026-12-24T17:10:43.728Z",
     "title": "Add an introductory walkthrough, before and after login",
     "author": "IanMayo",
     "branch": "claude/project-thread-lthca6",
-    "sha": "3d65a1a1abcc37e1d685abb9b1af488a38b1a20d",
+    "sha": "d2777586200762119b9b05f7d30180a73de50c89",
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/137",
     "state": "open",
-    "updated": "2026-12-24T17:05:15.489Z"
+    "updated": "2026-12-24T17:10:43.728Z"
   }
 }

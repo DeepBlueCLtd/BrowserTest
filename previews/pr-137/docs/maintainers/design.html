@@ -174,7 +174,8 @@ out, <code>qd:session-expired</code> is left in sessionStorage so that the login
 Its notes are in <code>src/config/walkthrough-content.ts</code>.</p>
 <ul>
 <li><strong>Before login</strong> nobody is known, so the result waits in <code>qd/walkthrough</code> in sessionStorage. At
-login it is written to that student&#39;s record.</li>
+login it is written to that student&#39;s record. The second part&#39;s result is held there too until it is
+saved, so leaving the page at once does not lose it.</li>
 <li><strong>After login</strong> it is offered if the record has no result for that phase, once <code>qd:cache-rebuild</code>
 says the record exists.</li>
 <li>Results are <code>completed</code>, <code>skipped</code> or <code>closed</code>. A later one replaces an earlier one, but never a
