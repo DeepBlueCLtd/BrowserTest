@@ -257,6 +257,7 @@ export class QdLogin extends LitElement {
         .open=${this.helpOpen}
         .title=${getHelpContent('login').title}
         .content=${getHelpContent('login').body}
+        .walkthrough=${true}
         @qd:modal-close=${this.handleHelpClose}
       ></qd-help-popup>
     `;

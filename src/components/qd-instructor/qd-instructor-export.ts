@@ -7,6 +7,7 @@ import { LitElement, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { sharedStyles } from './shared-styles.js';
 import { countFilledCells } from '../../services/state-calculator.js';
+import { WALKTHROUGH_PHASES, walkthroughText } from '../../services/walkthrough.js';
 import type { StudentRecord } from '../../types/contracts.js';
 
 /**
@@ -49,7 +50,8 @@ export class QdInstructorExport extends LitElement {
    * spreadsheets still line up; new columns are appended (SRD 013 ANA-02).
    * Analysis entries get one row each, with the row label (or the cell key
    * when no label was stored) in the Question Index column, an empty Success
-   * and the table's last-edited time (SRD 013 ANA-01).
+   * and the table's last-edited time (SRD 013 ANA-01). Each phase of the
+   * walkthrough gets a row too, with no page (spec 014).
    */
   generateCSV(): string {
     const rows: string[] = [];
@@ -62,6 +64,24 @@ export class QdInstructorExport extends LitElement {
     // Data rows
     for (const student of this.students) {
       const who = [student.serviceId, student.name, student.release];
+      for (const [phase, label] of WALKTHROUGH_PHASES) {
+        const mark = student.walkthrough?.[phase];
+        if (mark) {
+          rows.push(
+            this.csvRow([
+              ...who,
+              '',
+              label,
+              walkthroughText(mark),
+              '',
+              mark.at,
+              'walkthrough',
+              '',
+              '',
+            ]),
+          );
+        }
+      }
       for (const [pageId, pageData] of Object.entries(student.pages)) {
         const answers = pageData.answers || [];
         answers.forEach((answer, index) => {
@@ -144,6 +164,7 @@ export class QdInstructorExport extends LitElement {
       this.students.some(
         (student) =>
           student.attempted > 0 ||
+          student.walkthrough !== undefined ||
           Object.values(student.pages).some((page) => countFilledCells(page.analysis) > 0),
       );
 

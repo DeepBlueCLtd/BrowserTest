@@ -29,6 +29,20 @@ page of the assessment. Enter your name, your service ID (2 to 10 letters and di
 Your service ID is not checked against any list. Whoever first logs in with an ID owns that
 record, so use your own.
 
+### The walkthrough
+
+A short walkthrough explains the course, in two parts. Before you log in, a card beside the login panel
+offers to show you how. If you know already, just log in. After your first login, a second card shows
+you the course list, how to answer, and where to find your progress, help and **Logout**.
+
+- **Show me** starts it, and **Next** and **Back** move through it. **Skip**, the **×** or Escape
+  closes it. The page works as usual while it is open.
+- The second part is offered until you finish, skip or close it. To see it again, press **?** beside your name,
+  then **Show the walkthrough**.
+- Your instructor can see whether you finished, skipped or closed each part.
+
+![The walkthrough's second part, pointing at the course list](../../walkthrough/img/25-intro-course.png)
+
 ### Finding your way
 
 The course is listed on the left of every assessment page. Once you are logged in, the page you are
@@ -121,7 +135,12 @@ your powers, and could read your password from the browser's developer tools.
 - **View All Scores** lists each student with questions answered, correct (with the base of every
   percentage stated), right first time, and analysis cells filled. Expand a student to see each
   page.
-- **Export CSV** downloads every answer and analysis entry, one row each, for a spreadsheet.
+- Its **Walkthrough** column says how each student left the two parts of the
+  [walkthrough](#the-walkthrough): completed, skipped, or closed, with the note they had reached. A dash
+  means they made no choice, such as a student who logged in without touching the first card. The first part's
+  result goes to whoever logs in next, so on a shared machine it can be someone else's choice.
+- **Export CSV** downloads every answer, analysis entry and walkthrough result, one row each, for a
+  spreadsheet. The **Kind** column tells them apart.
   Text that could run as a spreadsheet formula is made safe.
 
 ### Backups
