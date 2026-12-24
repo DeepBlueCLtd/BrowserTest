@@ -15,6 +15,7 @@ import { LitElement, html, css, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import './qd-modal.js';
+import { controlFont } from './control-font.js';
 
 /** Inline styles for the slotted dialog body (see the note on `styles`). */
 const CONTENT_STYLES = {
@@ -43,6 +44,8 @@ export class QdConfirmDialog extends LitElement {
    * stays in this shadow root, so shadow-scoped styles would work too.
    */
   static override styles = css`
+    ${controlFont}
+
     :host {
       display: contents;
     }

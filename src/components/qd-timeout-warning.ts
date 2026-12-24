@@ -15,6 +15,7 @@
 
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { controlFont } from './control-font.js';
 
 @customElement('qd-timeout-warning')
 export class QdTimeoutWarning extends LitElement {
@@ -22,6 +23,8 @@ export class QdTimeoutWarning extends LitElement {
   @property({ type: Number }) seconds = 60;
 
   static styles = css`
+    ${controlFont}
+
     :host {
       position: fixed;
       top: 16px;

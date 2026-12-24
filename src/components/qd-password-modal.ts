@@ -14,10 +14,13 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, property, state, query } from 'lit/decorators.js';
 import './qd-modal.js';
+import { controlFont } from './control-font.js';
 
 @customElement('qd-password-modal')
 export class QdPasswordModal extends LitElement {
   static override styles = css`
+    ${controlFont}
+
     :host {
       display: contents;
     }

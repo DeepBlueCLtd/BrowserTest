@@ -18,6 +18,7 @@
 
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { controlFont } from './control-font.js';
 
 // Track currently open modal for collision handling
 // Using globalThis to ensure state persists across module re-imports in test environments
@@ -38,6 +39,8 @@ function setCurrentModal(modal: QdModal | null): void {
 @customElement('qd-modal')
 export class QdModal extends LitElement {
   static override styles = css`
+    ${controlFont}
+
     :host {
       display: contents;
     }

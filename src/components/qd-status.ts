@@ -27,6 +27,7 @@ import './qd-help-trigger.js';
 import './qd-help-popup.js';
 import { getHelpContent } from '../config/help-content.js';
 import { isFocusLost } from '../utils/focus.js';
+import { controlFont } from './control-font.js';
 
 /**
  * Status panel component for student progress tracking
@@ -78,6 +79,8 @@ export class QdStatus extends LitElement {
   private helpOpen = false;
 
   static styles = css`
+    ${controlFont}
+
     :host {
       display: none; /* Hidden by default, shown when logged in */
       font-family: var(--qd-font-family, system-ui, -apple-system, sans-serif);
