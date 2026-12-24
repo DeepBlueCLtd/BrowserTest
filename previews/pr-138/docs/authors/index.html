@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Author overview · BrowserTest system documentation</title>
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
+<div class="layout">
+<nav class="site-nav" aria-label="Documentation">
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="index.html" aria-current="page">Author overview</a></li><li><a href="publishing.html">Publishing from Oxygen</a></li></ul>
+<h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/design.html">Architecture and design</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/keeping-current.html">Keeping the docs current</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
+</nav>
+<main>
+<p class="section-label">Quiz authors</p>
+<h1 id="author-overview">Author overview</h1>
+<p>For people who write the training content in Oxygen and publish it. You need Oxygen XML Author
+or Editor and nothing else: no command line, no npm, no network.</p>
+<h2 id="using-it-for-tests">Using it for tests</h2>
+<p>You can use the quizzes for real tests as well as practice. Students can retry a question, and
+the instructor&#39;s scores show whether each answer was right at the first attempt, which is the
+figure to use as the test result.</p>
+<h2 id="what-you-receive">What you receive</h2>
+<p>The template maintainer gives you one zip, <code>oxygen-template-&lt;version&gt;.zip</code>. It holds the Oxygen
+project with its publishing scenario, a sample publication, the publishing template with the quiz
+script already inside it, and a page that makes the instructor password hash. Its README is the
+publishing guide below. Use a whole new zip for each release, and do not mix files from different
+releases.</p>
+<h2 id="read-in-this-order">Read in this order</h2>
+<ol>
+<li><a href="publishing.html">Publishing from Oxygen</a>: open the project, set the parameters,
+publish, check the result, and the rules for quiz and analysis tables.</li>
+<li><a href="../classroom/guide.html">Student and instructor guide</a>: what your students and instructors will see,
+so you can check a publication and answer their questions.</li>
+<li><a href="../classroom/test-day.html">Running a test: checklist</a>: give this to instructors with the course.</li>
+</ol>
+<p>The zip holds these pages in its <code>docs</code> folder, so you and your instructors can read them with no
+network. Open <code>docs/index.html</code>.</p>
+<h2 id="five-things-that-go-wrong">Five things that go wrong</h2>
+<ul>
+<li><strong>Keeping the public defaults.</strong> The zip ships answer key <code>KXMQBRTLHZWDP</code> and instructor
+password <code>pwd</code>. Both are public. Set a new key and a new password hash for every publication.</li>
+<li><strong>No &quot;of N&quot; in the progress panel.</strong> The template counts the quiz questions during the
+publish. If a publication shows no total, set the <code>qd-question-total</code> parameter to the number of
+quiz questions and publish again. Without a total, students never see a green progress dot.</li>
+<li><strong>The build stops on an answer.</strong> A quiz answer may hold only digits, a minus or plus sign and
+a decimal point. For multiple choice, the answer is the option&#39;s number, not its text, and it
+must be from 1 to the number of options in the list. The message names the topic and question.</li>
+<li><strong>A table is not interactive.</strong> Check the output class (<code>qd-quiz</code> or <code>qd-analysis</code>), that a
+quiz table has exactly three columns, and that the page has at most one of each kind of table.</li>
+<li><strong>Two pages share answers.</strong> The quiz knows a page by its file name alone. Give every quiz and
+analysis page in a course its own file name, even in different folders.</li>
+</ul>
+<h2 id="what-students-data-means-for-you">What students&#39; data means for you</h2>
+<p>Everything students type stays in the browser on the classroom machine. Nothing is sent
+anywhere. If the browser profile is cleared, the work is gone unless the instructor has saved a backup
+file. If you
+change a publication&#39;s title, the quiz treats it as a new release, and students start again.</p>
+
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/system/authors/index.md"><code>docs/system/authors/index.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+</main>
+</div>
+</body>
+</html>

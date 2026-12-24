@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture and design · BrowserTest system documentation</title>
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
+<div class="layout">
+<nav class="site-nav" aria-label="Documentation">
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
+<h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="design.html" aria-current="page">Architecture and design</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="keeping-current.html">Keeping the docs current</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
+</nav>
+<main>
+<p class="section-label">Maintainers and developers</p>
+<h1 id="architecture-and-design">Architecture and design</h1>
+<p>How BrowserTest is built, and why. Checked against <code>src/</code> and the template on 23 December 2026. It replaces three
+older documents (Technical design, Architecture flows and Data contracts), now in
+<a href="https://github.com/DeepBlueCLtd/BrowserTest/tree/main/docs/history/"><code>docs/history/</code></a>. Where this page and the code disagree, the code is right.</p>
+<h2 id="shape-of-the-system">Shape of the system</h2>
+<p>One script, <code>sonar-quiz.iife.js</code>, is loaded by every page of an Oxygen WebHelp publication. It
+finds the tables authors marked, upgrades them in place, and adds the login and instructor panels.
+There is no server, network call or dynamic import, so it runs from <code>file://</code>.</p>
+<figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" id="diagram-1" class="mermaid mermaid-flowchart" viewBox="0 0 426 620" width="100%" role="img" aria-roledescription="flowchart" aria-labelledby="diagram-1-title" aria-describedby="diagram-1-desc" data-mermaid-version="13.0.0" style="max-width:426px;--_ff:var(--mermaid-fontFamily,Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif);--_fs:var(--mermaid-fontSize,16px);--_mb:var(--mermaid-mainBkg,#eeeeee);--_nb:var(--mermaid-nodeBorder,#999999);--_nt:var(--mermaid-nodeTextColor,color(from color(from var(--_mb) srgb-linear clamp(0,((0.2126*r + 0.7152*g + 0.0722*b) - 0.175)*1e9,1) 0 0 / 1) srgb calc(1 + -1*r) calc(1 + -1*r) calc(1 + -1*r)));--_sw:var(--mermaid-strokeWidth,1px);--_l:var(--mermaid-lineColor,#666666);--_ah:var(--mermaid-arrowheadColor,var(--_l))" font-family="var(--_ff)" font-size="var(--_fs)"><title id="diagram-1-title">Layers of the system</title><desc id="diagram-1-desc">The published page is read by the start-up code, which runs the table enhancers and adds the panels. Both use the services, which read and write IndexedDB and sessionStorage.</desc><g class="edgePaths" fill="none" stroke="var(--_l)" stroke-width="var(--_sw)" stroke-linecap="round"><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_page_init_0" data-ast="e:page&gt;init"><path d="M213,111.6L213,154.6" fill="none"/><path class="marker" d="M213,161.6L209,153.6L217,153.6Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_init_enh_0" data-ast="e:init&gt;enh"><path d="M175,210L175,230A5,5 0 0,1 170,235L103,235A5,5 0 0,0 98,240L98,253" fill="none"/><path class="marker" d="M98,260L94,252L102,252Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_init_comp_0" data-ast="e:init&gt;comp"><path d="M251,210L251,230A5,5 0 0,0 256,235L323,235A5,5 0 0,1 328,240L328,253" fill="none"/><path class="marker" d="M328,260L324,252L332,252Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_enh_serv_0" data-ast="e:enh&gt;serv"><path d="M98,345.2L98,365.2A5,5 0 0,0 103,370.2L170,370.2A5,5 0 0,1 175,375.2L175,388.2" fill="none"/><path class="marker" d="M175,395.2L171,387.2L179,387.2Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_comp_serv_0" data-ast="e:comp&gt;serv"><path d="M328,345.2L328,365.2A5,5 0 0,1 323,370.2L256,370.2A5,5 0 0,0 251,375.2L251,388.2" fill="none"/><path class="marker" d="M251,395.2L247,387.2L255,387.2Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_serv_idb_0" data-ast="e:serv&gt;idb"><path d="M175,462L175,482A5,5 0 0,1 170,487L125.5,487A5,5 0 0,0 120.5,492L120.5,505" fill="none"/><path class="marker" d="M120.5,512L116.5,504L124.5,504Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_serv_ss_0" data-ast="e:serv&gt;ss"><path d="M251,462L251,482A5,5 0 0,0 256,487L300.5,487A5,5 0 0,1 305.5,492L305.5,505" fill="none"/><path class="marker" d="M305.5,512L301.5,504L309.5,504Z" fill="var(--_ah)" stroke="none"/></g></g><g class="edgeLabels"/><g class="nodes" fill="var(--_nt)"><g class="node default" data-id="page" data-ast="n:page" transform="translate(213,59.8)"><rect x="-90" y="-51.8" width="180" height="103.6" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-22.32">Published page</tspan><tspan x="0" y="-3.92">quiz and</tspan><tspan x="0" y="14.48">analysis tables,</tspan><tspan x="0" y="32.88">hidden settings</tspan></text></g><g class="node default" data-id="init" data-ast="n:init" transform="translate(213,185.8)"><rect x="-90" y="-24.2" width="180" height="48.4" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text x="0" y="5.28" text-anchor="middle">Start-up, src/init/</text></g><g class="node default" data-id="enh" data-ast="n:enh" transform="translate(98,302.6)"><rect x="-90" y="-42.6" width="180" height="85.2" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-13.12">Table</tspan><tspan x="0" y="5.28">enhancers,</tspan><tspan x="0" y="23.68">src/enhancers/</tspan></text></g><g class="node default" data-id="comp" data-ast="n:comp" transform="translate(328,302.6)"><rect x="-90" y="-42.6" width="180" height="85.2" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-13.12">Panels and</tspan><tspan x="0" y="5.28">dialogs,</tspan><tspan x="0" y="23.68">src/components/</tspan></text></g><g class="node default" data-id="serv" data-ast="n:serv" transform="translate(213,428.6)"><rect x="-90" y="-33.4" width="180" height="66.8" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-3.92">Services,</tspan><tspan x="0" y="14.48">src/services/</tspan></text></g><g class="node default" data-id="idb" data-ast="n:idb" transform="translate(120.5,552.36)"><path d="M-67.5,-30.72A67.5,9.64 0 0,1 67.5,-30.72L67.5,30.72A67.5,9.64 0 0,1 -67.5,30.72Z" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><path d="M-67.5,-30.72A67.5,9.64 0 0,0 67.5,-30.72" stroke="var(--_nb)" stroke-width="var(--_sw)" fill="none"/><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="0.9">IndexedDB</tspan><tspan x="0" y="19.3">student records</tspan></text></g><g class="node default" data-id="ss" data-ast="n:ss" transform="translate(305.5,561.56)"><path d="M-67.5,-39.92A67.5,9.64 0 0,1 67.5,-39.92L67.5,39.92A67.5,9.64 0 0,1 -67.5,39.92Z" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><path d="M-67.5,-39.92A67.5,9.64 0 0,0 67.5,-39.92" stroke="var(--_nb)" stroke-width="var(--_sw)" fill="none"/><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-8.3">sessionStorage</tspan><tspan x="0" y="10.1">session and</tspan><tspan x="0" y="28.5">progress cache</tspan></text></g></g></svg></figure>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/init/</code></td>
+<td><code>bootstrap.ts</code> (start-up order), <code>component-injector.ts</code>, <code>event-coordinator.ts</code>, <code>session-coordinator.ts</code> (idle timeout), <code>global-styles.ts</code></td>
+</tr>
+<tr>
+<td><code>src/enhancers/</code></td>
+<td>Upgrades of <code>table.qd-quiz</code> and <code>table.qd-analysis</code>, saving, instructor overlays, page badges</td>
+</tr>
+<tr>
+<td><code>src/components/</code></td>
+<td>23 Lit elements, all named <code>qd-*</code>. Every dialog is built on <code>qd-modal</code>, a native <code>&lt;dialog&gt;</code></td>
+</tr>
+<tr>
+<td><code>src/services/</code></td>
+<td>Parsing, answer encoding, page state, scores, session, sign-in (<code>auth/</code>) and storage (<code>storage/</code>)</td>
+</tr>
+<tr>
+<td><code>src/config/</code></td>
+<td>Reading the hidden settings, the help text, and the walkthrough&#39;s notes</td>
+</tr>
+</tbody></table>
+<p>A second script, <code>course-map/layout.js</code> in the template, arranges the page. See
+<a href="#the-layout-script">The layout script</a>.</p>
+<h2 id="start-up">Start-up</h2>
+<p><code>src/index.ts</code> runs on <code>DOMContentLoaded</code>, reads the settings and calls <code>bootstrap()</code>, which works
+in this order:</p>
+<ol>
+<li>Add the global styles for upgraded tables.</li>
+<li>Open IndexedDB. A missing <code>#qd-db-name</code> stops everything here, with an error in the console.</li>
+<li>Check any stored instructor password again, before anything asks &quot;is this an instructor?&quot;.</li>
+<li>Start the event and session coordinators.</li>
+<li>Add <code>qd-login</code>, <code>qd-status</code> and <code>qd-instructor</code> to the panel host, and <code>qd-walkthrough</code> to the top
+of the page if there is a panel host. Each shows or hides itself.</li>
+<li>Upgrade the tables <strong>without</strong> controls: read the answers into memory, decode them, and remove
+them from the page.</li>
+<li>Label the page links with progress badges.</li>
+<li>If a student is already logged in, upgrade the tables again with controls. If an instructor is,
+put the answers back.</li>
+</ol>
+<h3 id="settings">Settings</h3>
+<p>The template writes each setting into every page as a hidden <code>&lt;span&gt;</code>
+(<code>dita/template/xslt/inc/customHeader.xsl</code>), read by <code>src/config/dom-config-reader.ts</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Span</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>#qd-db-name</code></td>
+<td>IndexedDB name. Required</td>
+</tr>
+<tr>
+<td><code>#qd-status-container</code></td>
+<td>Selector for the panel host. Default <code>.wh_top_menu_and_indexterms_link</code>. If it matches nothing, no panel appears. The layout script points it at its own panel area, which it leaves out of pages outside the assessment. The idle logout still runs there</td>
+</tr>
+<tr>
+<td><code>#qd-title-selector</code></td>
+<td>Selector for the publication title. Default <code>.wh_publication_title .title</code></td>
+</tr>
+<tr>
+<td><code>#qd-instructor-hash</code></td>
+<td>SHA-256 of the instructor password, 12 or 64 hex characters. Without it there is no instructor access</td>
+</tr>
+<tr>
+<td><code>#qd-answer-key</code></td>
+<td>Key for the published answers, 13 different capital letters</td>
+</tr>
+<tr>
+<td><code>#qd-question-total</code></td>
+<td>Quiz questions in the publication, counted at publish time. May be empty</td>
+</tr>
+<tr>
+<td><code>#qd-course</code></td>
+<td>The course&#39;s pages, with their question, analysis field and gram counts. Written by <code>courseList.xsl</code> and read by the layout script only</td>
+</tr>
+</tbody></table>
+<p>The <strong>publication title is the release</strong>: it is part of every storage key. It always comes from the
+page, never from a form.</p>
+<h3 id="what-the-page-must-contain">What the page must contain</h3>
+<table>
+<thead>
+<tr>
+<th>Mark</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>table.qd-quiz</code></td>
+<td>A quiz: three columns, Question, Answer, Detail. Options are an <code>&lt;ol&gt;</code> in Detail, and the answer is the option&#39;s number, from 1. For a numeric question Detail holds the tolerance</td>
+</tr>
+<tr>
+<td><code>table.qd-analysis</code></td>
+<td>A worksheet. Cells with class <code>interactive</code> can be edited</td>
+</tr>
+<tr>
+<td><code>a.quizPageBtn</code></td>
+<td>A page link that shows its progress: Not started, In progress or Complete</td>
+</tr>
+</tbody></table>
+<p>&quot;One quiz table and one analysis table per page&quot; is an authoring rule, not something the script
+enforces. Authoring errors go to the console; there is no message on the page. The publish stops
+on answers it cannot encode, which catches most of them earlier.</p>
+<h3 id="the-layout-script">The layout script</h3>
+<p><code>dita/template/course-map/layout.js</code> runs before the quiz script. It moves what Oxygen published into
+the course list (on the assessment&#39;s own pages only), the steps and the instructor&#39;s class table, and leaves login, marking and saving to
+the quiz script. If it does not load, the page is an ordinary Oxygen page and the quiz still works.</p>
+<p>It is tied to the quiz script in five places, none of them checked by TypeScript:</p>
+<ul>
+<li>It listens for <code>qd:</code> events and reads the progress cache in sessionStorage.</li>
+<li>It reads student records from IndexedDB itself, for the class table. It never writes them.</li>
+<li>It decodes stored answers (<code>qs1:</code>) with its own copy of the key in
+<code>src/services/storage/</code>. Change one and you must change the other.</li>
+<li>It adds styles to the panels from outside their Shadow DOM, so a renamed class or element in
+<code>src/components/</code> can break the look without failing a unit test.</li>
+<li>The walkthrough&#39;s notes (<code>src/config/walkthrough-content.ts</code>) point at parts it makes, by <code>.lx-</code> class.
+Rename one and the note loses its outline.</li>
+</ul>
+<p>The <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/dita/template/README.md">template notes</a> list its files.</p>
+<h2 id="logging-in">Logging in</h2>
+<figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" id="diagram-2" class="mermaid mermaid-sequence" viewBox="-50 -10 970 934" width="100%" role="img" aria-roledescription="sequence" aria-labelledby="diagram-2-title" aria-describedby="diagram-2-desc" data-mermaid-version="13.0.0" style="max-width:970px;--_ab:var(--mermaid-actorBkg,var(--_mb));--_mb:var(--mermaid-mainBkg,#eeeeee);--_ar:var(--mermaid-actorBorder,#d4d4d4);--_sw:var(--mermaid-strokeWidth,1px);--_at:var(--mermaid-actorTextColor,#333333);--_alc:var(--mermaid-actorLineColor,var(--_ar));--_sc:var(--mermaid-signalColor,#333333);--_stc:var(--mermaid-signalTextColor,#333333);--_lbr:var(--mermaid-labelBoxBorderColor,var(--_ar));--_lbb:var(--mermaid-labelBoxBkgColor,var(--_ab));--_ltc:var(--mermaid-labelTextColor,var(--_at));--_lpt:var(--mermaid-loopTextColor,var(--_at));--_ff:var(--mermaid-fontFamily,Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif);--_fs:var(--mermaid-fontSize,16px)" font-family="var(--_ff)" font-size="var(--_fs)"><title id="diagram-2-title">Student login</title><desc id="diagram-2-desc">The login panel asks the sign-in service to check the PIN. On success a session is created, the progress cache is rebuilt from IndexedDB, and the tables on the page get their controls.</desc><g class="participants"><g class="participant participant-actor" data-id="S" data-ast="p:S"><line class="actor-line" data-id="S" x1="62.5" y1="80" x2="62.5" y2="846.7" stroke="var(--_alc)" stroke-width="2"/><g class="actor-man actor-top" data-id="S"><g fill="var(--_ab)" stroke="var(--_ar)" stroke-width="2"><line x1="62.5" y1="25" x2="62.5" y2="45"/><line x1="44.5" y1="33" x2="80.5" y2="33"/><line x1="44.5" y1="60" x2="62.5" y2="45"/><line x1="62.5" y1="45" x2="78.5" y2="60"/><circle cx="62.5" cy="10" r="15"/></g><text class="actor actor-man" data-id="S" fill="var(--_at)" x="62.5" y="72.78" text-anchor="middle">Student</text></g><g class="actor-man actor-bottom" data-id="S"><g fill="var(--_ab)" stroke="var(--_ar)" stroke-width="2"><line x1="62.5" y1="871.7" x2="62.5" y2="891.7"/><line x1="44.5" y1="879.7" x2="80.5" y2="879.7"/><line x1="44.5" y1="906.7" x2="62.5" y2="891.7"/><line x1="62.5" y1="891.7" x2="78.5" y2="906.7"/><circle cx="62.5" cy="856.7" r="15"/></g><text class="actor actor-man" data-id="S" fill="var(--_at)" x="62.5" y="919.48" text-anchor="middle">Student</text></g></g><g class="participant participant-participant" data-id="L" data-ast="p:L"><line class="actor-line" data-id="L" x1="211.5" y1="65" x2="211.5" y2="846.7" stroke="var(--_alc)" stroke-width="2"/><g class="actor-top" data-id="L"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="149" y="0" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="L" fill="var(--_at)" x="211.5" y="37.78" text-anchor="middle">qd-login</text></g><g class="actor-bottom" data-id="L"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="149" y="846.7" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="L" fill="var(--_at)" x="211.5" y="884.48" text-anchor="middle">qd-login</text></g></g><g class="participant participant-participant" data-id="A" data-ast="p:A"><line class="actor-line" data-id="A" x1="360.5" y1="65" x2="360.5" y2="846.7" stroke="var(--_alc)" stroke-width="2"/><g class="actor-top" data-id="A"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="298" y="0" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="A" fill="var(--_at)" x="360.5" y="37.78" text-anchor="middle">Sign-in service</text></g><g class="actor-bottom" data-id="A"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="298" y="846.7" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="A" fill="var(--_at)" x="360.5" y="884.48" text-anchor="middle">Sign-in service</text></g></g><g class="participant participant-participant" data-id="D" data-ast="p:D"><line class="actor-line" data-id="D" x1="509.5" y1="65" x2="509.5" y2="846.7" stroke="var(--_alc)" stroke-width="2"/><g class="actor-top" data-id="D"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="447" y="0" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="D" fill="var(--_at)" x="509.5" y="37.78" text-anchor="middle">IndexedDB</text></g><g class="actor-bottom" data-id="D"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="447" y="846.7" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="D" fill="var(--_at)" x="509.5" y="884.48" text-anchor="middle">IndexedDB</text></g></g><g class="participant participant-participant" data-id="C" data-ast="p:C"><line class="actor-line" data-id="C" x1="658.5" y1="65" x2="658.5" y2="846.7" stroke="var(--_alc)" stroke-width="2"/><g class="actor-top" data-id="C"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="596" y="0" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="C" fill="var(--_at)" text-anchor="middle" xml:space="preserve"><tspan x="658.5" y="28.58">Event</tspan><tspan x="658.5" y="46.98">coordinator</tspan></text></g><g class="actor-bottom" data-id="C"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="596" y="846.7" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="C" fill="var(--_at)" text-anchor="middle" xml:space="preserve"><tspan x="658.5" y="875.28">Event</tspan><tspan x="658.5" y="893.68">coordinator</tspan></text></g></g><g class="participant participant-participant" data-id="T" data-ast="p:T"><line class="actor-line" data-id="T" x1="807.5" y1="65" x2="807.5" y2="846.7" stroke="var(--_alc)" stroke-width="2"/><g class="actor-top" data-id="T"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="745" y="0" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="T" fill="var(--_at)" x="807.5" y="37.78" text-anchor="middle">Tables</text></g><g class="actor-bottom" data-id="T"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="745" y="846.7" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="T" fill="var(--_at)" x="807.5" y="884.48" text-anchor="middle">Tables</text></g></g></g><g class="fragments"><g class="fragment fragment-alt" data-id="f:alt#1" data-ast="f:alt#1"><line class="loopLine" stroke="var(--_lbr)" stroke-width="2" stroke-dasharray="2, 2" x1="289" y1="245.5" x2="527.5" y2="245.5"/><line class="loopLine" stroke="var(--_lbr)" stroke-width="2" stroke-dasharray="2, 2" x1="527.5" y1="245.5" x2="527.5" y2="525.9"/><line class="loopLine" stroke="var(--_lbr)" stroke-width="2" stroke-dasharray="2, 2" x1="289" y1="525.9" x2="527.5" y2="525.9"/><line class="loopLine" stroke="var(--_lbr)" stroke-width="2" stroke-dasharray="2, 2" x1="289" y1="245.5" x2="289" y2="525.9"/><polygon class="labelBox" points="289,245.5 339,245.5 339,258.5 330.6,265.5 289,265.5" fill="var(--_lbb)" stroke="var(--_lbr)"/><text class="labelText" data-id="f:alt#1" fill="var(--_ltc)" x="314" y="260.78" text-anchor="middle">alt</text><text class="loopText" data-id="f:alt#1" fill="var(--_lpt)" x="433.25" y="263" text-anchor="middle">[New ID, or PIN was reset]</text><g class="loopSection" data-id="st:3" data-ast="st:3"><line class="loopLine" stroke="var(--_lbr)" stroke-width="2" stroke-dasharray="3, 3" x1="289" y1="360.7" x2="527.5" y2="360.7"/><text class="sectionTitle" data-id="st:3" fill="var(--_lpt)" x="408.25" y="378.2" text-anchor="middle">[Known ID]</text></g></g></g><g class="messages"><g class="message" data-id="m:S&gt;L" data-ast="m:S&gt;L"><text class="messageText" data-id="m:S&gt;L" fill="var(--_stc)" text-anchor="middle" xml:space="preserve"><tspan x="135.5" y="112.5">Name, service</tspan><tspan x="135.5" y="130.9">ID, PIN</tspan></text><line class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" x1="63.5" y1="141.9" x2="207.5" y2="141.9"/><polygon class="arrowhead" points="199.6,136.9 209.6,141.9 199.6,146.9" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:L&gt;A" data-ast="m:L&gt;A"><text class="messageText" data-id="m:L&gt;A" fill="var(--_stc)" x="284.5" y="177.7" text-anchor="middle">loginStudent</text><line class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" x1="212.5" y1="188.7" x2="356.5" y2="188.7"/><polygon class="arrowhead" points="348.6,183.7 358.6,188.7 348.6,193.7" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:A&gt;D" data-ast="m:A&gt;D"><text class="messageText" data-id="m:A&gt;D" fill="var(--_stc)" x="433.5" y="224.5" text-anchor="middle">Read the record</text><line class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" x1="361.5" y1="235.5" x2="505.5" y2="235.5"/><polygon class="arrowhead" points="497.6,230.5 507.6,235.5 497.6,240.5" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:A&gt;D#2" data-ast="m:A&gt;D#2"><text class="messageText" data-id="m:A&gt;D#2" fill="var(--_stc)" text-anchor="middle" xml:space="preserve"><tspan x="433.5" y="316.3">Store the new</tspan><tspan x="433.5" y="334.7">PIN verifier</tspan></text><line class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" x1="361.5" y1="345.7" x2="505.5" y2="345.7"/><polygon class="arrowhead" points="497.6,340.7 507.6,345.7 497.6,350.7" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:A&gt;A" data-ast="m:A&gt;A"><text class="messageText" data-id="m:A&gt;A" fill="var(--_stc)" text-anchor="middle" xml:space="preserve"><tspan x="361.5" y="426.5">Check PIN, lock</tspan><tspan x="361.5" y="444.9">after 3 failures</tspan></text><path class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" d="M361.5,455.9C421.5,445.9 421.5,485.9 361.5,475.9"/><polygon class="arrowhead" points="368.47,482.13 359.43,475.55 370.11,472.27" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:A&gt;L" data-ast="m:A&gt;L"><text class="messageText" data-id="m:A&gt;L" fill="var(--_stc)" x="287.5" y="561.7" text-anchor="middle">Accepted</text><line class="messageLine1" fill="none" stroke="var(--_sc)" stroke-width="1.5" stroke-dasharray="3, 3" x1="359.5" y1="572.7" x2="215.5" y2="572.7"/><polygon class="arrowhead" points="223.4,577.7 213.4,572.7 223.4,567.7" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:L&gt;L" data-ast="m:L&gt;L"><text class="messageText" data-id="m:L&gt;L" fill="var(--_stc)" x="212.5" y="608.5" text-anchor="middle">Start the session</text><path class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" d="M212.5,619.5C272.5,609.5 272.5,649.5 212.5,639.5"/><polygon class="arrowhead" points="219.47,645.73 210.43,639.15 221.11,635.87" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:L&gt;C" data-ast="m:L&gt;C"><text class="messageText" data-id="m:L&gt;C" fill="var(--_stc)" x="433.5" y="685.3" text-anchor="middle">qd:login</text><line class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" x1="212.5" y1="696.3" x2="654.5" y2="696.3"/><polygon class="arrowhead" points="646.6,691.3 656.6,696.3 646.6,701.3" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:C&gt;D" data-ast="m:C&gt;D"><text class="messageText" data-id="m:C&gt;D" fill="var(--_stc)" text-anchor="middle" xml:space="preserve"><tspan x="585.5" y="732.1">Load record,</tspan><tspan x="585.5" y="750.5">rebuild the cache</tspan></text><line class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" x1="657.5" y1="761.5" x2="513.5" y2="761.5"/><polygon class="arrowhead" points="521.4,766.5 511.4,761.5 521.4,756.5" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:C&gt;T" data-ast="m:C&gt;T"><text class="messageText" data-id="m:C&gt;T" fill="var(--_stc)" text-anchor="middle" xml:space="preserve"><tspan x="731.5" y="797.3">Add answer</tspan><tspan x="731.5" y="815.7">controls</tspan></text><line class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" x1="659.5" y1="826.7" x2="803.5" y2="826.7"/><polygon class="arrowhead" points="795.6,821.7 805.6,826.7 795.6,831.7" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g></g></svg></figure>
+<ul>
+<li>A new student types the PIN twice before anything is stored.</li>
+<li><strong>Instructor login</strong> checks the password against <code>#qd-instructor-hash</code>, creates a session with the
+service ID <code>INSTRUCTOR</code>, and emits <code>qd:login</code> with <code>role: &#39;instructor&#39;</code>. The tables then get their
+answers back from memory.</li>
+<li><code>qd:login</code> is emitted <strong>twice</strong> at each login: once by <code>SessionService</code> and once by the panel, and
+only the panel&#39;s carries <code>role</code>. A listener must cope with both.</li>
+<li>On later pages there is no login: start-up finds the session and carries on.</li>
+</ul>
+<h3 id="session-and-timeout">Session and timeout</h3>
+<figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" id="diagram-3" class="mermaid mermaid-state statediagram" viewBox="0 0 484 380" width="100%" role="img" aria-roledescription="stateDiagram" aria-labelledby="diagram-3-title" aria-describedby="diagram-3-desc" data-mermaid-version="13.0.0" style="max-width:484px;--_ff:var(--mermaid-fontFamily,Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif);--_fs:var(--mermaid-fontSize,16px);--_sw:var(--mermaid-strokeWidth,1px);--_sbg:var(--mermaid-stateBkg,var(--_mb));--_mb:var(--mermaid-mainBkg,#eeeeee);--_nb:var(--mermaid-nodeBorder,#999999);--_stx:var(--mermaid-stateLabelColor,var(--_pt));--_pt:var(--mermaid-primaryTextColor,#111111);--_trc:var(--mermaid-transitionColor,var(--_l));--_l:var(--mermaid-lineColor,#666666);--_ah:var(--mermaid-arrowheadColor,var(--_l));--_seb:var(--mermaid-stateEdgeLabelBackground,var(--_el));--_el:var(--mermaid-edgeLabelBackground,var(--_bg));--_bg:var(--mermaid-background,#ffffff);--_tlc:var(--mermaid-transitionLabelColor,var(--_sel));--_sel:var(--mermaid-stateEdgeLabelColor,color(from color(from var(--_seb) srgb-linear clamp(0,((0.2126*r + 0.7152*g + 0.0722*b) - 0.175)*1e9,1) 0 0 / 1) srgb calc(1 + -1*r) calc(1 + -1*r) calc(1 + -1*r)))" font-family="var(--_ff)" font-size="var(--_fs)"><title id="diagram-3-title">Session life</title><desc id="diagram-3-desc">A session starts at login. Activity keeps it alive. After nine idle minutes a warning appears, and after ten the session ends.</desc><g class="clusters"/><g class="edgePaths" fill="none" stroke="var(--_trc)" stroke-width="var(--_sw)" stroke-linecap="round"><g class="transition edge-thickness-normal edge-pattern-solid" data-id="edge0" data-ast="e:[*]start&gt;LoggedOut"><path d="M273.2,22L273.2,65"/><path class="marker" d="M273.2,72L269.2,64L277.2,64Z" fill="var(--_ah)" stroke="none"/></g><g class="transition edge-thickness-normal edge-pattern-solid" data-id="edge1" data-ast="e:LoggedOut&gt;Active"><path d="M257.2,106.4L257.2,119.4A5,5 0 0,1 252.2,124.4L149.49,124.4A5,5 0 0,0 144.49,129.4L144.49,197.8"/><path class="marker" d="M144.49,204.8L140.49,196.8L148.49,196.8Z" fill="var(--_ah)" stroke="none"/></g><g class="transition edge-thickness-normal edge-pattern-solid" data-id="edge2" data-ast="e:Active&gt;Active"><path d="M220.49,213.4L241.49,213.4A5,5 0 0,1 246.49,218.4L246.49,225.6A5,5 0 0,1 241.49,230.6L227.49,230.6"/><path class="marker" d="M220.49,230.6L228.49,226.6L228.49,234.6Z" fill="var(--_ah)" stroke="none"/></g><g class="transition edge-thickness-normal edge-pattern-solid" data-id="edge3" data-ast="e:Active&gt;Warning"><path d="M136.49,239.2L136.49,252.2A5,5 0 0,1 131.49,257.2L70.35,257.2A5,5 0 0,0 65.35,262.2L65.35,314.6A5,5 0 0,0 70.35,319.6L218.63,319.6A5,5 0 0,1 223.63,324.6L223.63,330.6"/><path class="marker" d="M223.63,337.6L219.63,329.6L227.63,329.6Z" fill="var(--_ah)" stroke="none"/></g><g class="transition edge-thickness-normal edge-pattern-solid" data-id="edge4" data-ast="e:Warning&gt;Active"><path d="M239.63,337.6L239.63,262.2A5,5 0 0,0 234.63,257.2L173.49,257.2A5,5 0 0,1 168.49,252.2L168.49,246.2"/><path class="marker" d="M168.49,239.2L172.49,247.2L164.49,247.2Z" fill="var(--_ah)" stroke="none"/></g><g class="transition edge-thickness-normal edge-pattern-solid" data-id="edge5" data-ast="e:Warning&gt;LoggedOut"><path d="M255.63,337.6L255.63,324.6A5,5 0 0,1 260.63,319.6L409.19,319.6A5,5 0 0,0 414.19,314.6L414.19,129.4A5,5 0 0,0 409.19,124.4L294.2,124.4A5,5 0 0,1 289.2,119.4L289.2,113.4"/><path class="marker" d="M289.2,106.4L293.2,114.4L285.2,114.4Z" fill="var(--_ah)" stroke="none"/></g><g class="transition edge-thickness-normal edge-pattern-solid" data-id="edge6" data-ast="e:Active&gt;LoggedOut"><path d="M168.49,204.8L168.49,191.8A5,5 0 0,1 173.49,186.8L268.2,186.8A5,5 0 0,0 273.2,181.8L273.2,113.4"/><path class="marker" d="M273.2,106.4L277.2,114.4L269.2,114.4Z" fill="var(--_ah)" stroke="none"/></g></g><g class="edgeLabels"><g class="edgeLabel" data-id="edge1"><rect x="119.6" y="142.4" width="49.79" height="26.4" rx="6" fill="var(--_seb)" stroke="var(--_trc)" stroke-width="1"/><text fill="var(--_tlc)" x="144.49" y="160.88" text-anchor="middle">login</text></g><g class="edgeLabel" data-id="edge2"><rect x="252.49" y="208.8" width="64.9" height="26.4" rx="6" fill="var(--_seb)" stroke="var(--_trc)" stroke-width="1"/><text fill="var(--_tlc)" x="284.94" y="227.28" text-anchor="middle">activity</text></g><g class="edgeLabel" data-id="edge3"><rect x="8" y="275.2" width="114.7" height="26.4" rx="6" fill="var(--_seb)" stroke="var(--_trc)" stroke-width="1"/><text fill="var(--_tlc)" x="65.35" y="293.68" text-anchor="middle">9 minutes idle</text></g><g class="edgeLabel" data-id="edge4"><rect x="142.7" y="275.2" width="193.86" height="26.4" rx="6" fill="var(--_seb)" stroke="var(--_trc)" stroke-width="1"/><text fill="var(--_tlc)" x="239.63" y="293.68" text-anchor="middle">activity, or Stay logged in</text></g><g class="edgeLabel" data-id="edge5"><rect x="352.39" y="208.8" width="123.6" height="26.4" rx="6" fill="var(--_seb)" stroke="var(--_trc)" stroke-width="1"/><text fill="var(--_tlc)" x="414.19" y="227.28" text-anchor="middle">10 minutes idle</text></g><g class="edgeLabel" data-id="edge6"><rect x="243.41" y="142.4" width="59.58" height="26.4" rx="6" fill="var(--_seb)" stroke="var(--_trc)" stroke-width="1"/><text fill="var(--_tlc)" x="273.2" y="160.88" text-anchor="middle">logout</text></g></g><g class="nodes" fill="var(--_stx)"><g class="node default" data-id="root_start" data-ast="n:[*]start" transform="translate(273.2,15)"><circle class="state-start" cx="0" cy="0" r="7" fill="var(--_l)" stroke="var(--_l)"/></g><g class="node statediagram-state" data-id="LoggedOut" data-ast="n:LoggedOut" transform="translate(273.2,89.2)"><rect x="-68" y="-17.2" width="136" height="34.4" rx="5" fill="var(--_sbg)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text x="0" y="5.28" text-anchor="middle">LoggedOut</text></g><g class="node statediagram-state" data-id="Active" data-ast="n:Active" transform="translate(152.49,222)"><rect x="-68" y="-17.2" width="136" height="34.4" rx="5" fill="var(--_sbg)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text x="0" y="5.28" text-anchor="middle">Active</text></g><g class="node statediagram-state" data-id="Warning" data-ast="n:Warning" transform="translate(239.63,354.8)"><rect x="-68" y="-17.2" width="136" height="34.4" rx="5" fill="var(--_sbg)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text x="0" y="5.28" text-anchor="middle">Warning</text></g></g></svg></figure>
+<p>Clicks, keys, scrolling, mouse movement and focus moves count as activity. When a session times
+out, <code>qd:session-expired</code> is left in sessionStorage so that the login form can say why.</p>
+<h2 id="walkthrough">Walkthrough</h2>
+<p><code>qd-walkthrough</code> shows the introduction, in two phases (<a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/specs/014-intro-walkthrough/spec.md">spec 014</a>).
+Its notes are in <code>src/config/walkthrough-content.ts</code>.</p>
+<ul>
+<li><strong>Before login</strong> nobody is known, so the result waits in <code>qd/walkthrough</code> in sessionStorage. At
+login it is written to that student&#39;s record. The second part&#39;s result is held there too until it is
+saved, so leaving the page at once does not lose it.</li>
+<li><strong>After login</strong> it is offered if the record has no result for that phase, once <code>qd:cache-rebuild</code>
+says the record exists.</li>
+<li>Results are <code>completed</code>, <code>skipped</code> or <code>closed</code>. A later one replaces an earlier one, but never a
+<code>completed</code>.</li>
+</ul>
+<h2 id="saving-an-answer">Saving an answer</h2>
+<figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" id="diagram-4" class="mermaid mermaid-sequence" viewBox="-50 -10 821 861" width="100%" role="img" aria-roledescription="sequence" aria-labelledby="diagram-4-title" aria-describedby="diagram-4-desc" data-mermaid-version="13.0.0" style="max-width:821px;--_ab:var(--mermaid-actorBkg,var(--_mb));--_mb:var(--mermaid-mainBkg,#eeeeee);--_ar:var(--mermaid-actorBorder,#d4d4d4);--_sw:var(--mermaid-strokeWidth,1px);--_at:var(--mermaid-actorTextColor,#333333);--_alc:var(--mermaid-actorLineColor,var(--_ar));--_sc:var(--mermaid-signalColor,#333333);--_stc:var(--mermaid-signalTextColor,#333333);--_ff:var(--mermaid-fontFamily,Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif);--_fs:var(--mermaid-fontSize,16px)" font-family="var(--_ff)" font-size="var(--_fs)"><title id="diagram-4-title">Saving a quiz answer</title><desc id="diagram-4-desc">The table enhancer validates the answer in memory, writes it to IndexedDB in one transaction, refreshes the progress cache, marks the cell and then announces the change with events.</desc><g class="participants"><g class="participant participant-actor" data-id="S" data-ast="p:S"><line class="actor-line" data-id="S" x1="62.5" y1="80" x2="62.5" y2="773.5" stroke="var(--_alc)" stroke-width="2"/><g class="actor-man actor-top" data-id="S"><g fill="var(--_ab)" stroke="var(--_ar)" stroke-width="2"><line x1="62.5" y1="25" x2="62.5" y2="45"/><line x1="44.5" y1="33" x2="80.5" y2="33"/><line x1="44.5" y1="60" x2="62.5" y2="45"/><line x1="62.5" y1="45" x2="78.5" y2="60"/><circle cx="62.5" cy="10" r="15"/></g><text class="actor actor-man" data-id="S" fill="var(--_at)" x="62.5" y="72.78" text-anchor="middle">Student</text></g><g class="actor-man actor-bottom" data-id="S"><g fill="var(--_ab)" stroke="var(--_ar)" stroke-width="2"><line x1="62.5" y1="798.5" x2="62.5" y2="818.5"/><line x1="44.5" y1="806.5" x2="80.5" y2="806.5"/><line x1="44.5" y1="833.5" x2="62.5" y2="818.5"/><line x1="62.5" y1="818.5" x2="78.5" y2="833.5"/><circle cx="62.5" cy="783.5" r="15"/></g><text class="actor actor-man" data-id="S" fill="var(--_at)" x="62.5" y="846.28" text-anchor="middle">Student</text></g></g><g class="participant participant-participant" data-id="Q" data-ast="p:Q"><line class="actor-line" data-id="Q" x1="211.5" y1="65" x2="211.5" y2="773.5" stroke="var(--_alc)" stroke-width="2"/><g class="actor-top" data-id="Q"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="149" y="0" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="Q" fill="var(--_at)" x="211.5" y="37.78" text-anchor="middle">Quiz table</text></g><g class="actor-bottom" data-id="Q"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="149" y="773.5" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="Q" fill="var(--_at)" x="211.5" y="811.28" text-anchor="middle">Quiz table</text></g></g><g class="participant participant-participant" data-id="V" data-ast="p:V"><line class="actor-line" data-id="V" x1="360.5" y1="65" x2="360.5" y2="773.5" stroke="var(--_alc)" stroke-width="2"/><g class="actor-top" data-id="V"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="298" y="0" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="V" fill="var(--_at)" text-anchor="middle" xml:space="preserve"><tspan x="360.5" y="28.58">Storage</tspan><tspan x="360.5" y="46.98">service</tspan></text></g><g class="actor-bottom" data-id="V"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="298" y="773.5" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="V" fill="var(--_at)" text-anchor="middle" xml:space="preserve"><tspan x="360.5" y="802.08">Storage</tspan><tspan x="360.5" y="820.48">service</tspan></text></g></g><g class="participant participant-participant" data-id="D" data-ast="p:D"><line class="actor-line" data-id="D" x1="509.5" y1="65" x2="509.5" y2="773.5" stroke="var(--_alc)" stroke-width="2"/><g class="actor-top" data-id="D"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="447" y="0" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="D" fill="var(--_at)" x="509.5" y="37.78" text-anchor="middle">IndexedDB</text></g><g class="actor-bottom" data-id="D"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="447" y="773.5" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="D" fill="var(--_at)" x="509.5" y="811.28" text-anchor="middle">IndexedDB</text></g></g><g class="participant participant-participant" data-id="P" data-ast="p:P"><line class="actor-line" data-id="P" x1="658.5" y1="65" x2="658.5" y2="773.5" stroke="var(--_alc)" stroke-width="2"/><g class="actor-top" data-id="P"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="596" y="0" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="P" fill="var(--_at)" text-anchor="middle" xml:space="preserve"><tspan x="658.5" y="28.58">Panel and</tspan><tspan x="658.5" y="46.98">badges</tspan></text></g><g class="actor-bottom" data-id="P"><rect class="actor" fill="var(--_ab)" stroke="var(--_ar)" stroke-width="var(--_sw)" x="596" y="773.5" width="125" height="65" rx="3" ry="3"/><text class="actor actor-box" data-id="P" fill="var(--_at)" text-anchor="middle" xml:space="preserve"><tspan x="658.5" y="802.08">Panel and</tspan><tspan x="658.5" y="820.48">badges</tspan></text></g></g></g><g class="messages"><g class="message" data-id="m:S&gt;Q" data-ast="m:S&gt;Q"><text class="messageText" data-id="m:S&gt;Q" fill="var(--_stc)" text-anchor="middle" xml:space="preserve"><tspan x="135.5" y="112.5">Chooses or</tspan><tspan x="135.5" y="130.9">types an answer</tspan></text><line class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" x1="63.5" y1="141.9" x2="207.5" y2="141.9"/><polygon class="arrowhead" points="199.6,136.9 209.6,141.9 199.6,146.9" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:Q&gt;Q" data-ast="m:Q&gt;Q"><text class="messageText" data-id="m:Q&gt;Q" fill="var(--_stc)" text-anchor="middle" xml:space="preserve"><tspan x="212.5" y="177.7">Wait 200 ms,</tspan><tspan x="212.5" y="196.1">check against the</tspan><tspan x="212.5" y="214.5">answer in</tspan><tspan x="212.5" y="232.9">memory</tspan></text><path class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" d="M212.5,243.9C272.5,233.9 272.5,273.9 212.5,263.9"/><polygon class="arrowhead" points="219.47,270.13 210.43,263.55 221.11,260.27" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:Q&gt;V" data-ast="m:Q&gt;V"><text class="messageText" data-id="m:Q&gt;V" fill="var(--_stc)" text-anchor="middle" xml:space="preserve"><tspan x="284.5" y="309.7">Change this</tspan><tspan x="284.5" y="328.1">record</tspan></text><line class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" x1="212.5" y1="339.1" x2="356.5" y2="339.1"/><polygon class="arrowhead" points="348.6,334.1 358.6,339.1 348.6,344.1" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:V&gt;D" data-ast="m:V&gt;D"><text class="messageText" data-id="m:V&gt;D" fill="var(--_stc)" text-anchor="middle" xml:space="preserve"><tspan x="433.5" y="374.9">Read, change</tspan><tspan x="433.5" y="393.3">and write in one</tspan><tspan x="433.5" y="411.7">transaction</tspan></text><line class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" x1="361.5" y1="422.7" x2="505.5" y2="422.7"/><polygon class="arrowhead" points="497.6,417.7 507.6,422.7 497.6,427.7" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:D&gt;V" data-ast="m:D&gt;V"><text class="messageText" data-id="m:D&gt;V" fill="var(--_stc)" x="436.5" y="458.5" text-anchor="middle">Saved record</text><line class="messageLine1" fill="none" stroke="var(--_sc)" stroke-width="1.5" stroke-dasharray="3, 3" x1="508.5" y1="469.5" x2="364.5" y2="469.5"/><polygon class="arrowhead" points="372.4,474.5 362.4,469.5 372.4,464.5" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:V&gt;Q" data-ast="m:V&gt;Q"><text class="messageText" data-id="m:V&gt;Q" fill="var(--_stc)" x="287.5" y="505.3" text-anchor="middle">Saved record</text><line class="messageLine1" fill="none" stroke="var(--_sc)" stroke-width="1.5" stroke-dasharray="3, 3" x1="359.5" y1="516.3" x2="215.5" y2="516.3"/><polygon class="arrowhead" points="223.4,521.3 213.4,516.3 223.4,511.3" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:Q&gt;Q#2" data-ast="m:Q&gt;Q#2"><text class="messageText" data-id="m:Q&gt;Q#2" fill="var(--_stc)" text-anchor="middle" xml:space="preserve"><tspan x="212.5" y="552.1">Refresh the</tspan><tspan x="212.5" y="570.5">progress cache</tspan></text><path class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" d="M212.5,581.5C272.5,571.5 272.5,611.5 212.5,601.5"/><polygon class="arrowhead" points="219.47,607.73 210.43,601.15 221.11,597.87" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:Q&gt;Q#3" data-ast="m:Q&gt;Q#3"><text class="messageText" data-id="m:Q&gt;Q#3" fill="var(--_stc)" text-anchor="middle" xml:space="preserve"><tspan x="212.5" y="647.3">Show Correct or</tspan><tspan x="212.5" y="665.7">Incorrect</tspan></text><path class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" d="M212.5,676.7C272.5,666.7 272.5,706.7 212.5,696.7"/><polygon class="arrowhead" points="219.47,702.93 210.43,696.35 221.11,693.07" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g><g class="message" data-id="m:Q&gt;P" data-ast="m:Q&gt;P"><text class="messageText" data-id="m:Q&gt;P" fill="var(--_stc)" x="433.5" y="742.5" text-anchor="middle">qd:answer-saved, qd:state-changed</text><line class="messageLine0" fill="none" stroke="var(--_sc)" stroke-width="1.5" x1="212.5" y1="753.5" x2="654.5" y2="753.5"/><polygon class="arrowhead" points="646.6,748.5 656.6,753.5 646.6,758.5" fill="var(--_sc)" stroke="var(--_sc)" stroke-width="1"/></g></g></svg></figure>
+<ul>
+<li>An answer is <strong>committed</strong>, and counts as a try, when a mouse picks an option, when Enter is
+pressed, or when the control is left. Typing a number saves it without counting a try or showing a
+verdict.</li>
+<li>Each question keeps the latest answer, the number of tries, and whether the first try was right.</li>
+<li>Analysis cells follow the same path, with a 500 ms wait and only <code>qd:analysis-saved</code> at the end.</li>
+<li><strong>Every change goes through <code>updateStudentRecord</code>.</strong> Loading, changing and saving in separate steps
+loses answers when two saves overlap, in one tab or two.</li>
+</ul>
+<h3 id="page-state">Page state</h3>
+<p><code>calculatePageState</code> in <code>src/services/state-calculator.ts</code>:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Colour</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>unstarted</code></td>
+<td>Red</td>
+<td>No question answered and no analysis cell filled</td>
+</tr>
+<tr>
+<td><code>complete</code></td>
+<td>Green</td>
+<td>Every question right, and every analysis cell filled</td>
+</tr>
+<tr>
+<td><code>incomplete</code></td>
+<td>Amber</td>
+<td>Anything between</td>
+</tr>
+</tbody></table>
+<h2 id="stored-data">Stored data</h2>
+<p>The types are in <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/src/types/contracts.ts"><code>src/types/contracts.ts</code></a>, which is frozen:
+change it only with a version bump and a changelog line in its header. The
+<a href="../security/data-inventory.html">data inventory</a> lists every item stored, in what form, and how it is
+removed.</p>
+<ul>
+<li><strong>IndexedDB</strong> has one store, <code>students</code> (<code>DB_VERSION</code> 6), with no indexes. The key is
+<code>qd/{release}/u{serviceId}</code>. An upgrade drops anything earlier versions created. If the database
+cannot be opened within 5 seconds, or lacks its store, it is <strong>deleted and created again</strong>.</li>
+<li><strong>A record</strong> holds the student&#39;s name, totals, PIN verifier and walkthrough results, and one entry per page. A page
+entry holds the answers, the page state and any analysis cells.</li>
+<li><strong>A page is known by its file name</strong>, without folder or extension (<code>gram-1</code>). Two pages with the
+same file name in different folders share one entry, so quiz pages need unique file names.</li>
+<li><strong>An analysis cell</strong> is keyed by its position and a hash of its published content
+(<code>R2C4#f:1a2b3c4d</code>). Moving a cell in the source orphans what students typed there.</li>
+<li><strong>sessionStorage</strong> holds the session and a progress cache, both per tab. The cache is rebuilt from
+IndexedDB at login and after every save.</li>
+<li>Open tabs do not tell one another about changes.</li>
+</ul>
+<h2 id="events">Events</h2>
+<p>Everything is a <code>CustomEvent</code> in the <code>qd:</code> namespace, listened for on <code>document</code>. Panels dispatch on
+themselves and the event bubbles up; services and enhancers dispatch on <code>document</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Sent when</th>
+<th>Acted on by</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>qd:login</code></td>
+<td>A student or instructor logs in (twice, see above)</td>
+<td>Coordinators, tables, all panels</td>
+</tr>
+<tr>
+<td><code>qd:logout</code></td>
+<td>Logout or timeout</td>
+<td>Tables, all panels, badges</td>
+</tr>
+<tr>
+<td><code>qd:answer-saved</code></td>
+<td>A quiz answer is stored</td>
+<td><code>EventCoordinator</code></td>
+</tr>
+<tr>
+<td><code>qd:state-changed</code></td>
+<td>A page&#39;s state may have changed</td>
+<td>Status panel, badges</td>
+</tr>
+<tr>
+<td><code>qd:cache-rebuild</code></td>
+<td>The cache is ready after a login</td>
+<td>Status panel, badges, walkthrough</td>
+</tr>
+<tr>
+<td><code>qd:analysis-saved</code></td>
+<td>An analysis cell is stored</td>
+<td>Nothing yet</td>
+</tr>
+<tr>
+<td><code>qd:instructor-show-answers</code>, <code>qd:instructor-hide-answers</code></td>
+<td>The instructor uses the tick box</td>
+<td>Quiz and analysis tables</td>
+</tr>
+<tr>
+<td><code>qd:instructor-unlock</code>, <code>qd:instructor-lock</code></td>
+<td>Instructor mode starts or ends from the toolbar</td>
+<td>Logging only</td>
+</tr>
+<tr>
+<td><code>qd:data-cleared</code></td>
+<td>Erase All Data has finished</td>
+<td>Instructor panel, <code>EventCoordinator</code></td>
+</tr>
+<tr>
+<td><code>qd:walkthrough-start</code></td>
+<td>A help popup&#39;s <strong>Show the walkthrough</strong> is pressed</td>
+<td>Walkthrough</td>
+</tr>
+<tr>
+<td><code>qd:data-restored</code></td>
+<td>A backup was restored</td>
+<td>Instructor panel</td>
+</tr>
+<tr>
+<td><code>qd:session-expired</code></td>
+<td>The idle timeout ends a session</td>
+<td>Nothing; the login form reads the stored flag</td>
+</tr>
+<tr>
+<td><code>qd:cache-update</code>, <code>qd:cache-clear</code>, <code>qd:badge-update</code></td>
+<td>Follow the events above</td>
+<td>Nothing. They could be removed</td>
+</tr>
+</tbody></table>
+<p>Some events stay between a component and its parent: <code>qd:pin-created</code>, <code>qd:pin-verified</code>,
+<code>qd:pin-reset</code>, <code>qd:lockout-expired</code>, <code>qd:stay-logged-in</code>, <code>qd:help-open</code>, <code>qd:modal-close</code>,
+<code>qd:confirm</code>, <code>qd:cancel</code> and <code>qd:password-submit</code>. <code>qd:storage-error</code> is declared in the contracts
+but never sent: a failed save is only logged.</p>
+<h2 id="look">Look</h2>
+<p>Pages are always dark, to match GramFrame. Panels draw in Shadow DOM, so page styles cannot reach
+them. Every colour and the font come from a <code>--qd-*</code> custom property, which can.
+<code>dita/template/browsertest-theme.css</code> lists them all; a unit test fails on a colour written directly
+in <code>src/</code>. Browsers do not pass the font to buttons and fields, so a component that draws one includes
+<code>controlFont</code> (<code>src/components/control-font.ts</code>) or says <code>font: inherit</code> itself; the same test checks that.</p>
+<p>In the page (<code>dita/template/course-map/models/</code>), the solid accent colour is for the next thing to
+press: <strong>Login</strong>, <strong>Next</strong>, <strong>Carry on</strong>. The current page and step are marked more quietly, with a
+tint, an edge or accent text. The question is the largest text on a student&#39;s page.</p>
+<h2 id="why-it-is-built-this-way">Why it is built this way</h2>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Custom events between parts</td>
+<td>A new part can listen without changing the sender, and every event shows in developer tools</td>
+</tr>
+<tr>
+<td>sessionStorage as the cache</td>
+<td>It can be read without waiting, and ends with the tab</td>
+</tr>
+<tr>
+<td>CSS classes to mark tables</td>
+<td>Authors can set them in Oxygen, and the page still reads without JavaScript</td>
+</tr>
+<tr>
+<td>Shadow DOM for panels</td>
+<td>No style leaks into or out of the WebHelp page</td>
+</tr>
+<tr>
+<td>One script, built as an IIFE</td>
+<td>It loads from <code>file://</code> with one plain <code>&lt;script&gt;</code> tag</td>
+</tr>
+</tbody></table>
+<p>The <a href="decisions.html">decision log</a> has the rest, with who decided and when.</p>
+<h2 id="limits-set-by-the-design">Limits set by the design</h2>
+<ul>
+<li>The script must stay under 100 KB compressed (<code>npm run size-check</code>).</li>
+<li>Browsers: Chrome or Edge 96 and later. Not Firefox: it gives every <code>file://</code> page its own storage, so
+the script shows a message there and takes no login (<code>src/utils/browser-support.ts</code>).</li>
+<li>Debug logging is off. <code>SonarQuiz.setDebugMode(true)</code> in the console turns it on. <code>window.SonarQuiz</code>
+has only that, <code>VERSION</code> and <code>BUILD_ID</code>. It is not an API.</li>
+</ul>
+
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/system/maintainers/design.md"><code>docs/system/maintainers/design.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+</main>
+</div>
+</body>
+</html>

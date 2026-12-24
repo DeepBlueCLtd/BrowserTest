@@ -731,5 +731,16 @@
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/137",
     "state": "merged",
     "updated": "2026-12-24T17:18:07.865Z"
+  },
+  "138": {
+    "number": 138,
+    "published": "2026-12-24T17:27:00.411Z",
+    "title": "Refine the font, colour and spacing of the course layout",
+    "author": "IanMayo",
+    "branch": "claude/project-thread-nlk0pb",
+    "sha": "6b7d172ea8adf7638832a004314cca503583a941",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/138",
+    "state": "open",
+    "updated": "2026-12-24T17:27:00.411Z"
   }
 }
