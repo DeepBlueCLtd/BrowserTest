@@ -446,6 +446,11 @@
   var STATE_MARK = { correct: '✓', incorrect: '✗', pending: '…', empty: '', filled: '✓' };
 
   function jump(row) {
+    // Marked, because a row already in view does not move and the click would seem to do nothing
+    $$('.lx-found').forEach(function (el) {
+      el.classList.remove('lx-found');
+    });
+    row.classList.add('lx-found');
     row.scrollIntoView({ block: 'center' });
     var control = $('input:checked, input, select:not(.lx-proxied)', row) || row;
     control.focus({ preventScroll: true });

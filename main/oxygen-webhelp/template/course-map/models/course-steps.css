@@ -82,6 +82,12 @@
   display: none;
 }
 
+/* The part last picked from the list, while the whole page is on show */
+.lx:not(.lx-stepping) .lx-found {
+  outline: 2px solid var(--lx-accent);
+  outline-offset: 2px;
+}
+
 /* ---- Moving on ---- */
 
 .lx .lx-step-foot {
@@ -132,7 +138,7 @@
 
 @media (min-width: 1001px) and (min-height: 561px) {
   .lx-split #wh_topic_container {
-    overflow: hidden;
+    overflow: clip; /* not hidden: a script can scroll that, and the reader cannot scroll it back */
   }
   .lx-split #wh_topic_container,
   .lx-split #wh_topic_container > .wh_content_area,
