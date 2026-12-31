@@ -482,6 +482,7 @@ body.lx {
     overflow: visible;
   }
   .lx header.wh_header {
+    position: static; /* Oxygen's is sticky: taller than the window, it kept the list out of reach */
     border-right: 0;
     border-bottom: 1px solid var(--lx-line);
   }

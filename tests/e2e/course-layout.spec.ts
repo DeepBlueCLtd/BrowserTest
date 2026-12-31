@@ -173,6 +173,26 @@ test.describe('Course layout', () => {
     await expect(list.last()).toHaveAttribute('aria-current', 'page');
   });
 
+  // Stacked, the list and login are taller than the window; they must scroll away with the page
+  for (const [width, height] of [
+    [1280, 540],
+    [390, 664],
+  ] as const) {
+    test(`opens any page from the list in a ${width} by ${height} window`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await open(page, 'Pages/quiz-mcq.html');
+      await page.locator('qd-walkthrough').getByRole('button', { name: 'Skip' }).click();
+      const link = page.locator('.lx-rail-list > li > a').last();
+      const title = (await link.getAttribute('title')) ?? '';
+      // Scroll once, as a person would: click() hunts for a scroll position that happens to work
+      await link.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const box = await link.boundingBox();
+      if (!box) throw new Error('link not on screen');
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(page.locator('h1')).toHaveText(title);
+    });
+  }
+
   test('takes a student through a page one question at a time, and on to the next', async ({
     page,
   }) => {
@@ -414,6 +434,31 @@ test.describe('Course layout', () => {
     if (!heading || !gram) throw new Error('heading or gram not on screen');
     expect(gram.y).toBeGreaterThanOrEqual(heading.y + heading.height);
     await expect(page.locator('.lx-rail-mark').last()).toBeVisible();
+  });
+
+  // Often the question is in view already, so without a mark the click looks dead
+  test('marks the question an instructor picks from the list', async ({ page }) => {
+    await loginInstructor(page);
+    const outline = (n: number): Promise<string> =>
+      page.locator(`#question-${n}`).evaluate((el) => getComputedStyle(el).outlineStyle);
+    await page.locator('.lx-steps button').nth(1).click();
+    expect(await outline(2)).toBe('solid');
+    await page.locator('.lx-steps button').nth(2).click();
+    expect(await outline(3)).toBe('solid');
+    expect(await outline(2)).toBe('none');
+  });
+
+  // The page's frame has no scroll bar here, so a frame that moved could not be moved back
+  test('keeps the gram in place when an instructor picks a question', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await open(page, 'Pages/gram-1.html');
+    await loginInstructor(page);
+    const heading = page.locator('h1');
+    const before = await heading.boundingBox();
+    await page.locator('.lx-steps button').last().click();
+    await expect(page.locator('table.qd-quiz tbody tr').last()).toBeInViewport({ ratio: 1 });
+    await page.waitForTimeout(600); // the scroll is smooth
+    expect(await heading.boundingBox()).toEqual(before);
   });
 
   test('puts the answer sheet to the right of the gram for an instructor', async ({ page }) => {
