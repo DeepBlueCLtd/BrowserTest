@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security controls in detail · BrowserTest system documentation</title>
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
+<div class="layout">
+<nav class="site-nav" aria-label="Documentation">
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
+<h2>Security reviewers</h2><ul><li><a href="index.html">Reviewer summary</a></li><li><a href="data-inventory.html">Data inventory</a></li><li><a href="controls.html" aria-current="page">Security controls in detail</a></li><li><a href="assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="../maintainers/index.html">Maintainer overview</a></li><li><a href="../maintainers/guide.html">Maintainer guide</a></li><li><a href="../maintainers/design.html">Architecture and design</a></li><li><a href="../maintainers/publishing-template.html">Publishing template</a></li><li><a href="../maintainers/keeping-current.html">Keeping the docs current</a></li><li><a href="../maintainers/release.html">Release process</a></li><li><a href="../maintainers/accessibility.html">Accessibility</a></li><li><a href="../maintainers/decisions.html">Decision log</a></li><li><a href="../maintainers/traceability.html">Requirements traceability</a></li></ul>
+</nav>
+<main>
+<p class="section-label">Security reviewers</p>
+<h1 id="security">Security</h1>
+<p>What the Sonar Quiz System (BrowserTest) actually does today, with the file that does it.
+This page replaces the five generic <code>SECURITY_*.md</code> files from November 2025, which are
+archived unchanged under <code>docs/history/</code> for reference only; they describe proposals, not
+the code.</p>
+<p>Everything below was checked against the source on the date of writing. Where the code falls
+short of what a name or comment promises, that is stated.</p>
+<h2 id="1-threat-model">1. Threat model</h2>
+<p>The bundle runs from <code>file://</code> URLs on air-gapped classroom machines. There is no server, no
+network I/O, and no telemetry. All state lives in the student&#39;s browser (IndexedDB +
+sessionStorage) on a machine the student physically controls.</p>
+<p>Consequences:</p>
+<ul>
+<li><strong>Nothing in this system is secret from a determined user of the same machine.</strong> Every
+control is client-side and can be bypassed by anyone willing to open DevTools, edit the HTML,
+or read the bundle. The controls exist to stop <em>casual</em> cheating and <em>accidental</em> disclosure.</li>
+<li><strong>The assets to protect</strong>, in order: correct quiz answers (visible to instructors only),
+other students&#39; answers and names, and the instructor role (which unlocks all of the above,
+CSV export, PIN reset, and erase-all).</li>
+<li><strong>Realistic attackers</strong>: a curious student on a shared machine; a student who has seen the
+instructor password typed; a student who reads the published HTML from disk. Nation-state,
+supply-chain, and network attackers are out of scope by construction.</li>
+</ul>
+<h2 id="2-configuration-surface">2. Configuration surface</h2>
+<p>Runtime configuration is read from hidden <code>&lt;span&gt;</code> elements that the Oxygen WebHelp transform
+emits into every page (<code>dita/template/xslt/inc/customHeader.xsl</code>). The reader is
+<code>src/config/dom-config-reader.ts</code> (<code>CONFIG_IDS</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Span id</th>
+<th>Purpose</th>
+<th>Security relevance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>#qd-instructor-hash</code></td>
+<td>Instructor password hash</td>
+<td>The only credential set at publish time; visible in page source</td>
+</tr>
+<tr>
+<td><code>#qd-db-name</code></td>
+<td>IndexedDB database name (required)</td>
+<td>Namespaces all stored data</td>
+</tr>
+<tr>
+<td><code>#qd-title-selector</code></td>
+<td>Selector for the publication title</td>
+<td>The title is the Release ID, which keys storage</td>
+</tr>
+<tr>
+<td><code>#qd-status-container</code></td>
+<td>Where to mount the UI</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>#qd-answer-key</code></td>
+<td>Key for the published answers</td>
+<td>Decodes them; visible in page source (§5)</td>
+</tr>
+<tr>
+<td><code>#qd-question-total</code></td>
+<td>Number of quiz questions</td>
+<td>none</td>
+</tr>
+</tbody></table>
+<h2 id="3-instructor-password">3. Instructor password</h2>
+<p>Live path: <code>src/components/qd-instructor-login.ts</code> → <code>src/services/auth/instructor-auth.ts</code>.</p>
+<ul>
+<li>The plaintext is hashed with <code>crypto.subtle.digest(&#39;SHA-256&#39;)</code>, hex-encoded, and <strong>truncated
+to the first 12 hex characters</strong> (48 bits) so authors can paste it into an Oxygen dialog
+(<code>hashPassword</code>). Since SRD 013 (SEC-11) a publication may instead configure the full
+64-hex digest (<code>hashPasswordFull</code>), which <code>verifyInstructorPassword</code> then compares in full.</li>
+<li>The expected value is the text of <code>#qd-instructor-hash</code>, read at login time
+(<code>getExpectedInstructorHash</code>). If the span is missing or empty, instructor login is refused.</li>
+<li>Comparison uses the HMAC-based <code>constantTimeCompare</code> from <code>src/utils/security.ts</code>
+(<code>verifyInstructorPassword</code>), so verification time does not leak where the hashes differ.</li>
+<li>Failed attempts are rate limited. Both instructor paths use a <code>RateLimiter</code> with the same
+allowance as the student PIN (<code>PIN_CONSTANTS.MAX_ATTEMPTS</code>): two wrong passwords are free, the
+third starts an exponential lockout of 2/4/8/16/30 s. A correct password resets the counter.</li>
+<li>On success it creates a session with <code>serviceId: &#39;INSTRUCTOR&#39;</code> and stores <strong>the password the
+instructor typed</strong> in <code>sessionStorage[&#39;qd/instructor&#39;]</code> (<code>startInstructorSession</code> in
+<code>src/services/auth/instructor-session.ts</code>). On every page load, bootstrap calls
+<code>restoreInstructorSession()</code>, which re-hashes the stored value and compares it with
+<code>#qd-instructor-hash</code> before any component asks <code>isInstructor()</code>. A value that does not verify
+is removed, along with any instructor <code>qd/session</code> (SRD 013 SEC-01, SEC-02).</li>
+<li>Until October 2026 the stored value was the string <code>&#39;true&#39;</code>, and a logged-out student could set
+it from DevTools, get the toolbar and answer key, and erase every student record. The review
+reproduced this; <code>tests/unit/services/auth/instructor-session.test.ts</code> and
+<code>tests/unit/init/bootstrap.test.ts</code> now start from that reproduction.</li>
+<li><strong>Trade-off:</strong> while an instructor is logged in, their password sits in that tab&#39;s
+sessionStorage, readable in DevTools by anyone at the keyboard. It is cleared on logout, on the
+10-minute idle timeout and when the tab closes. Instructors should log out before leaving the
+machine. Forging the value without the password needs a preimage of the configured hash.</li>
+<li><strong>Destructive actions ask again</strong> (SEC-03). &quot;Erase All Data&quot; and &quot;Reset PIN&quot; each need the
+instructor password typed at that moment, checked against <code>#qd-instructor-hash</code> (not against
+the stored value) and rate limited with the same policy (<code>confirmInstructorPassword</code>). Export
+CSV deliberately does not ask again (owner decision, SRD 013 Q3).</li>
+</ul>
+<p>A second entry point exists: <code>src/components/qd-instructor/qd-instructor-unlock.ts</code>, the
+toolbar unlock form. It now verifies through the same <code>instructor-auth.ts</code> helpers and the same
+rate-limiting policy, so the two paths cannot disagree. It is in practice unreachable in DITA
+output (<code>&lt;qd-instructor&gt;</code> renders the unlock form only while <code>unlocked</code> is false, but the element
+is shown only when <code>isInstructor()</code> is already true), so the login modal is the path that matters.
+Two defects here were fixed during the September 2026 consolidation: the component read a
+different span, <code>#instructor.password.hash</code>, that the XSL never emitted (its reader,
+<code>src/config/instructor-password.ts</code>, has been deleted), and it never recorded failed attempts,
+so its rate limiter never engaged.</p>
+<h2 id="4-student-pin">4. Student PIN</h2>
+<p>Spec: <code>specs/004-student-pin-auth/spec.md</code>. Code: <code>src/services/auth/auth-service.ts</code>,
+<code>src/services/auth/pin-service.ts</code>, <code>src/services/auth/rate-limiter.ts</code>,
+<code>src/types/contracts.ts</code> (<code>PIN_CONSTANTS</code>).</p>
+<ul>
+<li>PIN is exactly 4 digits (<code>PIN_LENGTH: 4</code>, <code>validatePinFormat</code>).</li>
+<li>Stored (since SRD 013 SEC-06) as PBKDF2-SHA-256 with a random 16-byte salt per student and
+600,000 iterations (<code>createPinCredential</code>), in <code>StudentRecord.pinHash</code> with <code>pinSalt</code>,
+<code>pinIterations</code> and <code>pinKdf: &#39;pbkdf2-sha256&#39;</code>. One derivation takes roughly 130 ms in
+Chromium on a fast machine, so trying all 10,000 PINs for one student takes on the order of
+20 minutes rather than milliseconds, and the salt prevents one table covering every student.
+<strong>This raises the effort; it does not make a 4-digit PIN secret</strong> from someone holding the
+database.</li>
+<li><code>verifyStoredPin</code> accepts only that salted form. The unsalted SHA-256 verifiers of earlier
+builds, and their upgrade on login (SEC-07), were removed in December 2026: the system was
+not in use before SRD 013, so no such record exists.</li>
+<li>Verification uses a constant-time XOR compare over the two hex strings
+(<code>pin-service.ts</code> <code>constantTimeCompare</code>).</li>
+<li>Lockout (<code>rate-limiter.ts</code>): <code>MAX_ATTEMPTS: 3</code>, then <code>LOCKOUT_MS: 30 * 1000</code> (30 s). Attempt
+state is stored in <code>sessionStorage</code> under <code>qd:pin-attempts:{serviceId}</code>, so it is per tab and
+disappears when the tab closes or sessionStorage is cleared. Successful login clears it.</li>
+<li>Identity is <strong>claimed, not verified</strong>: the first login for an unknown <code>serviceId</code> creates the
+record and sets the PIN (<code>auth-service.ts</code>, &quot;New student&quot; branch). Anyone who knows a service
+ID before its owner logs in owns that record.</li>
+<li>Instructor PIN reset (<code>src/services/pin-reset-service.ts</code>, <code>resetPin</code> in
+<code>src/services/auth/pin-record.ts</code>) sets <code>pinHash: &#39;&#39;</code>. No record of the reset is kept (an
+<code>auditLog</code> store that nothing read was dropped in DB version 6). The next login for that ID, by whoever presents it, sets a new PIN
+(<code>!hasPinSet(existingStudent)</code> branch). The reset is applied to the stored record in one
+transaction, so answers the student saved after the instructor&#39;s list loaded are kept.</li>
+</ul>
+<h2 id="5-quiz-answer-hiding">5. Quiz answer hiding</h2>
+<p>Constitution VIII in <code>CLAUDE.md</code>; spec <code>specs/010-css-answer-hiding/spec.md</code>. Three layers, of
+unequal strength:</p>
+<ol>
+<li><strong>CSS, before JavaScript runs</strong> (the <code>.qd-quiz</code> rules in <code>dita/template/f13ldman.css</code>): columns 2
+and 3 of <code>.qd-quiz</code> (<code>td</code> and <code>th</code>) get <code>visibility: hidden</code>, with <code>.qd-quiz-interactive</code>
+and <code>.qd-quiz-instructor</code> overrides. This is purely cosmetic: the text is in the page and in
+view-source.</li>
+<li><strong>DOM blanking of the Answer column (column index 1)</strong> — <code>hideAnswerColumn</code> in
+<code>src/enhancers/quiz-table-columns.ts</code>. Order in <code>src/enhancers/quiz-table.ts</code>
+<code>enhanceQuizTable</code>: <code>parseQuizTable</code> (<code>src/services/quiz-parser.ts</code> reads
+<code>cells[1].textContent</code> into <code>correctAnswer</code>) → store in a module-level <code>WeakMap</code> → set each
+<code>tbody td[1].textContent = &#39;&#39;</code> and add <code>qd-hidden</code> (<code>display:none !important</code>, defined in
+<code>src/init/global-styles.ts</code>). After this the correct answer exists only in JS memory.</li>
+<li><strong>DOM blanking of the Detail column (index 2)</strong> — <code>hideDetailColumn</code> in the same module.
+Since September 2026 it also removes the cell content (MCQ option list or numeric tolerance),
+holding the original markup in a <code>WeakMap</code> keyed by cell so
+<code>restoreDetailColumn</code> can put it back on the instructor reveal path. Before that it only
+added a CSS class, so the tolerance was readable in DevTools.</li>
+</ol>
+<p>Instructor reveal (<code>src/enhancers/instructor-answer-reveal.ts</code>) is the single place that writes
+<code>correctAnswer</code> back into the DOM; it runs on <code>qd:login</code> with <code>role: &#39;instructor&#39;</code> and on page
+load once <code>restoreInstructorSession()</code> has verified the stored instructor password (§3).</p>
+<ol start="4">
+<li><strong>Encoding at publish time</strong> (SRD 013 WP3, October 2026). Until then the published <code>.html</code>
+files held every answer in plain text, and WebHelp&#39;s full-text search showed them: searching
+&quot;beam width&quot; returned the snippet &quot;…sonar? 15 2&quot;, the answer and its tolerance.
+<code>dita/template/xslt/inc/quizAnswerEncoding.xsl</code> now writes each Answer cell, and each Detail
+cell holding only a numeric tolerance, as <code>qd1:</code> plus a letter substitution keyed by the
+<code>qd-answer-key</code> publishing parameter (13 capital letters; a default applies if unset). The
+build stops on an answer it cannot encode. <code>customHeader.xsl</code> publishes the key in
+<code>#qd-answer-key</code>; <code>src/services/answer-encoding.ts</code> decodes, and a table with encoded values
+but no usable key is left un-enhanced. Plain tables from older publications still work.
+MCQ option lists stay plain, since students see them anyway.</li>
+<li><strong>Search removed.</strong> The template no longer renders a search box or search results. WebHelp
+still builds <code>oxygen-webhelp/app/search/index/</code>, but from the published pages, so it holds
+only encoded answers. <code>npm run check:answer-leak -- &lt;output&gt;</code> (CI runs it on the demo;
+authors cannot run commands) fails on any plaintext answer and notes a leftover index.</li>
+</ol>
+<p>What this does <strong>not</strong> do: the key is in every page, so a student who reads the bundle or the
+XSL can decode answers by hand, and a debugger on <code>parseQuizTable</code> sees them decoded. The
+encoding stops a student reading answers at a glance in view-source or a text editor.</p>
+<h2 id="6-stored-data">6. Stored data</h2>
+<p>Code: <code>src/services/storage/idb-codec.ts</code>, <code>src/services/storage/stored-answer-encoding.ts</code>.</p>
+<p>Records are stored as JSON objects in one format in every build. Until December 2026 a build
+flag (<code>ENCRYPT_STORAGE</code>, SRD 013 SEC-08) also XOR-ed the whole record with a key derived from
+the publication title, with a migration dialog to switch formats. It was removed (PR #119):
+the key was on every page, so it stopped nobody who opened DevTools with intent, while it
+doubled the builds and tests and made the shipped build differ from the tested one. Only the
+answers are encoded, below.</p>
+<p>What a student opening DevTools → Application → IndexedDB sees: names, service IDs, scores,
+each answer&#39;s right/wrong flag and timestamps, and each answer as <code>qs1:…</code>.</p>
+<h3 id="6a-stored-answers">6a. Stored answers</h3>
+<p>Code: <code>src/services/storage/stored-answer-encoding.ts</code>.</p>
+<p>A plain answer beside its <code>success</code> flag would let a trainee read other trainees&#39; correct
+answers in DevTools. So:</p>
+<ul>
+<li>Each quiz <code>answer</code> is stored as <code>qs1:</code> plus a letter substitution of its characters, the scheme
+the publish uses for the answer key. <code>encodeForStore</code> encodes, and every read path
+(<code>decodeStoredValue</code>, <code>getStudentsByRelease</code>) decodes, so the
+instructor views and the CSV export see the answers as given. Values outside the answer
+alphabet (<code>0-9 - + .</code>) cannot be correct answers and are stored as typed.</li>
+<li>The template&#39;s layout script (<code>dita/template/course-map/layout.js</code>) has its own copy of the key, to
+read answers for the instructor&#39;s class table. It only reads.</li>
+<li>The key is fixed in the bundle, not <code>#qd-answer-key</code>: the page key can change on a republish,
+and a substitution decoded with the wrong key yields other digits rather than an error, so
+stored answers would turn silently wrong in the instructor views.</li>
+<li>Records written before the encoding are read as they are (a value without the prefix is
+plain) and are encoded the next time that student saves. They are not converted in bulk: the
+system was not yet in use on the target network when this was added.</li>
+</ul>
+<p>Still readable, by design: names, service IDs, scores, and each answer&#39;s
+<code>success</code>, <code>attempts</code> and timestamps. They show who got a question right, not the answer.</p>
+<p>The sessionStorage cache <code>qd/state</code> holds the logged-in student&#39;s own answers and right/wrong
+flags in plain JSON. That is not a leak: the quiz already shows &quot;✓ Correct&quot; or &quot;✗ Incorrect&quot; beside
+each answer, the cache never holds the correct answer to a question the student got wrong, and it
+is per tab and removed on logout and on the 10-minute timeout. It was left readable by decision
+(December 2026).</p>
+<h2 id="7-data-isolation-sessions-erase">7. Data isolation, sessions, erase</h2>
+<ul>
+<li><strong>Keys</strong>: <code>qd/{release}/u{serviceId}</code> (<code>getStorageKey</code> in
+<code>src/services/storage/adapter-utils.ts</code>). One store, <code>students</code>
+(<code>src/services/storage/idb-connection.ts</code>, <code>DB_VERSION = 6</code>). The database name comes from
+<code>#qd-db-name</code> and is required. Isolation between releases is by key prefix inside one
+database, not by browser origin; any script that can open the database sees all releases.</li>
+<li><strong>Session</strong>: <code>SESSION_TIMEOUT_MS = 10 * 60 * 1000</code> (<code>src/types/contracts.ts</code>; 30 minutes
+until SRD 013 SEC-09, shortened because students share one machine), extended on activity by
+<code>SessionService.updateActivity</code> (<code>src/services/session.ts</code>). The timer now also starts for a
+login made on the current page. Expiry writes <code>qd:session-expired</code>, fires a
+<code>qd:session-expired</code> event and logs out; the login form then says the session ended (SEC-10).
+Logout removes <code>qd/session</code>, <code>qd/state</code>, <code>qd/instructor</code>, and <code>qd/instructor/showAnswers</code> from
+sessionStorage.</li>
+<li><strong>Erase all</strong>: <code>src/components/qd-instructor/qd-instructor-manage.ts</code> requires the
+instructor to type <code>DELETE ALL DATA</code> and to re-enter the instructor password (SEC-03), then calls <code>StorageService.clearAll()</code> →
+<code>IndexedDBStorageAdapter.clearAll</code> (<code>src/services/storage/indexeddb.ts</code>), which
+clears the <code>students</code> store in one read-write transaction, and then <code>clearQuizData()</code>
+(<code>src/utils/storage-helpers.ts</code>), which removes every sessionStorage key beginning with
+<code>qd/</code> or <code>qd:</code> — the latter covers PIN lockout entries (<code>qd:pin-attempts:*</code>), which were
+previously left behind. It does not delete the database itself or touch other open tabs.</li>
+<li><strong>Backup file</strong>: <code>src/components/qd-instructor/qd-instructor-backup.ts</code>. Save backup writes
+the release&#39;s student records to a JSON file, <strong>with the answers decoded and with PIN verifiers</strong>, so a
+restore lets students log in again. A 4-digit PIN verifier can be brute-forced offline, so the
+file is as sensitive as the database: keep it where the class data is kept. Restore requires
+the instructor password (SEC-03), rejects a file for another release or with a damaged
+record, and never overwrites a record that is newer in the browser.</li>
+<li><strong>Logging</strong>: <code>src/utils/logger.ts</code> masks service IDs (<code>maskServiceId</code>: <code>RN2344</code> → <code>RN****</code>)
+in log output. PINs and passwords are never logged.</li>
+</ul>
+<h2 id="8-xss-surface">8. XSS surface</h2>
+<p>Lit templates auto-escape bindings, and <code>src/utils/dom-helpers.ts</code> plus
+<code>src/enhancers/quiz-instructor-overlay.ts</code> use <code>textContent</code> for student-supplied text. The
+exceptions, verified by grep:</p>
+<ul>
+<li><code>src/components/qd-help-popup.ts</code> line 158 assigns <code>innerHTML</code> from
+<code>src/config/help-content.ts</code>, which is static author-controlled markup — acceptable.</li>
+<li><code>src/components/qd-confirm-dialog.ts</code> renders <code>.message</code> with <code>unsafeHTML</code>, and
+<code>src/components/qd-pin-reset-dialog.ts</code> builds that message from the student&#39;s own name and
+service ID. Name validation (<code>src/utils/validation-helpers.ts</code>) checks only that the name is
+non-empty, so a student could register with markup and have it execute in the instructor&#39;s
+browser — stored XSS, same origin, able to read the database and set <code>qd/instructor</code>. Fixed in
+September 2026: both values now pass through <code>escapeHtml</code> (<code>src/utils/dom-helpers.ts</code>, unit
+tested in <code>tests/unit/utils/dom-helpers.test.ts</code>). <code>unsafeHTML</code> remains in the dialog, so any
+new caller must escape its own interpolations.</li>
+<li>CSV export (<code>src/components/qd-instructor/qd-instructor-export.ts</code> <code>escapeCSVField</code>) quotes
+fields containing <code>,</code>, <code>&quot;</code>, or newline, and since September 2026 also prefixes a single quote
+to any field starting with <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, tab or CR so a student name or free-text answer
+cannot become a live formula when the instructor opens the CSV in Excel or Sheets.</li>
+</ul>
+<h3 id="account-enumeration">Account enumeration</h3>
+<p>The login form asks storage whether a service ID already has an account, so it
+can offer &quot;Create&quot; rather than a &quot;Login&quot; that cannot succeed
+(<code>AuthService.isRegistered</code>). That answer is visible to anyone at the keyboard:
+typing a service ID reveals whether it is registered for the current release.</p>
+<p>This is accepted. The tool is an offline, single-machine classroom aid with no
+accounts worth enumerating remotely, and the alternative — leaving a first-time
+user staring at a disabled button — was a real usability failure. Anyone who can
+type a service ID into the form can already open DevTools and read the whole
+IndexedDB database, so the lookup discloses nothing that was otherwise protected.</p>
+<h2 id="9-explicitly-out-of-scope">9. Explicitly out of scope</h2>
+<ul>
+<li>No network, no server, no accounts: nothing here authenticates a person, only a tab.</li>
+<li>No real cryptography at rest: SHA-256 is used for the instructor hash and PBKDF2 for PIN
+verifiers; there is no encryption and no key management.</li>
+<li>No integrity protection: IndexedDB and sessionStorage values can be edited freely.</li>
+<li>No cross-tab messaging, no BroadcastChannel, no <code>.env</code> files, no build-time secrets. The
+instructor hash is deliberately in the published HTML so authors can change it per
+publication without a rebuild (Constitution VII).</li>
+</ul>
+<h2 id="10-known-limitations">10. Known limitations</h2>
+<ol>
+<li>The instructor session stores the instructor&#39;s password in that tab&#39;s sessionStorage while
+they are logged in (§3). Anyone at the keyboard of an unattended instructor tab can read it.</li>
+<li>Instructor password: by default a 48-bit truncated hash, printed in page source. Comparison
+is constant-time and attempts are rate limited, but a 48-bit hash in public HTML is
+brute-forcible offline; treat the password as a speed bump, not a secret. A publication can
+configure the full 64-hex hash instead.</li>
+<li>Student PINs are 4 digits. PBKDF2 with a per-student salt slows an offline guess to minutes
+per student, but cannot prevent it. Lockout state is per tab and resets on reload of sessionStorage.</li>
+<li>Service IDs are self-asserted; the first person to log in with an ID owns it, including
+after an instructor reset.</li>
+<li>Answers in the published HTML are encoded with a key that is also in the page (§5). This
+stops reading at a glance, not a student who decodes by hand. Output published before the
+October 2026 template still holds plain answers and a search index until it is rebuilt.</li>
+<li>Stored records are readable in DevTools apart from the answers (§6), which are encoded with
+a key in the script.</li>
+<li><code>qd-confirm-dialog</code> still renders its message with <code>unsafeHTML</code>; the two known callers now
+escape their inputs, but the component itself is unsafe by default for future callers.</li>
+</ol>
+<h2 id="11-tests-that-cover-this-page">11. Tests that cover this page</h2>
+<p><code>tests/unit/instructor-auth.test.ts</code>, <code>tests/unit/services/auth/instructor-session.test.ts</code>,
+<code>tests/unit/components/qd-pin-reset-dialog.test.ts</code>,
+<code>tests/unit/components/qd-instructor/qd-instructor-manage.test.ts</code>,
+<code>tests/unit/services/auth/pin-service.test.ts</code>, <code>tests/unit/services/auth/pin-record.test.ts</code>,
+<code>tests/unit/services/auth/rate-limiter.test.ts</code>, <code>tests/unit/auth-service.test.ts</code>,
+<code>tests/integration/concurrent-saves.test.ts</code>,
+<code>tests/integration/instructor-answer-reveal.test.ts</code>, <code>tests/unit/enhancers/</code> (quiz table
+column hiding), and the E2E flow <code>tests/e2e/workflows/pin-authentication.spec.ts</code>.
+<code>tests/unit/utils/security.test.ts</code> covers the
+constant-time comparison and the rate limiter used by the instructor password.</p>
+<hr>
+<p><em>Archived originals (Nov 2025, generic guidance, not project-specific):
+<code>docs/history/SECURITY_BEST_PRACTICES.md</code>, <code>SECURITY_IMPLEMENTATION_GUIDE.md</code>,
+<code>SECURITY_TEST_EXAMPLES.md</code>, <code>SECURITY_README.md</code>, <code>SECURITY_QUICK_REFERENCE.md</code>.</em></p>
+
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/SECURITY.md"><code>docs/SECURITY.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+</main>
+</div>
+</body>
+</html>

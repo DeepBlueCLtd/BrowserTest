@@ -742,5 +742,16 @@
     "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/138",
     "state": "merged",
     "updated": "2026-12-24T18:04:33.814Z"
+  },
+  "139": {
+    "number": 139,
+    "published": "2026-12-31T09:33:00.291Z",
+    "title": "Make every click in the course list work",
+    "author": "IanMayo",
+    "branch": "claude/project-thread-n0jhbg",
+    "sha": "f8f10a3806cb0e3dba53d139e846e0d31184329a",
+    "url": "https://github.com/DeepBlueCLtd/BrowserTest/pull/139",
+    "state": "open",
+    "updated": "2026-12-31T09:33:00.291Z"
   }
 }

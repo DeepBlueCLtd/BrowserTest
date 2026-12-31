@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keeping the docs current · BrowserTest system documentation</title>
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<header class="site"><a href="../index.html">BrowserTest system documentation</a></header>
+<div class="layout">
+<nav class="site-nav" aria-label="Documentation">
+<h2>Overview</h2><ul><li><a href="../index.html">Start here</a></li><li><a href="../overview.html">BrowserTest at a glance</a></li></ul>
+<h2>In the classroom</h2><ul><li><a href="../classroom/guide.html">Student and instructor guide</a></li><li><a href="../classroom/test-day.html">Running a test: checklist</a></li></ul>
+<h2>Quiz authors</h2><ul><li><a href="../authors/index.html">Author overview</a></li><li><a href="../authors/publishing.html">Publishing from Oxygen</a></li></ul>
+<h2>Security reviewers</h2><ul><li><a href="../security/index.html">Reviewer summary</a></li><li><a href="../security/data-inventory.html">Data inventory</a></li><li><a href="../security/controls.html">Security controls in detail</a></li><li><a href="../security/assurance.html">Assurance evidence</a></li></ul>
+<h2>Maintainers and developers</h2><ul><li><a href="index.html">Maintainer overview</a></li><li><a href="guide.html">Maintainer guide</a></li><li><a href="design.html">Architecture and design</a></li><li><a href="publishing-template.html">Publishing template</a></li><li><a href="keeping-current.html" aria-current="page">Keeping the docs current</a></li><li><a href="release.html">Release process</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="decisions.html">Decision log</a></li><li><a href="traceability.html">Requirements traceability</a></li></ul>
+</nav>
+<main>
+<p class="section-label">Maintainers and developers</p>
+<h1 id="keeping-the-docs-current">Keeping the docs current</h1>
+<p>When these pages must change, who changes them, and what is checked by machine. The master copy is
+the Markdown in this repository. Nobody edits the published site.</p>
+<h2 id="when">When</h2>
+<table>
+<thead>
+<tr>
+<th>When</th>
+<th>What to do</th>
+<th>Who</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Every pull request</strong> that changes what a person sees, does or relies on</td>
+<td>Change the pages in the <a href="#which-page">table below</a> in the same pull request. Say which in its description, or say why none</td>
+<td>Whoever makes the change, person or AI agent. The reviewer checks it</td>
+</tr>
+<tr>
+<td><strong>Every decision</strong> by the project owner</td>
+<td>Add a row to the <a href="decisions.html">decision log</a>, and correct any page that says otherwise</td>
+<td>Whoever acts on the decision</td>
+</tr>
+<tr>
+<td><strong>Before every release</strong></td>
+<td>Do the <a href="#release-read-through">release read-through</a></td>
+<td>Whoever prepares the release</td>
+</tr>
+<tr>
+<td><strong>After an audit</strong>, or a problem in a classroom</td>
+<td>Update the page it concerns: accessibility, security, or the classroom guide</td>
+<td>Whoever ran the audit or fixed the problem</td>
+</tr>
+</tbody></table>
+<p>A merge to <code>main</code> publishes the pages within a few minutes. The author zip carries its own copy of the
+author and classroom guides, so those reach authors only with the <strong>next release</strong>.</p>
+<h2 id="which-page">Which page</h2>
+<table>
+<thead>
+<tr>
+<th>If you change…</th>
+<th>Update</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Anything a student or instructor sees or presses</td>
+<td><a href="../classroom/guide.html">Student and instructor guide</a>, the <a href="../classroom/test-day.html">test-day checklist</a> if a step changes, and the <a href="#screenshots">walkthrough</a></td>
+</tr>
+<tr>
+<td>Authoring rules, a template parameter, or how to publish</td>
+<td><a href="../authors/publishing.html">Publishing from Oxygen</a>, <a href="../authors/index.html">Author overview</a></td>
+</tr>
+<tr>
+<td>The template, its XSLT or the layout script</td>
+<td><a href="publishing-template.html">Publishing template</a>, <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/dita/template/README.md"><code>dita/template/README.md</code></a></td>
+</tr>
+<tr>
+<td>A setting, an event, start-up, or how answers are saved</td>
+<td><a href="design.html">Architecture and design</a></td>
+</tr>
+<tr>
+<td>What is stored, exported or erased</td>
+<td><a href="../security/data-inventory.html">Data inventory</a>, and <a href="design.html#stored-data">design</a></td>
+</tr>
+<tr>
+<td>Login, passwords, PINs or answer encoding</td>
+<td><a href="../security/controls.html">Security controls</a>, <a href="../security/index.html">Reviewer summary</a></td>
+</tr>
+<tr>
+<td>A test, CI check or build command</td>
+<td><a href="guide.html">Maintainer guide</a>, and <a href="../security/assurance.html">Assurance evidence</a> if a reviewer relies on it</td>
+</tr>
+<tr>
+<td>Supported browsers, a known limit, or the project&#39;s status</td>
+<td><a href="../overview.html">BrowserTest at a glance</a>, and search the other pages for the old statement</td>
+</tr>
+<tr>
+<td>The release steps or what the zip holds</td>
+<td><a href="release.html">Release process</a></td>
+</tr>
+<tr>
+<td>A page&#39;s name, or a new page</td>
+<td><code>docs/system/site.json</code>. Mark it <code>&quot;offline&quot;: true</code> if authors or instructors need it in the zip</td>
+</tr>
+</tbody></table>
+<h3 id="screenshots">Screenshots</h3>
+<p>After a visible change, run <code>npm run build:dita &amp;&amp; npm run walkthrough:capture</code>, look through the new
+pictures, and correct any caption in <code>docs/walkthrough/index.html</code> that no longer fits. The guides use
+the same pictures.</p>
+<p>Put screenshots in the pull request too, whenever it changes something a person sees or a picture would
+help the reviewer check it. The pull request template has a place for them.</p>
+<h2 id="what-is-checked-by-machine">What is checked by machine</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Catches</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>npm run docs:site</code>, on every pull request</td>
+<td>A broken link, or a page that cannot be reached</td>
+</tr>
+<tr>
+<td><code>tests/unit/scripts/docs-match-code.test.ts</code>, on every pull request</td>
+<td>A setting, event, browser-storage key or instructor button that a page leaves out; an event that no longer exists; a wrong database version or idle time</td>
+</tr>
+</tbody></table>
+<p>Neither can tell whether a sentence is still true or a picture is still right. Only the person making
+the change, the reviewer and the release read-through can. If a fact goes stale and could have been
+compared with the code, add it to the test.</p>
+<h2 id="release-read-through">Release read-through</h2>
+<ol>
+<li>List what changed since the last release:
+<code>git log --oneline vX.Y.Z..HEAD -- src dita/template</code>.</li>
+<li>For each change, check that the pages in the <a href="#which-page">table above</a> say so.</li>
+<li>With the demo open, follow the <a href="../classroom/test-day.html">test-day checklist</a> and the
+<a href="../classroom/guide.html">student and instructor guide</a> step by step. These go in the zip, so a mistake
+lasts until the next release.</li>
+<li>Read <a href="../overview.html">BrowserTest at a glance</a>, above all its limits and &quot;Where it stands&quot;.</li>
+<li>Where a page says when it was checked, change the date, but only if you checked it.</li>
+</ol>
+
+<footer><p>Source: <a href="https://github.com/DeepBlueCLtd/BrowserTest/blob/main/docs/system/maintainers/keeping-current.md"><code>docs/system/maintainers/keeping-current.md</code></a>. Edit the Markdown there; this page is generated.</p></footer>
+</main>
+</div>
+</body>
+</html>
