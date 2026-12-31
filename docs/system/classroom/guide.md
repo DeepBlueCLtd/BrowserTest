@@ -116,6 +116,7 @@ your powers, and could read your password from the browser's developer tools.
 ### On each page
 
 - The right answer is marked on every question, with its tolerance if it has one.
+- Choose a question or the analysis under the page's name in the list to go to it. It gets an outline.
 - **Show current answers** counts the class's choices on each option, says how many were right first
   time, and lists every student under the question: their name, the last four
   digits of their service ID, their answer and when they gave it. Green is right and red is wrong.
